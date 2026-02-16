@@ -1,0 +1,264 @@
+<div class="content-wrapper container-xxl p-0 user-list-wrapper">
+
+  <div class="content-body">
+    <!-- Header Area -->
+    <div class="card bg-transparent shadow-none border-0 mb-3">
+      <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+          <div>
+            <h2 class="content-header-title float-start mb-0 text-primary fw-bolder" [class.fs-4]="isMobile">{{
+              'MENU.GESTION' | translate }}</h2>
+            <div class="breadcrumb-wrapper ms-1">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a [routerLink]="['/dashboards']">Dashboard</a></li>
+                <li class="breadcrumb-item active">{{ 'MENU.UTILISATEURS' | translate }}</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2" [class.w-100]="isMobile" [class.mt-1]="isMobile">
+            <!-- Search -->
+            <div class="search-bar-wrapper shadow-sm rounded-pill bg-white d-flex align-items-center flex-grow-1"
+              [style.max-width.px]="isMobile ? 1000 : 320" style="transition: all 0.3s ease;">
+              <span class="ps-3 d-flex align-items-center ml-1">
+                <i data-feather="search" class="text-muted" style="width: 18px; height: 18px;"></i>
+              </span>
+              <input [(ngModel)]="searchValue" name="searchValue" type="search"
+                class="form-control border-0 bg-transparent ps-3 py-2 shadow-none"
+                placeholder="{{'MENU.SEARCH' | translate}}..." (keyup)="search()" />
+            </div>
+
+            <!-- View Toggles - Hidden on Mobile -->
+            <div class="p-1 d-none d-lg-flex" role="group">
+              <button type="button" class="btn btn-icon rounded-circle btn-sm transition-colors"
+                [class.btn-primary]="viewMode === 'grid'" [class.btn-flat-secondary]="viewMode !== 'grid'"
+                (click)="viewMode = 'grid'">
+                <i data-feather="grid"></i>
+              </button>
+              <button type="button" class="btn btn-icon rounded-circle btn-sm transition-colors"
+                [class.btn-primary]="viewMode === 'list'" [class.btn-flat-secondary]="viewMode !== 'list'"
+                (click)="viewMode = 'list'">
+                <i data-feather="list"></i>
+              </button>
+            </div>
+
+            <button class="btn btn-primary btn-add-user" [class.btn-sm]="isMobile" (click)="modalOpenForm(modalForm)">
+              <i data-feather="user-plus"></i>
+              <span *ngIf="!isMobile">{{'MENU.ADDUSER' | translate}}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid View: Shown if viewMode is grid OR on mobile -->
+    <div class="row match-height" *ngIf="viewMode === 'grid' || isMobile">
+      <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-4" *ngFor="let user of paginatedUsers">
+        <div class="card client-card border-0 shadow rounded-4 text-center h-100 position-relative">
+          <div
+            class="card-body d-flex flex-column align-items-center justify-content-center py-4 px-3 position-relative"
+            style="z-index: 1;">
+
+            <div class="avatar-wrapper mb-2 custom-avatar-shadow">
+              <div class="avatar p-0">
+                <div
+                  class="avatar-content rounded-circle d-flex align-items-center justify-content-center bg-light-primary text-primary fw-bolder"
+                  style="width: 90px; height: 90px; font-size: 2rem; border: 4px solid #fff;">
+                  {{user.firstName?.charAt(0)}}{{user.lastName?.charAt(0)}}
+                </div>
+              </div>
+            </div>
+
+            <h4 class="fw-bolder text-dark mb-1">{{ user.firstName }} {{ user.lastName }}</h4>
+            <div class="badge bg-light-secondary text-muted fw-normal py-1 px-3 rounded-pill mb-2 text-truncate"
+              style="max-width: 100%;">
+              {{ user.email }}
+            </div>
+
+            <span class="badge rounded-pill text-capitalize mb-2" [class.bg-light-primary]="user.role === 'ADMIN'"
+              [class.bg-light-success]="user.role === 'CLIENT'" [class.bg-light-info]="user.role === 'USER'"
+              [class.bg-light-secondary]="user.role !== 'ADMIN' && user.role !== 'CLIENT' && user.role !== 'USER'">
+              {{ user.role }}
+            </span>
+
+            <div class="d-flex justify-content-center gap-2 mt-auto w-100">
+              <a [routerLink]="['/users/user-view/', user.id]"
+                class="btn btn-sm btn-icon btn-flat-primary rounded-circle">
+                <i data-feather="file-text"></i>
+              </a>
+              <a [routerLink]="['/users/user-edit/', user.id]" class="btn btn-sm btn-icon btn-flat-info rounded-circle">
+                <i data-feather="edit"></i>
+              </a>
+              <button (click)="lock(user.id!)" class="btn btn-sm btn-icon btn-flat-warning rounded-circle">
+                <i [data-feather]="user.enabled ? 'users' : 'lock'"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User List Table Card -->
+    <div class="card overflow-hidden d-none d-lg-block" *ngIf="viewMode === 'list' && !isMobile">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th class="ps-2">{{'MENU.AVATAR' | translate}}</th>
+              <th>{{'MENU.USERNAME' | translate}}</th>
+              <th>{{'MENU.EMAIL' | translate}}</th>
+              <th>{{'MENU.FULLNAME' | translate}}</th>
+              <th>{{'MENU.ROLE' | translate}}</th>
+              <th class="text-center">{{'MENU.STATUS' | translate}}</th>
+              <th class="text-center pe-2">{{'MENU.ACTIONS' | translate}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of paginatedUsers" class="animate-fade-in">
+              <td class="ps-2">
+                <div class="d-flex align-items-center">
+                  <div class="avatar mr-1 shadow-sm border border-2 border-white bg-light-primary">
+                    <span class="avatar-content">{{user.firstName?.charAt(0)}}{{user.lastName?.charAt(0)}}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{user.email}}</td>
+              <td class="fw-medium">{{user.firstName}} {{user.lastName}}</td>
+              <td>
+                <span class="badge rounded-pill text-capitalize" [class.bg-light-primary]="user.role === 'ADMIN'"
+                  [class.bg-light-success]="user.role === 'CLIENT'" [class.bg-light-info]="user.role === 'USER'"
+                  [class.bg-light-secondary]="user.role !== 'ADMIN' && user.role !== 'CLIENT' && user.role !== 'USER'">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td class="text-center">
+                <div class="status-badge d-inline-flex align-items-center gap-1" [class.status-locked]="!user.enabled"
+                  [class.status-unlocked]="user.enabled">
+                  <i [data-feather]="user.enabled ? 'unlock' : 'lock'" style="width: 14px; height: 14px;"></i>
+                  <span>{{ user.enabled ? 'Actif' : 'Bloqué' }}</span>
+                </div>
+              </td>
+              <td class="text-center pe-2">
+                <div class="d-flex align-items-center justify-content-center">
+                  <a [routerLink]="['/users/user-view/', user.id]" class="btn btn-icon btn-flat-primary rounded-circle"
+                    ngbTooltip="{{'MENU.DETAILS'|translate}}">
+                    <i data-feather="file-text"></i>
+                  </a>
+                  <a [routerLink]="['/users/user-edit/', user.id]" class="btn btn-icon btn-flat-info rounded-circle"
+                    ngbTooltip="{{'MENU.EDIT'|translate}}">
+                    <i data-feather="edit"></i>
+                  </a>
+                  <button (click)="lock(user.id!)" class="btn btn-icon btn-flat-warning rounded-circle"
+                    ngbTooltip="{{user.enabled ? 'Bloquer' : 'Débloquer'}}">
+                    <i [data-feather]="user.enabled ? 'unlock' : 'lock'"></i>
+                  </button>
+                  <button (click)="deleteUser(user.id!)" class="btn btn-icon btn-flat-danger rounded-circle"
+                    ngbTooltip="Supprimer">
+                    <i data-feather="trash-2"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+    </div>
+
+    <!-- Pagination Footer (Global) -->
+    <div class="d-flex justify-content-between align-items-center py-2 px-2 mt-2" *ngIf="totalPages > 1">
+      <p class="text-muted small mb-0">{{ 'MENU.TOTAL_RECORDS' | translate }}: {{ totalElements }}</p>
+      <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="page === 0">
+            <a class="page-link" href="javascript:;" (click)="onPageChange(page - 1)">
+              <i data-feather="chevron-left" style="width: 14px;"></i>
+            </a>
+          </li>
+
+          <ng-container *ngIf="totalPages <= maxPagesToShow">
+            <li class="page-item" *ngFor="let pageNumber of arr" [class.active]="page === pageNumber">
+              <a class="page-link" href="javascript:;" (click)="onPageChange(pageNumber)">{{ pageNumber + 1 }}</a>
+            </li>
+          </ng-container>
+
+          <ng-container *ngIf="totalPages > maxPagesToShow">
+            <li class="page-item" *ngFor="let pageNumber of getPageNumbers()" [class.active]="page === pageNumber">
+              <a class="page-link" href="javascript:;" (click)="onPageChange(pageNumber)">{{ pageNumber + 1 }}</a>
+            </li>
+          </ng-container>
+
+          <li class="page-item" [class.disabled]="page >= totalPages - 1">
+            <a class="page-link" href="javascript:;" (click)="onPageChange(page + 1)">
+              <i data-feather="chevron-right" style="width: 14px;"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Add User Modal -->
+    <ng-template #modalForm let-modal>
+      <div class="modal-header">
+        <h4 class="modal-title" id="myModalLabel1">{{'MENU.ADDUSER' | translate}}</h4>
+        <button type="button" class="btn-close" (click)="renitialiser(); modal.dismiss('Cross click')"
+          aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="addform" (ngSubmit)="addUser()">
+          <div class="row gy-2">
+            <div class="col-12 col-md-6">
+              <label class="form-label">{{'MENU.FIRSTNAME' | translate}}</label>
+              <input type="text" class="form-control" formControlName="firstname"
+                [class.is-invalid]="addform.get('firstname')?.touched && addform.get('firstname')?.invalid" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">{{'MENU.LASTNAME' | translate}}</label>
+              <input type="text" class="form-control" formControlName="lastname"
+                [class.is-invalid]="addform.get('lastname')?.touched && addform.get('lastname')?.invalid" />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">{{'MENU.EMAIL' | translate}}</label>
+              <input type="email" class="form-control" formControlName="email"
+                [class.is-invalid]="addform.get('email')?.touched && addform.get('email')?.invalid" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">{{'MENU.PHONE' | translate}}</label>
+              <input type="text" class="form-control" formControlName="phone" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">{{'MENU.ROLE' | translate}}</label>
+              <select class="form-control" formControlName="roleId"
+                [class.is-invalid]="addform.get('roleId')?.touched && addform.get('roleId')?.invalid">
+                <option [ngValue]="null" disabled selected>Choisir un rôle</option>
+                <option *ngFor="let role of roles" [ngValue]="role.id">{{ role.name }}</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">{{'MENU.PASSWORD' | translate}} (min 6)</label>
+              <input type="password" class="form-control" formControlName="password"
+                [class.is-invalid]="addform.get('password')?.touched && addform.get('password')?.invalid" />
+              <small class="text-danger" *ngIf="addform.get('password')?.errors?.['minlength']">
+                Le mot de passe doit contenir au moins 6 caractères.
+              </small>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-1 mt-3">
+              <button type="button" class="btn btn-outline-secondary rounded-pill"
+                (click)="renitialiser()">{{'MENU.RESET' | translate}}</button>
+              <button type="submit" class="btn btn-primary rounded-pill px-3"
+                [disabled]="addform.invalid">{{'MENU.ADDUSER' | translate}}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </ng-template>
+
+  </div>
+</div>

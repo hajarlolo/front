@@ -1,0 +1,260 @@
+<div class="content-wrapper container-xxl p-0">
+    <div class="content-body">
+        <!-- Header & Filters -->
+        <div class="card shadow-none bg-transparent border-0 mb-2">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h2 class="content-header-title mb-0">Historique - {{ getEntityLabel(selectedEntity) || 'Tous' }}
+                    </h2>
+                </div>
+
+                <!-- Filters Row -->
+                <div class="card shadow-sm rounded-4 border-0 mb-4 animate__animated animate__fadeInDown">
+                    <div class="card-body">
+                        <div class="row g-2 align-items-end">
+                            <!-- Action Filter -->
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">Action</label>
+                                <select class="form-select rounded-pill" [(ngModel)]="selectedAction"
+                                    (change)="applyFilters()">
+                                    <option value="all">Toutes</option>
+                                    <option value="INSERT">INSERT</option>
+                                    <option value="UPDATE">UPDATE</option>
+                                    <option value="DELETE">DELETE</option>
+                                </select>
+                            </div>
+
+                            <!-- Search -->
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Recherche</label>
+                                <div class="input-group input-group-merge rounded-pill overflow-hidden">
+                                    <span class="input-group-text border-end-0 bg-transparent ps-3">
+                                        <i data-feather="search" class="text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0"
+                                        placeholder="Entité, utilisateur, rôle..." [(ngModel)]="searchTerm"
+                                        (keyup)="applyFilters()">
+                                </div>
+                            </div>
+
+                            <!-- Date From -->
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">Depuis</label>
+                                <input type="date" class="form-control rounded-pill" [(ngModel)]="dateFrom"
+                                    (change)="applyFilters()">
+                            </div>
+
+                            <!-- Date To -->
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">Jusqu'à</label>
+                                <input type="date" class="form-control rounded-pill" [(ngModel)]="dateTo"
+                                    (change)="applyFilters()">
+                            </div>
+
+                            <!-- Reset -->
+                            <div class="col-md-1">
+                                <button class="btn btn-outline-secondary rounded-pill w-100"
+                                    (click)="selectedAction='all'; searchTerm=''; dateFrom=''; dateTo=''; applyFilters()">
+                                    <i data-feather="rotate-ccw"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="loading" class="text-center py-5">
+            <div class="spinner-grow text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Logs List -->
+        <div class="row" *ngIf="!loading">
+            <div class="col-12" *ngFor="let log of filteredLogs">
+                <div class="audit-card mb-3 animate__animated animate__fadeInUp" [ngClass]="{
+               'border-start-success': log.action === 'INSERT',
+               'border-start-warning': log.action === 'UPDATE',
+               'border-start-danger': log.action === 'DELETE'
+             }">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <!-- Action Badge -->
+                                <div class="action-icon rounded-circle me-3" [ngClass]="{
+                        'bg-light-success text-success': log.action === 'INSERT',
+                        'bg-light-warning text-warning': log.action === 'UPDATE',
+                        'bg-light-danger text-danger': log.action === 'DELETE'
+                      }">
+                                    <i data-feather="plus-circle" *ngIf="log.action === 'INSERT'"></i>
+                                    <i data-feather="edit" *ngIf="log.action === 'UPDATE'"></i>
+                                    <i data-feather="trash-2" *ngIf="log.action === 'DELETE'"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bolder mb-0" style="font-size: 1.1rem;">{{ log.action }} - {{
+                                        getEntityLabel(log.entityType) }}</h5>
+                                    <div class="text-muted small mt-25">
+                                        <i data-feather="user" class="me-25" style="width:14px"></i>
+                                        <span class="text-uppercase fw-bold">{{ log.roleName || 'ADMIN' }}</span> •
+                                        <i data-feather="clock" class="me-25 ms-50" style="width:14px"></i>
+                                        {{ log.changeDate | date:'dd/MM/yyyy HH:mm:ss' }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="text-end d-none d-sm-block">
+                                    <span class="badge rounded-pill bg-light-secondary text-secondary mb-25">ID: {{
+                                        log.entityId }}</span>
+                                    <div class="fw-bolder text-dark">{{ log.entityLabel }}</div>
+                                </div>
+                                <button class="btn btn-flat-primary fw-bolder px-1" (click)="openDetails(log)">
+                                    details
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="comment-box mt-3 p-2 bg-light rounded-3 fst-italic shadow-none border-0"
+                            *ngIf="log.comment" style="background-color: #f8f9fa !important; border-radius: 8px;">
+                            <i data-feather="message-square" class="me-50 text-muted" style="width:14px"></i>
+                            "{{ log.comment }}"
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="col-12 text-center py-5" *ngIf="filteredLogs.length === 0">
+                <div class="empty-animation mb-2">
+                    <i data-feather="database" style="width: 80px; height: 80px; opacity: 0.2"></i>
+                </div>
+                <h4 class="text-muted">Aucune action enregistrée pour cette section.</h4>
+                <p class="text-muted">Essayez d'ajuster vos filtres de recherche.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= DETAILS MODAL ================= -->
+<div class="modal fade" [class.show]="isDetailsModalOpen" [style.display]="isDetailsModalOpen ? 'block' : 'none'"
+    tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header" [ngClass]="{
+                'bg-success': selectedLog?.action === 'INSERT',
+                'bg-warning': selectedLog?.action === 'UPDATE',
+                'bg-danger': selectedLog?.action === 'DELETE'
+            }">
+                <h5 class="modal-title text-white fw-bolder">
+                    <i data-feather="activity" class="me-50 text-white"></i>
+                    Détails de l'Action : {{ selectedLog?.action }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" (click)="closeDetails()"></button>
+            </div>
+
+            <div class="modal-body p-4 bg-light">
+                <div class="card shadow-none border-0 mb-3">
+                    <div class="card-body bg-white rounded-4 p-3 mb-3">
+                        <div class="row text-center text-sm-start">
+                            <div class="col-sm-4 border-sm-end mb-2 mb-sm-0">
+                                <small class="text-muted d-block text-uppercase fw-bold">Entité</small>
+                                <span class="fw-bolder text-primary fs-5">{{ getEntityLabel(selectedLog?.entityType)
+                                    }}</span>
+                            </div>
+                            <div class="col-sm-4 border-sm-end mb-2 mb-sm-0">
+                                <small class="text-muted d-block text-uppercase fw-bold">ID Instance</small>
+                                <span class="fw-bolder fs-5">#{{ selectedLog?.entityId }}</span>
+                            </div>
+                            <div class="col-sm-4">
+                                <small class="text-muted d-block text-uppercase fw-bold">Label</small>
+                                <span class="fw-bolder fs-5">{{ selectedLog?.entityLabel }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-none border-0 overflow-hidden rounded-4">
+                    <div class="card-header bg-white pb-1">
+                        <h6 class="fw-bolder mb-0">Données Auditées</h6>
+                    </div>
+                    <div class="card-body bg-white p-0">
+                        <!-- UPDATE TABLE -->
+                        <div class="table-responsive" *ngIf="selectedLog?.action === 'UPDATE' && auditDetails">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-3" style="width: 20%">Champ</th>
+                                        <th style="width: 40%">Avant</th>
+                                        <th style="width: 40%">Après</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let key of getObjectKeys(auditDetails)">
+                                        <td class="ps-3 fw-bolder text-muted small">{{ key }}</td>
+                                        <td>
+                                            <!-- Old Value -->
+                                            <div *ngIf="isImageKey(key) && auditDetails[key]?.old" class="mb-1">
+                                                <img [src]="auditDetails[key].old" class="img-thumbnail"
+                                                    style="max-height: 100px; border-radius: 8px;">
+                                            </div>
+                                            <div *ngIf="!isImageKey(key)"
+                                                class="text-danger opacity-75 text-decoration-line-through small">
+                                                {{ formatValue(auditDetails[key]?.old) }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <!-- New Value -->
+                                            <div *ngIf="isImageKey(key) && auditDetails[key]?.new" class="mb-1">
+                                                <img [src]="auditDetails[key].new" class="img-thumbnail shadow-sm"
+                                                    style="max-height: 100px; border-radius: 8px; border: 2px solid #28c76f;">
+                                            </div>
+                                            <div *ngIf="!isImageKey(key)" class="text-success fw-bolder small">
+                                                {{ formatValue(auditDetails[key]?.new) }}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- INSERT / DELETE FORM-LIKE VIEW -->
+                        <div class="p-3"
+                            *ngIf="(selectedLog?.action === 'INSERT' || selectedLog?.action === 'DELETE') && auditDetails">
+                            <div class="row row-cols-1 row-cols-md-2 g-3">
+                                <div class="col"
+                                    *ngFor="let key of getObjectKeys(auditDetails.new || auditDetails.old)">
+                                    <div class="p-2 border rounded-3 bg-light-50 h-100">
+                                        <small class="text-muted d-block fw-bold text-uppercase mb-50"
+                                            style="font-size: 0.7rem;">{{ key }}</small>
+
+                                        <!-- Photo check -->
+                                        <div
+                                            *ngIf="isImageKey(key) && (auditDetails.new?.[key] || auditDetails.old?.[key])">
+                                            <img [src]="auditDetails.new?.[key] || auditDetails.old?.[key]"
+                                                class="img-fluid rounded shadow-sm border"
+                                                style="max-height: 150px; object-fit: contain;">
+                                        </div>
+
+                                        <!-- Value -->
+                                        <div *ngIf="!isImageKey(key)" class="fw-bolder text-dark">
+                                            {{ formatValue(auditDetails.new?.[key] || auditDetails.old?.[key]) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-white">
+                <button type="button" class="btn btn-secondary rounded-pill px-4"
+                    (click)="closeDetails()">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Backdrop -->
+<div class="modal-backdrop fade" [class.show]="isDetailsModalOpen" *ngIf="isDetailsModalOpen"></div>

@@ -1,0 +1,36 @@
+export const locale = {
+    lang: 'en',
+    data: {
+        MENU: {
+            DASHBOARD: "Dashboard",
+            HOME: 'Principal',
+            SAMPLE: 'Sample',
+            USERS: 'Users',
+            NODE: 'Type of nodes',
+            ESPACE: 'Storage Spaces',
+            STATUS: 'Status',
+            FILEPLAN: 'File plan',
+            RESERVER: 'Reserve',
+            DELAY: 'Time to lend',
+            SEARCH: "Search",
+            LISTRESERVATION: "Actions Archive",
+            CONFIG: "Configuration",
+            PRETE: 'Lent',
+            CONFIRMER: "Confirmed",
+            REJECT: "Canceled",
+            PENDING: "On hold",
+            CYCLE: "Life cycle",
+            CATEGORY: 'Category Conservation',
+            ELEMENT: "Item Type",
+            CALENDAR: "Calendar",
+            INTEGRATION: "Variable parameters",
+            DISTRUCTION: "Elimination",
+            GESTIONCON: "Conservation",
+            PERMISSION: "Authorisation",
+            GESTIONESPACE: "Space management",
+            JOURNAL: "Log",
+            LDAP : "LDAP Connection",
+            REPORTING: "Reporting",
+        }
+    }
+}

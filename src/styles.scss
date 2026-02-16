@@ -1,0 +1,420 @@
+@import '@core/scss/core.scss';
+@import './assets/scss/styles';
+@import '~@circlon/angular-tree-component/css/angular-tree-component.css';
+
+
+.custom-timePicker {
+  width: max-content;
+  right: 0px !important;
+}
+
+[dir=rtl] .custom-timePicker {
+  right: 0px !important;
+}
+
+[dir=rtl] .content {
+  margin-left: 0px !important;
+  margin-right: 263px !important;
+}
+
+[dir=rtl] .blank-page .content {
+  margin-right: 0px !important;
+}
+
+[dir=rtl] .user-nav {
+  margin-right: 0px !important;
+  margin-left: 0.8rem !important
+}
+
+[dir=rtl] .input-group-append .input-group-text {
+  border: 1px solid #d8d6de;
+  border-right: none;
+}
+
+[dir=rtl] .style-badge1 {
+  right: -3% !important;
+  left: 92% !important;
+}
+
+[dir=rtl] .custom-checkbox.custom-control,
+.custom-radio.custom-control {
+  padding-right: 0rem;
+  padding-left: 0rem;
+}
+
+
+[dir=rtl] .reservation-details {
+  padding: 0px 20px 20px 20px !important;
+}
+
+[dir=rtl] .rtl-btn {
+  margin-right: 0px !important;
+  margin-left: 10px !important;
+}
+
+[dir=rtl] .details-containerr {
+  margin-right: 1rem !important;
+}
+
+[dir=rtl] .main-menu.menu-light .navigation .navigation-header {
+  margin: calc(2rem + 0.286rem) 2.2rem 0.8rem 0rem !important;
+}
+
+[dir=rtl] .navbar-brand {
+  margin-right: 0.4rem !important;
+}
+
+[dir=rtl] select.form-control:not([multiple=multiple]) {
+  background-position-x: 0.5rem !important;
+  background-position-y: 0.7rem !important;
+}
+
+[dir=rtl] .special {
+  transform: rotate(-180deg) !important;
+}
+
+[dir=rtl] .input-group-merge .form-control:not(:last-child) {
+  border: 1px solid #d8d6de;
+  border-left: none;
+  padding: 0.438rem 1rem;
+  border-radius: 0 0.357rem 0.357rem 0 !important;
+}
+
+[dir=rtl] .header-navbar.floating-nav {
+  left: 0 !important;
+  margin-left: 2.5rem !important
+}
+
+.rtl .custom-control-label::after,
+.rtl .custom-control-label::before,
+[dir=rtl] .custom-control-label::after,
+[dir=rtl] .custom-control-label::before {
+  right: 0.1rem !important;
+}
+
+[dir=rtl] .flag-icon {
+  margin-right: 0rem !important;
+  margin-left: 0.4rem !important;
+}
+
+[dir=rtl] .vertical-layout.vertical-menu-modern .main-menu .navigation>li>a svg {
+  margin-right: 0rem !important;
+  margin-left: 1.1rem !important;
+}
+
+[dir=rtl] .vertical-overlay-menu .main-menu .navigation>li>a>svg,
+.vertical-overlay-menu .main-menu .navigation>li>a>i {
+  margin-right: 0rem !important;
+  margin-left: 1.1rem !important;
+}
+
+[dir=rtl] a:after {
+  left: 20px !important;
+  right: auto !important;
+  rotate: 180deg;
+}
+
+[dir=rtl] .vertical-layout.vertical-menu-modern.menu-expanded .main-menu .navigation li.has-sub.open:not(.menu-item-closing)>a:after {
+  transform: rotate(-90deg);
+}
+
+[dir=rtl] .info {
+  margin-right: 25px;
+}
+
+[dir=rtl] .name {
+  margin-left: 5px;
+}
+
+[dir=rtl] .custom-switch .custom-control-label {
+  padding-right: 3.5rem
+}
+
+[dir=rtl] .dropdown-toggle {
+  justify-content: flex-start !important;
+}
+
+[dir=rtl] .feather-info {
+  margin-right: 0rem !important;
+  margin-left: 1rem !important;
+}
+
+[dir=rtl] .input-group-prepend .input-group-text {
+  border-left: 0 !important;
+  border-right: 1px solid #d8d6de;
+}
+
+[dir=rtl] .vertical-layout.vertical-menu-modern .main-menu .navigation .menu-content>li>a svg,
+.vertical-layout.vertical-menu-modern .main-menu .navigation .menu-content>li>a i {
+  margin-left: 1.45rem !important;
+  margin-right: 0rem !important;
+}
+
+[dir=rtl] .breadcrumb:not([class*=breadcrumb-]) .breadcrumb-item+.breadcrumb-item:before {
+  margin-left: 0.6rem;
+  margin-right: 14px;
+  rotate: 180deg;
+}
+
+[dir=rtl] .line {
+  rotate: 180deg;
+}
+
+.mr-dafault {
+  margin-right: 0.4rem;
+}
+
+[dir=rtl] .mr-dafault {
+  margin-left: 0.4rem;
+}
+
+.rtl .pagination .page-item:last-child .page-link,
+[dir=rtl] .pagination .page-item:last-child .page-link {
+  border-top-left-radius: 2rem;
+  border-bottom-left-radius: 2rem;
+}
+
+[dir=rtl] .rtl-statistic {
+  margin-top: 0px !important;
+}
+
+.rtl .pagination .page-item:first-child .page-link,
+[dir=rtl] .pagination .page-item:first-child .page-link {
+  border-top-right-radius: 2rem;
+  border-bottom-right-radius: 2rem;
+}
+
+@media only screen and (max-width: 1198px) {
+  [dir=rtl] .content {
+    margin-left: 0px !important;
+    margin-right: 0px !important;
+  }
+
+  [dir=rtl] .vertical-overlay-menu .main-menu .navigation li.has-sub>a:after {
+    left: 20px !important;
+    right: auto !important;
+    rotate: 180deg;
+  }
+
+  [dir=rtl] .navigation li a svg {
+    margin-left: 1.38rem;
+    margin-right: 0rem;
+  }
+
+  [dir=rtl] .vertical-overlay-menu .main-menu .navigation li.has-sub.open:not(.menu-item-closing)>a:after {
+    transform: rotate(-90deg);
+  }
+}
+
+/* in-flight clone */
+.gu-mirror {
+  position: fixed !important;
+  margin: 0 !important;
+  z-index: 9999 !important;
+  opacity: 0.8;
+  -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=80)";
+  filter: alpha(opacity=80);
+  pointer-events: none;
+}
+
+/* high-performance display:none; helper */
+.gu-hide {
+  left: -9999px !important;
+}
+
+/* added to mirrorContainer (default = body) while dragging */
+.gu-unselectable {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+}
+
+/* added to the source element while its mirror is dragged */
+.gu-transit {
+  opacity: 0.2;
+  -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=20)";
+  filter: alpha(opacity=20);
+}
+
+
+/* ================= Premium Toastr Customization ================= */
+.toast-top-center {
+  top: 20px;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+#toast-container>.ngx-toastr {
+  background-image: none !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 16px !important;
+  padding: 18px 24px 18px 65px !important;
+  width: 380px !important;
+  opacity: 1 !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  transition: transform 0.3s ease, opacity 0.3s ease !important;
+
+  &:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  .toast-title {
+    font-weight: 700 !important;
+    font-size: 1.05rem !important;
+    margin-bottom: 4px !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .toast-message {
+    font-size: 0.9rem !important;
+    opacity: 0.9 !important;
+    line-height: 1.4 !important;
+  }
+}
+
+/* Success Toast */
+#toast-container>.toast-success {
+  background: rgba(40, 199, 111, 0.85) !important;
+  color: #ffffff !important;
+
+  &::before {
+    content: '\f26b';
+    /* Feather check-circle icon code or similar */
+    font-family: 'feather' !important;
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    background: rgba(255, 255, 255, 0.2);
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+}
+
+/* Error Toast */
+#toast-container>.toast-error {
+  background: rgba(234, 84, 85, 0.85) !important;
+  color: #ffffff !important;
+
+  &::before {
+    content: '\f107';
+    /* Feather alert-circle icon */
+    font-family: 'feather' !important;
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    background: rgba(255, 255, 255, 0.2);
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+}
+
+/* Info & Warning */
+#toast-container>.toast-info {
+  background: rgba(0, 207, 232, 0.85) !important;
+}
+
+#toast-container>.toast-warning {
+  background: rgba(255, 159, 67, 0.85) !important;
+}
+
+/* Custom animation for Entrance */
+@keyframes toast-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.toast-container {
+  animation: toast-slide-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* ================= Global Modal Scrolling Fix ================= */
+/* Ensures all modals (Bootstrap & Custom) are scrollable if content is long */
+
+.modal {
+  overflow-x: hidden;
+  overflow-y: auto !important;
+
+  &.show {
+    display: block;
+  }
+}
+
+.modal-dialog-centered {
+  display: flex;
+  align-items: center;
+  min-height: calc(100% - 3.5rem);
+
+  &::before {
+    display: block;
+    height: min-content;
+    content: "";
+  }
+}
+
+.custom-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1050;
+  display: block !important;
+  overflow-x: hidden;
+  overflow-y: auto !important;
+  padding: 1.5rem 1rem;
+  backdrop-filter: blur(4px);
+}
+
+.custom-modal-dialog {
+  position: relative;
+  width: auto;
+  margin: 0 auto;
+  pointer-events: none;
+  max-width: 520px;
+  display: flex;
+  justify-content: center;
+
+  &.modal-lg {
+    max-width: 800px;
+  }
+
+  .custom-modal-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    pointer-events: auto;
+    background-color: #fff;
+    background-clip: padding-box;
+    border-radius: 1rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.modal-open {
+  overflow: hidden !important;
+}

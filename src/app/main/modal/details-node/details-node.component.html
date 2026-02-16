@@ -1,0 +1,36 @@
+<div class="modal-header">
+    <h4 class="modal-title" id="myModalLabel1">{{'HISTORY.DETAILS' | translate}}</h4>
+    <button type="button" class="close" (click)="modal.dismiss('Cross click')" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<div class="header-separator bg-primary">
+    <div class="header-separator bg-warning" style="width: 20%;"></div>
+</div>
+<div class="content-body">
+    <div *ngIf="this.node.fromCm == 1" class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+
+                    <th>{{'HISTORY.KEY' | translate}}</th>
+                    <th>{{'HISTORY.VALUE' | translate}}</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="table" *ngFor="let item of this.details ">
+
+
+                    <td class="my-0">{{item.key}}</td>
+                    <td class="my-0">{{item.value}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div *ngIf="this.node.fromCm != 1" class="p-4">
+        <h4>{{'HISTORY.DESCRIPTION' | translate}}</h4>
+        <p>{{this.node.description}}</p>
+    </div>
+
+</div>

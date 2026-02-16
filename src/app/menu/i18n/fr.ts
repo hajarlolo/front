@@ -1,0 +1,36 @@
+export const locale = {
+  lang: 'fr',
+  data: {
+    MENU: {
+      DASHBOARD : "Tableau de bord",
+      HOME: 'Principale',
+      SAMPLE: 'Échantillon',
+      USERS:'Utilisateurs',
+      NODE: 'Type de nœuds',
+      ESPACE: 'Espaces Versement',
+      STATUS: 'Statut',
+      FILEPLAN: 'File plan',
+      RESERVER: 'Réserver',
+      DELAY: 'Delay de prêté',
+      SEARCH: "Rechercher",
+      LISTRESERVATION: "Actions Archive",
+      CONFIG: "Configuration",
+      PRETE: 'Prêté',
+      CONFIRMER: "Confirmer",
+      REJECT: "Annulé",
+      PENDING: "En attente",
+      CYCLE: "Cycle de vie",
+      CATEGORY: 'Catégorie Conservation',
+      ELEMENT: "Type Élément",
+      CALENDAR: "Calendrier ",
+      INTEGRATION: "Paramètres variables",
+      DISTRUCTION: "Élimination",
+      GESTIONCON: "Conservation",
+      PERMISSION: "Autorisation",
+      GESTIONESPACE: "Gestion des espaces",
+      JOURNAL: "Journal",
+      LDAP : "Connexion LDAP",
+      REPORTING: "Reporting",
+    }
+  }
+}

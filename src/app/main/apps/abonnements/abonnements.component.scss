@@ -1,0 +1,237 @@
+@import '@core/scss/base/bootstrap-extended/include';
+@import '@core/scss/base/components/include';
+
+/* Abonnements Component Styles */
+
+.rounded-4 {
+    border-radius: 1.5rem !important;
+}
+
+.client-card {
+    transition: all 0.3s ease-in-out;
+    background: #ffffff;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+
+    &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(52, 152, 219, 0.15) !important;
+    }
+}
+
+/* Badges */
+.badge {
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+}
+
+
+/* Pagination Styles */
+.pagination {
+    .page-item {
+        &.active {
+            .page-link {
+                background-color: $primary;
+                border-color: $primary;
+                color: #fff;
+                box-shadow: 0 4px 18px -4px rgba(52, 152, 219, 0.65);
+            }
+        }
+
+        .page-link {
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6e6b7b;
+            margin: 0 2px;
+            font-weight: 500;
+
+            &:hover {
+                background-color: #f3f2f7;
+                color: $primary;
+            }
+        }
+
+        &.prev-item,
+        &.next-item {
+            .page-link {
+                width: auto;
+                height: 36px;
+                padding: 0 15px;
+                border-radius: 18px;
+                background-color: #f3f2f7;
+                color: #6e6b7b;
+
+                &:hover {
+                    background-color: $primary;
+                    color: white;
+                }
+
+                &:before {
+                    font-family: 'feather';
+                    font-size: 1rem;
+                }
+            }
+        }
+
+        &.prev-item .page-link:before {
+            content: "\e92e";
+            /* chevron-left */
+            margin-right: 0;
+        }
+
+        &.next-item .page-link:before {
+            content: "\e92f";
+            /* chevron-right */
+            margin-left: 0;
+        }
+    }
+}
+
+/* Modern Table Styles */
+.table {
+    thead th {
+        border-top: none;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        background-color: #f8f8f8;
+        color: #5e5873;
+    }
+
+    tbody tr {
+        transition: background-color 0.2s ease;
+
+        &:hover {
+            background-color: rgba($primary, 0.02);
+        }
+
+        td {
+            vertical-align: middle;
+            padding: 0.75rem 0.5rem;
+            color: #6e6b7b;
+        }
+    }
+}
+
+/* Badges Alignment */
+.badge {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.45rem 0.75rem !important;
+}
+
+/* Pagination & Search Alignment */
+.search-bar-wrapper {
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    background: #fff;
+    transition: all 0.3s ease;
+
+    &:focus-within {
+        box-shadow: 0 5px 20px rgba(52, 152, 219, 0.15) !important;
+        border-color: $primary;
+
+        i {
+            color: $primary !important;
+        }
+    }
+}
+
+/* Simple custom modal (delegates to global styles in styles.scss) */
+/* .custom-modal and .custom-modal-dialog are handled globally */
+
+.custom-modal-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    padding: 1rem 1.4rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* Rounded Classy Form Select & Inputs */
+.form-select,
+.form-control {
+    border-radius: 30px;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid #d8d6de;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    background-color: #fff;
+    color: #5e5873;
+    font-size: 0.9rem;
+
+    &:focus {
+        border-color: $primary;
+        box-shadow: none;
+        outline: none;
+    }
+
+    &:disabled {
+        background-color: #f8f8f8;
+        color: #b9b9c3;
+    }
+}
+
+.form-select {
+    cursor: pointer;
+    background-position: right 1rem center;
+    background-size: 14px;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #5e5873;
+    margin-bottom: 0.3rem;
+    font-size: 0.85rem;
+    padding-left: 0.8rem;
+}
+
+.form-check {
+    margin-left: 0.8rem;
+
+    .form-check-input {
+        &:checked {
+            background-color: $primary;
+            border-color: $primary;
+        }
+    }
+
+    .form-check-label {
+        font-weight: 400;
+        color: #5e5873;
+    }
+}
+
+.custom-modal-content {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid #ebe9f1;
+
+    .modal-title {
+        font-weight: 500;
+        letter-spacing: normal;
+    }
+}
+
+.modal-footer {
+    padding: 1rem 1.2rem;
+    border-top: 1px solid #ebe9f1;
+    background-color: #fff;
+}

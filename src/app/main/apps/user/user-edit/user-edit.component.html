@@ -1,0 +1,93 @@
+<div class="content-wrapper container-xxl p-0 app-user-edit">
+  <div class="content-body">
+    <section *ngIf="currentRow" class="animate-fade-in">
+      <div class="card shadow-sm border-0 overflow-hidden">
+        <div class="card-body">
+          <!-- Navigation Tabs -->
+          <ul ngbNav #nav="ngbNav" class="nav nav-pills mb-3">
+            <li ngbNavItem>
+              <a ngbNavLink class="d-flex align-items-center">
+                <i data-feather="user" class="me-50"></i>
+                <span>{{'MENU.ACCOUNT' | translate}}</span>
+              </a>
+              <ng-template ngbNavContent>
+                <!-- User Edit Media Section -->
+                <div class="user-avatar-section d-flex align-items-center flex-wrap gap-2 mb-4">
+                  <div class="avatar-wrapper">
+                    <img class="rounded-circle" [src]="avatarImage || 'assets/images/ico/10380357.png'" height="100"
+                      width="100" alt="User avatar" />
+                  </div>
+                  <div class="user-info-text">
+                    <h4 class="mb-50">{{ currentRow.fullname }}</h4>
+                    <div class="d-flex gap-2">
+                      <label class="btn btn-primary btn-sm rounded-pill px-3 shadow-none" for="change-picture">
+                        Modifier la photo
+                        <input class="d-none" type="file" id="change-picture" accept="image/*"
+                          (change)="uploadImage($event)" />
+                      </label>
+                      <button class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                        (click)="currentRow.avatar = ''; avatarImage = ''">
+                        Supprimer
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Account Form -->
+                <form class="form-validate mt-2" #accountForm="ngForm">
+                  <div class="row gx-3">
+                    <div class="col-md-6">
+                      <div class="form-group mb-2">
+                        <label for="username">{{'MENU.USERNAME' | translate}}</label>
+                        <input disabled type="text" id="username" class="form-control" name="username"
+                          [(ngModel)]="currentRow.username" />
+                        <small class="text-muted">Le nom d'utilisateur est unique et ne peut pas être modifié.</small>
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <div class="form-group mb-2">
+                        <label for="name">{{'MENU.FULLNAME' | translate}}</label>
+                        <input type="text" id="name" class="form-control" name="fullname"
+                          [(ngModel)]="currentRow.fullname"
+                          [class.is-invalid]="accountForm.submitted && FullNameRef.invalid" #FullNameRef="ngModel"
+                          required />
+                        <div class="invalid-feedback" *ngIf="FullNameRef.invalid">{{'MENU.REQUIRED' | translate}}</div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <div class="form-group mb-2">
+                        <label for="email">{{'MENU.EMAIL' | translate}}</label>
+                        <input type="email" id="email" class="form-control" name="email" [(ngModel)]="currentRow.email"
+                          [class.is-invalid]="accountForm.submitted && EmailRef.invalid" #EmailRef="ngModel" required />
+                        <div class="invalid-feedback" *ngIf="EmailRef.invalid">{{'MENU.REQUIRED' | translate}}</div>
+                      </div>
+                    </div>
+
+
+
+                    <!-- Form Actions -->
+                    <div class="col-12 d-flex justify-content-end gap-2 mt-4 pt-1">
+                      <button type="button" class="btn btn-outline-secondary rounded-pill px-4"
+                        (click)="resetFormWithDefaultValues()">
+                        {{'MENU.RESET' | translate}}
+                      </button>
+                      <button type="submit" class="btn btn-primary btn-save rounded-pill px-5 shadow-sm"
+                        (click)="submit(accountForm, $event)">
+                        {{'MENU.SAVE' | translate}}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </ng-template>
+            </li>
+          </ul>
+
+          <!-- Tab Content Selection -->
+          <div [ngbNavOutlet]="nav" class="mt-2"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

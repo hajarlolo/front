@@ -1,0 +1,94 @@
+<div class="content-wrapper container-xxl p-0 user-view-wrapper">
+  <div class="content-body">
+    <section class="app-user-view animate-fade-in">
+      <div class="row">
+        <div class="col-12">
+          <div class="card user-card overflow-hidden shadow-sm border-0">
+            <!-- Decorative Header -->
+            <div class="card-header-gradient"></div>
+
+            <div class="card-body pt-0">
+              <!-- Avatar and Main Info -->
+              <div class="user-avatar-section text-center">
+                <div class="avatar-container rounded-circle mb-1">
+                  <ng-container *ngIf="data.avatar; else customAvatar">
+                    <img class="rounded-circle" [src]="data.avatar" alt="User avatar" />
+                  </ng-container>
+                  <ng-template #customAvatar>
+                    <div class="initials-avatar rounded-circle">
+                      {{ data.fullname | initials }}
+                    </div>
+                  </ng-template>
+
+                  <!-- Change Photo Button Overlay -->
+                  <label class="btn btn-primary change-photo-btn rounded-circle shadow-sm" for="change-picture">
+                    <i data-feather="camera" style="width: 14px; height: 14px;"></i>
+                    <input class="d-none" type="file" id="change-picture" accept="image/*"
+                      (change)="uploadImage($event)" />
+                  </label>
+                </div>
+
+                <h2 class="fw-bolder mb-25">{{ data.fullname }}</h2>
+                <div class="badge rounded-pill px-2 py-50"
+                  [class.bg-light-primary]="data.appRoles[0]?.roleName?.includes('ADMIN')"
+                  [class.bg-light-success]="data.appRoles[0]?.roleName === 'ROLE_USER'"
+                  [class.bg-light-secondary]="!data.appRoles[0]?.roleName?.includes('ADMIN') && data.appRoles[0]?.roleName !== 'ROLE_USER'">
+                  {{ (data.appRoles[0]?.roleName?.replace('ROLE_', '') || 'Utilisateur') | titlecase }}
+                </div>
+              </div>
+
+              <!-- Information Grid -->
+              <div class="row mt-3 g-2">
+                <div class="col-md-4">
+                  <div class="info-item border-start border-primary border-3">
+                    <div class="icon-wrapper">
+                      <i data-feather="user"></i>
+                    </div>
+                    <span class="label">Nom d'utilisateur</span>
+                    <span class="value">{{ data.username }}</span>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="info-item border-start border-info border-3">
+                    <div class="icon-wrapper" style="background-color: rgba(0, 207, 232, 0.1); color: #00cfe8;">
+                      <i data-feather="mail"></i>
+                    </div>
+                    <span class="label">Adresse Email</span>
+                    <span class="value">{{ data.email }}</span>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="info-item border-start border-success border-3">
+                    <div class="icon-wrapper" style="background-color: rgba(40, 199, 111, 0.1); color: #28c76f;">
+                      <i data-feather="shield"></i>
+                    </div>
+                    <span class="label">Rôle Système</span>
+                    <span class="value">{{ data.appRoles[0]?.roleName === 'ROLE_USER' ? 'Utilisateur' : 'Administrateur'
+                      }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Actions/Footer -->
+              <div class="d-flex justify-content-center gap-2 mt-4 pt-1">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3"
+                  [routerLink]="['/users/user-list']">
+                  <i data-feather="arrow-left" class="me-25"></i>
+                  Retour
+                </button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm"
+                  [routerLink]="['/users/user-edit/', data.id]">
+                  <i data-feather="edit-3" class="me-25"></i>
+                  Modifier le profil
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

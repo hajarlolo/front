@@ -1,0 +1,102 @@
+@import '@core/scss/base/bootstrap-extended/include';
+@import '@core/scss/base/components/include';
+
+.user-view-wrapper {
+    .user-card {
+        border-radius: 1.5rem;
+        overflow: hidden;
+
+        .card-header-gradient {
+            background: linear-gradient(135deg, $primary 0%, lighten($primary, 15%) 100%);
+            height: 120px;
+            width: 100%;
+        }
+
+        .user-avatar-section {
+            margin-top: -60px;
+            padding-bottom: 2rem;
+
+            .avatar-container {
+                position: relative;
+                display: inline-block;
+
+                img {
+                    width: 120px;
+                    height: 120px;
+                    object-fit: cover;
+                    border: 5px solid #fff;
+                    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                }
+
+                .initials-avatar {
+                    width: 120px;
+                    height: 120px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 3rem;
+                    font-weight: 700;
+                    border: 5px solid #fff;
+                    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                    background-color: rgba($primary, 0.1);
+                    color: $primary;
+                }
+
+                .change-photo-btn {
+                    position: absolute;
+                    bottom: 5px;
+                    right: 5px;
+                    width: 32px;
+                    height: 32px;
+                    padding: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border: 2px solid #fff;
+                }
+            }
+        }
+    }
+
+    .info-item {
+        padding: 1rem;
+        border-radius: 1rem;
+        background-color: #f8f9fa;
+        height: 100%;
+        transition: transform 0.2s;
+
+        &:hover {
+            transform: translateY(-3px);
+            background-color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .icon-wrapper {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+            background-color: rgba($primary, 0.1);
+            color: $primary;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #b9b9c3;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .value {
+            font-weight: 700;
+            color: #5e5873;
+            font-size: 1.1rem;
+        }
+    }
+}

@@ -1,0 +1,45 @@
+<div class="modal-header">
+    <h4 class="modal-title" id="myModalLabel1">{{'HISTORY.TITLELANG' | translate}}</h4>
+    <button type="button" class="close" (click)="modal.dismiss('Cross click')" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<div class="header-separator bg-primary">
+    <div class="header-separator bg-warning" style="width: 20%;"></div>
+</div>
+<div class="content-body">
+    <section class="invoice-add-wrapper">
+        <div class="row invoice-add">
+
+            <div class="col-xl-12 col-md-12 col-12">
+                <div class="card invoice-preview-card m-0">
+
+                    <div class="card-body invoice-padding pb-0">
+
+                        <form [formGroup]="form">
+                            <div class="from-group">
+                                <select class="form-control" name="lang" formControlName="lang" id="basic-url4"
+                                    aria-describedby="basic-addon4">
+                                    <option value="fr">{{'HISTORY.FR'| translate}}
+                                    <option value="ar">{{'HISTORY.AR'| translate}}
+                                    <option value="en">{{'HISTORY.EN'| translate}}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="modal-footer pr-0">
+                                <button [disabled]="form.invalid" class="btn btn-primary" (click)="save()" rippleEffect>
+                                    {{'HISTORY.EXPORT' | translate}}
+                                </button>
+                            </div>
+                        </form>
+
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+</div>

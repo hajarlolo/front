@@ -1,0 +1,191 @@
+<div class="modal-header">
+    <h4 class="modal-title" id="myModalLabel1">{{'HISTORY.TITLE1' | translate}}</h4>
+    <button type="button" class="close" (click)="close()" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<div class="header-separator bg-primary">
+    <div class="header-separator bg-warning" style="width: 20%;"></div>
+</div>
+<div class="content-body">
+    <section class="invoice-add-wrapper">
+        <div class="row invoice-add">
+            <!-- Invoice Add Left starts -->
+            <div class="col-xl-12 col-md-12 col-12">
+                <div class="card invoice-preview-card m-0">
+                    <!-- Header starts -->
+                    <div class="card-body invoice-padding pb-0">
+                        <!-- Nodes Table -->
+
+
+                        <div class="row" id="table-contextual">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="d-flex justify-content-end align-items-center">
+                                        <button *ngIf="elimination.isUploaded == 1 && mode != 'history'"
+                                            (click)="markFinish()"
+                                            class="btn btn-success m-1 d-flex justify-content-end align-items-center">
+
+                                            <svg width="18px" height="18px" class="mr-1" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path
+                                                    d="M9 10L12.2581 12.4436C12.6766 12.7574 13.2662 12.6957 13.6107 12.3021L20 5"
+                                                    stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                                                <path
+                                                    d="M21 12C21 13.8805 20.411 15.7137 19.3156 17.2423C18.2203 18.7709 16.6736 19.9179 14.893 20.5224C13.1123 21.1268 11.187 21.1583 9.38744 20.6125C7.58792 20.0666 6.00459 18.9707 4.85982 17.4789C3.71505 15.987 3.06635 14.174 3.00482 12.2945C2.94329 10.415 3.47203 8.56344 4.51677 6.99987C5.56152 5.4363 7.06979 4.23925 8.82975 3.57685C10.5897 2.91444 12.513 2.81996 14.3294 3.30667"
+                                                    stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+                                            </svg>
+                                            {{ 'HISTORY.END' | translate }}
+
+                                            <div *ngIf="clicked1" class="spinner-border"
+                                                style="width: 1rem;height: 1rem;" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                        </button>
+                                        <label *ngIf="mode != 'history'"
+                                            class="btn btn-secondary mr-75 mb-0 d-flex justify-content-end align-items-center"
+                                            for="change-picture">
+                                            <svg width="18px" height="18px" class="mr-1" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path
+                                                    d="M17 17H17.01M15.6 14H18C18.9319 14 19.3978 14 19.7654 14.1522C20.2554 14.3552 20.6448 14.7446 20.8478 15.2346C21 15.6022 21 16.0681 21 17C21 17.9319 21 18.3978 20.8478 18.7654C20.6448 19.2554 20.2554 19.6448 19.7654 19.8478C19.3978 20 18.9319 20 18 20H6C5.06812 20 4.60218 20 4.23463 19.8478C3.74458 19.6448 3.35523 19.2554 3.15224 18.7654C3 18.3978 3 17.9319 3 17C3 16.0681 3 15.6022 3.15224 15.2346C3.35523 14.7446 3.74458 14.3552 4.23463 14.1522C4.60218 14 5.06812 14 6 14H8.4M12 15V4M12 4L15 7M12 4L9 7"
+                                                    stroke="#ffffff" stroke-width="2" stroke-linecap="round"
+                                                    stroke-linejoin="round" />
+                                            </svg>
+                                            <span class="d-none d-sm-block">{{'HISTORY.UPLOAD' |
+                                                translate}}</span>
+                                            <input class="form-control" type="file" id="change-picture" hidden
+                                                accept="application/pdf" (change)="uploadImage($event)" />
+                                            <div *ngIf="clicked2" class="spinner-border"
+                                                style="width: 1rem;height: 1rem;" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                        </label>
+                                        <button (click)="exportAsDocument()"
+                                            class="btn btn-primary m-1 d-flex justify-content-end align-items-center">
+
+                                            <svg width="18px" height="18px" class="mr-1" viewBox="0 -4 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg"
+                                                xmlns:xlink="http://www.w3.org/1999/xlink">
+                                            
+                                                <title>view_simple [#815]</title>
+                                                <desc>Created with Sketch.</desc>
+                                                <defs>
+                                            
+                                                </defs>
+                                                <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                    <g id="Dribbble-Light-Preview" transform="translate(-260.000000, -4563.000000)" fill="#ffffff">
+                                                        <g id="icons" transform="translate(56.000000, 160.000000)">
+                                                            <path
+                                                                d="M216,4409.00052 C216,4410.14768 215.105,4411.07682 214,4411.07682 C212.895,4411.07682 212,4410.14768 212,4409.00052 C212,4407.85336 212.895,4406.92421 214,4406.92421 C215.105,4406.92421 216,4407.85336 216,4409.00052 M214,4412.9237 C211.011,4412.9237 208.195,4411.44744 206.399,4409.00052 C208.195,4406.55359 211.011,4405.0763 214,4405.0763 C216.989,4405.0763 219.805,4406.55359 221.601,4409.00052 C219.805,4411.44744 216.989,4412.9237 214,4412.9237 M214,4403 C209.724,4403 205.999,4405.41682 204,4409.00052 C205.999,4412.58422 209.724,4415 214,4415 C218.276,4415 222.001,4412.58422 224,4409.00052 C222.001,4405.41682 218.276,4403 214,4403"
+                                                                id="view_simple-[#815]">
+                                            
+                                                            </path>
+                                                        </g>
+                                                    </g>
+                                                </g>
+                                            </svg>
+                                            {{ 'HISTORY.TITLEVEIWER' | translate }}
+
+                                        </button>
+
+                                    </div>
+
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>{{'HISTORY.NAME' | translate}}</th>
+                                                    <th>{{'HISTORY.TYPE' | translate}}</th>
+                                                    <th>{{'HISTORY.STATUS' | translate}}</th>
+                                                     <th>{{'HISTORY.USER' | translate}}</th> 
+                                                    <th width="30px">{{'HISTORY.ACTION' | translate}}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr class="table" *ngFor="let node of nodes">
+
+                                                    <td>
+                                                        <img width="25px" [src]="this.sanitizer.bypassSecurityTrustUrl(node?.type?.icon)" />
+                                                        <span class="font-weight-bold  ml-1" placement="top"
+                                                            ngbTooltip="{{node.name}}">{{node.name | slice:0:20}}</span>
+                                                    </td>
+
+                                                    <td class="my-0 cursor-pointer d-block" placement="top" ngbTooltip="{{node.elementType.libelle}}">{{node.elementType.libelle | slice:0:20}}</td>
+
+                                                    <td><span class="badge badge-pill badge-light-dark mr-1">{{
+                                                            "HISTORY." + node.stats.name | translate }}</span>
+                                                    </td>
+                                                    <td>{{node?.idCreator?.fullname ? node?.idCreator?.fullname : "N/A" }}</td>
+                                                    <td class="my-0">
+                                                        <div ngbDropdown container="body">
+                                                            <button type="button" class="p-0 pl-1 btn btn-sm hide-arrow"
+                                                                ngbDropdownToggle data-toggle="dropdown">
+                                                                <i data-feather="more-vertical"></i>
+                                                            </button>
+                                                            <div ngbDropdownMenu>
+
+                                                                <a (click)="modalOpenFormNodeHistorique(node)"
+                                                                    ngbDropdownItem><i data-feather="archive"
+                                                                        class="mr-50 ml-50"></i><span>{{'HISTORY.HISTORY'
+                                                                        |
+                                                                        translate}}</span></a>
+                                                                <a (click)="detailsNodes(node)" ngbDropdownItem><i
+                                                                        data-feather="archive"
+                                                                        class="mr-50 ml-50"></i><span>{{'HISTORY.DETAILS'
+                                                                        |
+                                                                        translate}}</span></a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="my-3 col-12 text-center d-flex justify-content-center mr-5">
+                                <nav aria-label="Pagination">
+                                    <ul class="pagination">
+                                        <li class="page-item" [class.disabled]="page === 0">
+                                            <a class="page-link" href="javascript:;"
+                                                (click)="onPageChange(page - 1)">{{'HISTORY.PREV' | translate}}</a>
+                                        </li>
+                                        <ng-container *ngIf="totalPages <= maxPagesToShow">
+                                            <!-- Display all page numbers if there are less than or equal to maxPagesToShow pages -->
+                                            <li class="page-item" *ngFor="let pageNumber of arr"
+                                                [class.active]="page === pageNumber">
+                                                <a class="page-link" href="javascript:;"
+                                                    (click)="onPageChange(pageNumber)">{{ pageNumber + 1 }}</a>
+                                            </li>
+                                        </ng-container>
+                                        <ng-container *ngIf="totalPages > maxPagesToShow">
+                                            <!-- Display a limited number of page numbers if there are more than maxPagesToShow pages -->
+                                            <li class="page-item" *ngFor="let pageNumber of getPageNumbers()"
+                                                [class.active]="page === pageNumber">
+                                                <a class="page-link" href="javascript:;"
+                                                    (click)="onPageChange(pageNumber)">{{ pageNumber + 1 }}</a>
+                                            </li>
+                                        </ng-container>
+                                        <li class="page-item" [class.disabled]="page >= totalPages-1">
+                                            <a class="page-link" href="javascript:;"
+                                                (click)="onPageChange(page + 1)">{{'HISTORY.NEXT' | translate}}</a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <!-- End Nodes Table -->
+
+
+
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+</div>

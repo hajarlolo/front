@@ -1,0 +1,147 @@
+.audit-card {
+    background: #fff;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-left-width: 8px !important;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    &.border-start-success {
+        border-left-color: #28c76f !important;
+    }
+
+    &.border-start-warning {
+        border-left-color: #ff9f43 !important;
+    }
+
+    &.border-start-danger {
+        border-left-color: #ea5455 !important;
+    }
+}
+
+.action-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    i {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+.data-content {
+    pre {
+        font-family: 'Fira Code', 'Courier New', Courier, monospace;
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+    }
+}
+
+.comment-box {
+    border-left: 3px solid #dcdcdc;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: #6e6b7b;
+}
+
+.badge {
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+// Custom colors for audit specific actions
+.bg-light-success {
+    background-color: rgba(40, 199, 111, 0.12) !important;
+}
+
+.bg-light-warning {
+    background-color: rgba(255, 159, 67, 0.12) !important;
+}
+
+.bg-light-danger {
+    background-color: rgba(234, 84, 85, 0.12) !important;
+}
+
+.bg-light-primary {
+    background-color: rgba(115, 103, 240, 0.12) !important;
+}
+
+.bg-light-info {
+    background-color: rgba(0, 207, 232, 0.12) !important;
+}
+
+pre {
+    margin-bottom: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+    }
+}
+
+.table {
+    td {
+        vertical-align: middle;
+        padding: 0.75rem 0.5rem;
+    }
+}
+
+.old-value,
+.new-value {
+    word-break: break-all;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.modal.show {
+    backdrop-filter: blur(4px);
+    /* Layout and display:block handled globally in styles.scss */
+}
+
+.modal-content {
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.img-thumbnail {
+    transition: transform 0.2s;
+
+    &:hover {
+        transform: scale(1.05);
+        cursor: zoom-in;
+    }
+}
+
+.btn-flat-primary {
+    color: #7367f0;
+    background: transparent;
+
+    &:hover {
+        background: rgba(115, 103, 240, 0.08);
+    }
+}
+
+.bg-light-50 {
+    background-color: #f8f9fa;
+}
+
+@media (min-width: 576px) {
+    .border-sm-end {
+        border-right: 1px solid #ebe9f1 !important;
+    }
+}

@@ -1,0 +1,184 @@
+@import '@core/scss/base/bootstrap-extended/include';
+@import '@core/scss/base/components/include';
+
+/* Dashboard Styles */
+
+.content-wrapper {
+  padding: 0 !important;
+}
+
+.nav-pills .nav-link {
+  border-radius: 50rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  color: #6e6b7b;
+  background-color: transparent;
+  transition: all 0.3s ease;
+
+  &.active {
+    background-color: $primary;
+    color: #fff;
+    box-shadow: 0 4px 18px -4px rgba(52, 152, 219, 0.65);
+  }
+
+  &:hover:not(.active) {
+    background-color: rgba(52, 152, 219, 0.08);
+    color: $primary;
+  }
+
+  i {
+    font-size: 1.1rem;
+    vertical-align: text-top;
+  }
+}
+
+/* Stats Cards */
+.card-stats {
+  border: none;
+  border-radius: 1rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px -8px rgba(34, 41, 47, 0.15);
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    margin-right: 1rem;
+
+    i {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+/* Pricing Section */
+.pricing-section {
+  padding: 2rem 0;
+}
+
+.pricing-card {
+  border: none;
+  border-radius: 1.5rem;
+  background: #fff;
+  transition: all 0.3s ease-in-out;
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 4px 24px 0 rgba(34, 41, 47, 0.1);
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(34, 41, 47, 0.15);
+  }
+
+  /* Typography */
+  h1 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+    color: #5e5873;
+  }
+
+  h3 {
+    font-weight: 500;
+    color: #6e6b7b;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .price-monthly {
+    font-size: 1rem;
+    color: #b9b9c3;
+    font-weight: 400;
+  }
+
+  /* Popular Card Styling */
+  &.popular {
+    background: linear-gradient(135deg, $primary 0%, lighten($primary, 10%) 100%);
+    /* Blue Gradient based on image */
+    box-shadow: 0 10px 40px -10px rgba(52, 152, 219, 0.5);
+    transform: scale(1.05);
+    z-index: 10;
+
+    h1,
+    h3,
+    .price-monthly,
+    .list-group-item {
+      color: #fff !important;
+    }
+
+    .list-group-item i {
+      color: #fff !important;
+    }
+
+    .btn {
+      background: #fff;
+      color: $primary;
+      border: none;
+
+      &:hover {
+        background: #f8f8f8;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+    }
+  }
+
+  /* Features List */
+  .list-group {
+    margin: 2rem 0;
+    flex-grow: 1;
+
+    .list-group-item {
+      padding: 0.75rem 0;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      color: #6e6b7b;
+      display: flex;
+      align-items: center;
+
+      i {
+        margin-right: 0.75rem;
+        font-size: 1.1rem;
+        color: #b9b9c3;
+        /* Greyish check for normal cards */
+      }
+    }
+  }
+
+  /* Button */
+  .btn {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+
+    &.btn-primary {
+      background: $primary;
+      /* Matches the gradient primary color */
+      border-color: $primary;
+      box-shadow: 0 4px 14px 0 rgba(52, 152, 219, 0.4);
+
+      &:hover {
+        background: darken($primary, 10%);
+        box-shadow: 0 6px 20px 0 rgba(52, 152, 219, 0.6);
+        transform: translateY(-2px);
+      }
+    }
+  }
+}

@@ -1,0 +1,152 @@
+
+<section class="status-edit">
+  <div class="card">
+    <div class="card-body">
+      <ul ngbNav #nav="ngbNav" class="nav nav-pills">
+        <li ngbNavItem>
+          
+          <ng-template ngbNavContent>
+            <!-- Account Tab starts -->
+            <div class="tab-pane active" id="account" aria-labelledby="account-tab" role="tabpanel">
+              <!-- users edit media object start -->
+              <div class="media mb-2">
+                <ng-template #customAvatar>
+                  <!-- <div
+                  class="mr-1 ml-0"
+                  [ngClass]="{
+                    'bg-light-success': currentRow.status == 'active',
+                    'bg-light-secondary': currentRow.status == 'inactive',
+                    'bg-light-warning': currentRow.status == 'pending'
+                  }"
+                  >
+                  <div class="rounded p-3">{{ currentRow.name | initials }}</div>
+                </div> -->
+              </ng-template>
+              <div class="media-body mt-50">
+                <!-- <h4>{{ currentRow.name }}</h4> -->
+
+              </div>
+            </div>
+            <!-- users edit media object ends -->
+            <!-- users edit account form start -->
+            <form class="form-validate" [formGroup]="form" >
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="name">{{'STATUS.NAME' | translate}}</label>
+                    <input disabled
+                    type="text"
+                    id="name"
+                    class="form-control"
+                    placeholder="name"
+                    name="name"
+                        
+                        formControlName="name"
+                        required
+                        />
+                      
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="name">{{'STATUS.LABEL' | translate}}</label>
+                      <input
+                      type="text"
+                      id="label"
+                      class="form-control"
+                      placeholder="Label"
+                      name="label"
+                      formControlName="label"
+                      
+                      required
+                      />
+                        <span *ngIf="label?.touched && label?.invalid" class="invalid-form">
+                          <small class="form-text text-danger" *ngIf="label?.errors['required']">{{'MENU.REQUIRED' | translate}}</small>
+                        </span>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="email">{{'STATUS.COLOR' | translate}}</label>
+                      <input
+                      type="color"
+                      id="Color"
+                      class="form-control"
+                      name="Color"
+                        formControlName="color"
+                        required
+                        />
+                          <!-- <span *ngIf="color?.touched && color?.invalid" class="invalid-form">
+                            <small class="form-text text-danger" *ngIf="color?.errors['required']">{{'MENU.REQUIRED' | translate}}</small>
+                          </span> -->
+                      </div>
+                      
+                    </div>
+                
+                  
+                  <!-- <div class="col-md-4">
+                    <div class="form-group">
+                      <label for="company">New Password</label>
+                      <input
+                      type="password"
+                      class="form-control"
+                      name="password"
+                      ngModel
+                      #password="ngModel"
+                     
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label for="company">Confirm Password</label>
+                      <input
+                        [pattern]="password.control.value"
+                        type="password"
+                        class="form-control"
+                        name="cpassword"
+                        ngModel
+                        #cpassword="ngModel"
+                      />
+                      <span *ngIf="form.submitted " class="invalid-form">
+                        <small class="form-text text-danger" *ngIf="cpassword.errors?.pattern"
+                        >Passwords doesn't match</small
+                        >
+                      </span>
+                    </div> -->
+                    
+                  <!-- </div> -->
+                 
+                  <div class="justify-content-end col-12 d-flex flex-sm-row flex-column mt-2">
+                    <button type="button" class="btn btn-outline-secondary" (click)="resetFormWithDefaultValues()" rippleEffect>
+                      {{'STATUS.RESET' | translate}}
+                    </button>
+                      <button
+                        type="submit"
+                        (click)="onUpdate()"
+                        class="btn btn-primary mb-1 mb-sm-0 mr-0 ml-sm-1"
+                        [disabled]="form.invalide"
+                        rippleEffect
+                      >
+                        {{'STATUS.SAVE' | translate}}
+                      </button>
+                  </div>
+                </div>
+              </form>
+              <!-- users edit account form ends -->
+            </div>
+            <!-- Account Tab ends -->
+          </ng-template>
+        </li>
+        </ul>
+        <div [ngbNavOutlet]="nav" class="mt-2"></div>
+        </div>
+        </div></section>
+
+
+
+
+
+
+
+

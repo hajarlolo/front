@@ -1,0 +1,13 @@
+#style2 {
+    -webkit-appearance: none;
+     -moz-appearance: none;
+     appearance: none;
+    background-color: transparent;
+
+     border: none;
+     cursor: pointer;
+}
+#style2::-webkit-color-swatch {
+    border-radius: 15px;
+    border: none;
+}

@@ -1,0 +1,68 @@
+<div class="modal fade" [class.show]="show" tabindex="-1" role="dialog"
+  [ngStyle]="{'display': show ? 'block' : 'none'}">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Détails de l'offre: {{ offer?.name }}</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">Informations Générales</h6>
+            <div class="mb-1">
+              <span class="fw-bolder">ID de l'offre:</span>
+              <span class="ms-50 text-primary">#{{ offer?.id }}</span>
+            </div>
+            <div class="mb-1">
+              <span class="fw-bolder">Statut:</span>
+              <span class="badge rounded-pill ms-50"
+                [ngClass]="offer?.active ? 'bg-light-success text-success' : 'bg-light-danger text-danger'">
+                {{ offer?.active ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+            <div class="mb-1">
+              <span class="fw-bolder">Prix:</span>
+              <span class="ms-50 fw-bold text-success">{{ offer?.price | currency }} / Mois</span>
+            </div>
+            <div class="mb-1">
+              <span class="fw-bolder">Durée:</span>
+              <span class="ms-50">{{ offer?.duration }} Jours</span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">Métadonnées</h6>
+            <div class="mb-1">
+              <span class="fw-bolder">Tech ID:</span>
+              <span class="ms-50">{{ offer?.techId || offer?.technology?.id }}</span>
+            </div>
+            <div class="mb-1">
+              <span class="fw-bolder">Créée le:</span>
+              <span class="ms-50">{{ offer?.createdAt | date:'mediumDate' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">Description</h6>
+          <p class="card-text">{{ offer?.description || 'Aucune description disponible.' }}</p>
+        </div>
+
+        <div>
+          <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">Fonctionnalités incluses</h6>
+          <ul class="list-group list-group-flush list-group-circle" *ngIf="offer?.features">
+            <li class="list-group-item" *ngFor="let feat of offer.features">
+              <i data-feather="check" class="me-1 text-success" style="width: 16px;"></i>
+              {{ feat }}
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="onClose()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade" [class.show]="show" [ngStyle]="{'display': show ? 'block' : 'none'}"></div>

@@ -1,0 +1,155 @@
+<div class="modal-header">
+    <h4 class="modal-title" id="myModalLabel1">{{'HISTORY.TITLE' | translate}}</h4>
+    <button type="button" class="close" (click)="modal.dismiss('Cross click')" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<div class="header-separator bg-primary">
+    <div class="header-separator bg-warning" style="width: 20%;"></div>
+</div>
+<div class="content-body">
+    <section class="invoice-add-wrapper">
+        <div class="row invoice-add">
+            <!-- Invoice Add Left starts -->
+            <div class="col-xl-12 col-md-12 col-12">
+                <div class="card invoice-preview-card m-0">
+                    <!-- Header starts -->
+                    <div class="card-body invoice-padding pb-0">
+                        <!-- Nodes Table -->
+
+                        <div class="row" id="table-contextual">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="d-flex justify-content-end align-items-center">
+                                        <button *ngIf="true" [disabled]="!(nodes?.length>0)" (click)="exportAsPDF()" class=" btn btn-danger m-1">
+                                            <svg fill="#ffff" width="18px" height="18px" class="mr-dafault" viewBox="0 0 24 24"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path
+                                                    d="M19.2,6.67,12.34,0H2.74A2.77,2.77,0,0,0,.81.78,2.62,2.62,0,0,0,0,2.67V21.33a2.62,2.62,0,0,0,.81,1.89A2.77,2.77,0,0,0,2.74,24H16.46a2.77,2.77,0,0,0,1.93-.78,2.62,2.62,0,0,0,.81-1.89V20H24V9.33H19.2ZM11.66,2.16,17,7.33H11.66Zm11,8.51v8H6.17v-8Z" />
+                                                <path
+                                                    d="M11.76,13.69a1.71,1.71,0,0,1-.12.71,1.58,1.58,0,0,1-.43.59,2.41,2.41,0,0,1-1.56.46h-.5v1.89H8V12H9.76a2.22,2.22,0,0,1,1.5.42,1.67,1.67,0,0,1,.38.58A1.6,1.6,0,0,1,11.76,13.69Zm-2.64.85h.39a1.29,1.29,0,0,0,.79-.21.9.9,0,0,0,.21-.27.88.88,0,0,0,.07-.32.89.89,0,0,0-.05-.32,1,1,0,0,0-.17-.27A1,1,0,0,0,9.67,13H9.15v1.57Z" />
+                                                <path
+                                                    d="M17.33,14.65a2.7,2.7,0,0,1-.16,1.09,2.64,2.64,0,0,1-.61.93,3.13,3.13,0,0,1-2.22.7H12.77V12H14.5a3,3,0,0,1,2.09.7,2.47,2.47,0,0,1,.74,1.92Zm-1.21,0c0-1.14-.52-1.7-1.56-1.7h-.64v3.46h.5a1.53,1.53,0,0,0,1.7-1.76Z" />
+                                                <path d="M19.6,17.37H18.45V12h3.16V13h-2v1.38h1.87v.94H19.6Z" />
+                                            </svg>
+                                            {{ 'HISTORY.PDF' | translate }}
+                                            <div *ngIf="clicked" class="spinner-border" style="width: 1rem;height: 1rem;" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                            </button>
+                                        <button *ngIf="true" [disabled]="!(nodes?.length>0)" (click)="exportAsEXCEL()" class="btn btn-success m-1">
+                                    
+                                            <svg height="18px" width="18px" class="mr-dafault" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
+                                                xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 26 26" xml:space="preserve">
+                                                <g>
+                                                    <path style="fill:#ffff;"
+                                                        d="M25.162,3H16v2.984h3.031v2.031H16V10h3v2h-3v2h3v2h-3v2h3v2h-3v3h9.162
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           C25.623,23,26,22.609,26,22.13V3.87C26,3.391,25.623,3,25.162,3z M24,20h-4v-2h4V20z M24,16h-4v-2h4V16z M24,12h-4v-2h4V12z M24,8
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           h-4V6h4V8z" />
+                                                    <path style="fill:#ffff;"
+                                                        d="M0,2.889v20.223L15,26V0L0,2.889z M9.488,18.08l-1.745-3.299c-0.066-0.123-0.134-0.349-0.205-0.678
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           H7.511C7.478,14.258,7.4,14.494,7.277,14.81l-1.751,3.27H2.807l3.228-5.064L3.082,7.951h2.776l1.448,3.037
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           c0.113,0.24,0.214,0.525,0.304,0.854h0.028c0.057-0.198,0.163-0.492,0.318-0.883l1.61-3.009h2.542l-3.037,5.022l3.122,5.107
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           L9.488,18.08L9.488,18.08z" />
+                                                </g>
+                                            </svg> {{ 'HISTORY.EXCEL' | translate }}
+                                            
+                                            <div *ngIf="clicked1" class="spinner-border" style="width: 1rem;height: 1rem;" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                            </button>
+                                    </div>
+                                    
+
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>{{'HISTORY.NAME' | translate}}</th>
+                                                    <!-- <th>{{'HISTORY.DESCRIPTION' | translate}}</th> -->
+                                                    <th>{{'HISTORY.STATUS' | translate}}</th>
+                                                    <th>{{'HISTORY.DATEPRETE' | translate}}</th>
+                                                    <th>{{'HISTORY.DATERETURN' | translate}}</th>
+
+                                                    <!-- <th>{{'MENU.' | translate}}</th>
+                            <th>{{'MENU.' | translate}}</th> -->
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr class="table" *ngFor="let node of nodes">
+
+                                                    <td class="my-0"><strong>{{node.username}}</strong></td>
+
+                                                    <!-- <td class="my-0">{{node.details ? node.details : 'N/A' }}</td> -->
+
+                                                    <td class="my-0"><strong> {{'HISTORY.'+ node.status | translate}}
+                                                        </strong></td>
+
+
+                                                    <td>
+
+                                                        <span class="font-weight-bold">{{node.dateDePrete ?
+                                                            node.dateDePrete : 'N/A' }}</span>
+                                                    </td>
+                                                    <td>
+
+                                                        <span class="font-weight-bold">{{node.dateDeReturn ?
+                                                            node.dateDeReturn : 'N/A' }}</span>
+                                                    </td>
+
+
+
+
+
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="my-3 col-12 text-center d-flex justify-content-center mr-5">
+                                <nav aria-label="Pagination">
+                                    <ul class="pagination">
+                                        <li class="page-item" [class.disabled]="page === 0">
+                                            <a class="page-link" href="javascript:;"
+                                                (click)="onPageChange(page - 1)">{{'HISTORY.PREV' | translate}}</a>
+                                        </li>
+                                        <ng-container *ngIf="totalPages <= maxPagesToShow">
+                                            <!-- Display all page numbers if there are less than or equal to maxPagesToShow pages -->
+                                            <li class="page-item" *ngFor="let pageNumber of arr"
+                                                [class.active]="page === pageNumber">
+                                                <a class="page-link" href="javascript:;"
+                                                    (click)="onPageChange(pageNumber)">{{ pageNumber + 1 }}</a>
+                                            </li>
+                                        </ng-container>
+                                        <ng-container *ngIf="totalPages > maxPagesToShow">
+                                            <!-- Display a limited number of page numbers if there are more than maxPagesToShow pages -->
+                                            <li class="page-item" *ngFor="let pageNumber of getPageNumbers()"
+                                                [class.active]="page === pageNumber">
+                                                <a class="page-link" href="javascript:;"
+                                                    (click)="onPageChange(pageNumber)">{{ pageNumber + 1 }}</a>
+                                            </li>
+                                        </ng-container>
+                                        <li class="page-item" [class.disabled]="page >= totalPages-1">
+                                            <a class="page-link" href="javascript:;"
+                                                (click)="onPageChange(page + 1)">{{'HISTORY.NEXT' | translate}}</a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <!-- End Nodes Table -->
+                    
+
+
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+</div>
