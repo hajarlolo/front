@@ -6,6 +6,11 @@ import { ToastrService } from 'ngx-toastr';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthenticationService } from 'app/auth/service/authentication.service';
 import Swal from 'sweetalert2';
+import { CoreTranslationService } from '@core/services/translation.service';
+import { locale as français } from 'app/main/pages/i18n/fr';
+import { locale as english } from 'app/main/pages/i18n/en';
+import { locale as arabic } from 'app/main/pages/i18n/ar';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-offres',
@@ -20,6 +25,7 @@ export class OffresComponent implements OnInit {
     public loading: boolean = false;
     public isModalOpen: boolean = false;
     public isEditMode: boolean = false;
+    public viewMode: 'list' | 'grid' = 'grid';
     public currentPlan: SubscriptionPlan | null = null;
 
     public planForm: FormGroup;
@@ -29,6 +35,7 @@ export class OffresComponent implements OnInit {
     public isHistoryModalOpen: boolean = false;
     public selectedGroupVersions: SubscriptionPlan[] = [];
     public selectedGroupRootId: number | null = null;
+    public types: string[] = ['Fonctionnel', 'Test'];
 
     @HostListener('window:resize', ['$event'])
     onResize(event: any) {
@@ -40,8 +47,11 @@ export class OffresComponent implements OnInit {
         private technologyService: TechnologyService,
         private toastr: ToastrService,
         private fb: FormBuilder,
-        private _authService: AuthenticationService
+        private _authService: AuthenticationService,
+        private _coreTranslationService: CoreTranslationService,
+        private translateService: TranslateService
     ) {
+        this._coreTranslationService.translate(français, english, arabic);
         this.planForm = this.fb.group({
             name: ['', Validators.required],
             description: ['', Validators.required],
@@ -50,8 +60,10 @@ export class OffresComponent implements OnInit {
             features: [''],
             active: [true],
             version: [1],
+            nbuser: [0],
             commercialStartDate: [null], // Optional
             commercialEndDate: [null],   // Optional
+            type: ['', Validators.required],
             technologyId: [[], Validators.required]
         });
     }
@@ -79,7 +91,7 @@ export class OffresComponent implements OnInit {
     loadTechnologies() {
         this.technologyService.getAll().subscribe({
             next: (data) => this.technologies = data,
-            error: () => this.toastr.error('Erreur lors du chargement des technologies')
+            error: () => this.toastr.error(this.translateService.instant('TECHNOLOGIES.LOAD_ERROR'), this.translateService.instant('COMMON.ERROR'))
         });
     }
 
@@ -130,7 +142,7 @@ export class OffresComponent implements OnInit {
                 this.loading = false;
             },
             error: (error) => {
-                this.toastr.error('Erreur lors du chargement des plans');
+                this.toastr.error(this.translateService.instant('OFFRES.LOAD_ERROR'), this.translateService.instant('COMMON.ERROR'));
                 this.loading = false;
             }
         });
@@ -213,8 +225,10 @@ export class OffresComponent implements OnInit {
             features: '',
             active: true,
             version: 1,
+            nbuser: 0,
             commercialStartDate: null,
             commercialEndDate: null,
+            type: '',
             technologyId: []
         });
         this.isModalOpen = true;
@@ -255,6 +269,8 @@ export class OffresComponent implements OnInit {
             features: featuresText,
             active: plan.active,
             version: nextVersion,
+            nbuser: plan.nbuser,
+            type: plan.type,
             commercialStartDate: plan.commercialStartDate ? (plan.commercialStartDate as any).toString().substring(0, 10) : null,
             commercialEndDate: plan.commercialEndDate ? (plan.commercialEndDate as any).toString().substring(0, 10) : null,
             technologyId: techIds
@@ -312,7 +328,7 @@ export class OffresComponent implements OnInit {
 
     savePlan() {
         if (this.planForm.invalid) {
-            this.toastr.warning('Veuillez remplir tous les champs requis');
+            this.toastr.warning(this.translateService.instant('OFFRES.REQUIRED_FIELDS'), this.translateService.instant('COMMON.WARNING'));
             return;
         }
 
@@ -337,8 +353,10 @@ export class OffresComponent implements OnInit {
             features: JSON.stringify(featuresArray), // Backend expects JSON string
             active: formValue.active,
             version: formValue.version,
+            nbuser: formValue.nbuser,
             commercialStartDate: formValue.commercialStartDate || null,
             commercialEndDate: formValue.commercialEndDate || null,
+            type: formValue.type,
             technologies: selectedTechs // Send list of technology objects
         };
 
@@ -347,7 +365,7 @@ export class OffresComponent implements OnInit {
                 next: () => {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Plan modifié avec succès',
+                        title: this.translateService.instant('OFFRES.MODIFY_SUCCESS'),
                         customClass: { confirmButton: 'btn btn-success' }
                     });
                     this.loadPlans();
@@ -355,15 +373,16 @@ export class OffresComponent implements OnInit {
                 },
                 error: (err) => {
                     console.error('Error updating plan:', err);
-                    this.toastr.error('Erreur lors de la modification');
+                    this.toastr.error(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('COMMON.ERROR'));
                 }
             });
+            return;
         } else {
             this.subscriptionService.createPlan(planData).subscribe({
                 next: () => {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Plan créé avec succès',
+                        title: this.translateService.instant('OFFRES.CREATE_SUCCESS'),
                         customClass: { confirmButton: 'btn btn-success' }
                     });
                     this.loadPlans();
@@ -371,7 +390,7 @@ export class OffresComponent implements OnInit {
                 },
                 error: (err) => {
                     console.error('Error creating plan:', err);
-                    this.toastr.error('Erreur lors de la création');
+                    this.toastr.error(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('COMMON.ERROR'));
                 }
             });
         }
@@ -379,12 +398,12 @@ export class OffresComponent implements OnInit {
 
     deletePlan(id: number) {
         Swal.fire({
-            title: 'Êtes-vous sûr?',
-            text: 'Cette action est irréversible!',
+            title: this.translateService.instant('OFFRES.DELETE_TITLE'),
+            text: this.translateService.instant('OFFRES.DELETE_TEXT'),
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Oui, supprimer',
-            cancelButtonText: 'Annuler',
+            confirmButtonText: this.translateService.instant('OFFRES.DELETE_CONFIRM_BTN'),
+            cancelButtonText: this.translateService.instant('OFFRES.DELETE_CANCEL'),
             customClass: {
                 confirmButton: 'btn btn-danger',
                 cancelButton: 'btn btn-secondary'
@@ -393,17 +412,11 @@ export class OffresComponent implements OnInit {
             if (result.isConfirmed) {
                 this.subscriptionService.deletePlan(id).subscribe({
                     next: () => {
-                        this.toastr.success('Plan supprimé');
+                        this.toastr.success(this.translateService.instant('OFFRES.DELETE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
                         this.loadPlans();
                         // If we are in the history modal, verify if we need to close it or refresh it
                         if (this.isHistoryModalOpen) {
-                            // Find the offer again to refresh the list efficiently or just close
-                            // For simplicity, let's close for now or reload modal data if complex re-fetching needed
-                            // But since loadPlans reloads all, we can re-filter if we kept the rootId
                             if (this.selectedGroupRootId) {
-                                // Refresh current modal list from new 'this.offers'
-                                // We need to wait for loadPlans to finish ideally, but loadPlans is async.
-                                // For better UX, we could just remove from array locally:
                                 this.selectedGroupVersions = this.selectedGroupVersions.filter(v => v.id !== id);
                                 if (this.selectedGroupVersions.length === 0) {
                                     this.closeHistoryModal();
@@ -412,17 +425,17 @@ export class OffresComponent implements OnInit {
                         }
                     },
                     error: (err) => {
-                        const message = err.error?.error || err.message || 'Erreur lors de la suppression';
+                        const message = err.error?.error || err.message || this.translateService.instant('COMMON.ERROR');
                         // Check if message implies relation constraint
                         if (message.toLowerCase().includes('abonnements') || message.toLowerCase().includes('associée')) {
                             Swal.fire({
                                 icon: 'error',
-                                title: 'Impossible de supprimer',
-                                text: 'Cette version est liée à des abonnements existants. Vous ne pouvez pas la supprimer pour le moment.',
+                                title: this.translateService.instant('TECHNOLOGIES.DELETE_IMPOSSIBLE'),
+                                text: this.translateService.instant('OFFRES.DELETE_LINKED'),
                                 customClass: { confirmButton: 'btn btn-primary' }
                             });
                         } else {
-                            this.toastr.error(message);
+                            this.toastr.error(message, this.translateService.instant('COMMON.ERROR'));
                         }
                     }
                 });
@@ -472,5 +485,10 @@ export class OffresComponent implements OnInit {
 
         techControl?.setValue(currentIds);
         techControl?.markAsDirty();
+    }
+
+    getTechNames(offer: SubscriptionPlan): string {
+        if (!offer.technologies) return '';
+        return offer.technologies.map(t => t.nom).join(', ');
     }
 }

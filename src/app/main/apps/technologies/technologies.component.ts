@@ -5,6 +5,11 @@ import { ToastrService } from 'ngx-toastr';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthenticationService } from 'app/auth/service/authentication.service';
 import Swal from 'sweetalert2';
+import { CoreTranslationService } from '@core/services/translation.service';
+import { locale as français } from 'app/main/pages/i18n/fr';
+import { locale as english } from 'app/main/pages/i18n/en';
+import { locale as arabic } from 'app/main/pages/i18n/ar';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-technologies',
@@ -27,6 +32,10 @@ export class TechnologiesComponent implements OnInit {
   public selectedGroupVersions: Technology[] = [];
   public selectedGroupRootId: number | null = null;
 
+  // Detail Modal
+  public isDetailModalOpen: boolean = false;
+  public selectedTechnology: Technology | null = null;
+
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
     this.checkScreenSize();
@@ -36,15 +45,18 @@ export class TechnologiesComponent implements OnInit {
     private technologyService: TechnologyService,
     private toastr: ToastrService,
     private fb: FormBuilder,
-    private _authService: AuthenticationService
+    private _authService: AuthenticationService,
+    private _coreTranslationService: CoreTranslationService,
+    private translateService: TranslateService
   ) {
+    this._coreTranslationService.translate(français, english, arabic);
     this.techForm = this.fb.group({
       nom: ['', Validators.required],
       categorie: ['', Validators.required],
       description: [''],
       version: [''],
       photo: [''],
-      nbuser: [''],
+      apiUrl: [''],
       disponible: [true]
     });
   }
@@ -72,7 +84,7 @@ export class TechnologiesComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        this.toastr.error('Erreur lors du chargement des technologies');
+        this.toastr.error(this.translateService.instant('TECHNOLOGIES.LOAD_ERROR'), this.translateService.instant('COMMON.ERROR'));
         this.loading = false;
       }
     });
@@ -129,7 +141,7 @@ export class TechnologiesComponent implements OnInit {
       description: '',
       version: '1.0',
       photo: '',
-      nbuser: '',
+      apiUrl: '',
       disponible: true
     });
     this.isModalOpen = true;
@@ -153,7 +165,7 @@ export class TechnologiesComponent implements OnInit {
       description: tech.description,
       version: nextVersion,
       photo: tech.photo,
-      nbuser: tech.nbuser,
+      apiUrl: tech.apiUrl || '',
       disponible: tech.disponible
     });
     this.isModalOpen = true;
@@ -183,6 +195,17 @@ export class TechnologiesComponent implements OnInit {
     this.selectedGroupRootId = null;
   }
 
+  // Detail Modal
+  openDetailModal(tech: Technology) {
+    this.selectedTechnology = tech;
+    this.isDetailModalOpen = true;
+  }
+
+  closeDetailModal() {
+    this.isDetailModalOpen = false;
+    this.selectedTechnology = null;
+  }
+
   prepareNewVersion() {
     if (this.selectedGroupVersions.length > 0) {
       const latest = this.selectedGroupVersions[0];
@@ -193,7 +216,7 @@ export class TechnologiesComponent implements OnInit {
 
   saveTechnology() {
     if (this.techForm.invalid) {
-      this.toastr.warning('Veuillez remplir tous les champs requis');
+      this.toastr.warning(this.translateService.instant('TECHNOLOGIES.REQUIRED_FIELDS'), this.translateService.instant('COMMON.WARNING'));
       return;
     }
 
@@ -204,26 +227,26 @@ export class TechnologiesComponent implements OnInit {
         next: () => {
           Swal.fire({
             icon: 'success',
-            title: 'Nouvelle version créée avec succès',
+            title: this.translateService.instant('TECHNOLOGIES.EDIT_SUCCESS'),
             customClass: { confirmButton: 'btn btn-success' }
           });
           this.loadTechnologies();
           this.closeModal();
         },
-        error: () => this.toastr.error('Erreur lors de la modification')
+        error: () => this.toastr.error(this.translateService.instant('TECHNOLOGIES.EDIT_ERROR'), this.translateService.instant('COMMON.ERROR'))
       });
     } else {
       this.technologyService.create(techData).subscribe({
         next: () => {
           Swal.fire({
             icon: 'success',
-            title: 'Technologie créée avec succès',
+            title: this.translateService.instant('TECHNOLOGIES.CREATE_SUCCESS'),
             customClass: { confirmButton: 'btn btn-success' }
           });
           this.loadTechnologies();
           this.closeModal();
         },
-        error: () => this.toastr.error('Erreur lors de la création')
+        error: () => this.toastr.error(this.translateService.instant('TECHNOLOGIES.CREATE_ERROR'), this.translateService.instant('COMMON.ERROR'))
       });
     }
   }
@@ -257,12 +280,12 @@ export class TechnologiesComponent implements OnInit {
 
   deleteTechnology(id: number) {
     Swal.fire({
-      title: 'Êtes-vous sûr?',
-      text: 'Cette action est irréversible!',
+      title: this.translateService.instant('TECHNOLOGIES.DELETE_TITLE'),
+      text: this.translateService.instant('TECHNOLOGIES.DELETE_TEXT'),
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Oui, supprimer',
-      cancelButtonText: 'Annuler',
+      confirmButtonText: this.translateService.instant('TECHNOLOGIES.DELETE_CONFIRM_BTN'),
+      cancelButtonText: this.translateService.instant('TECHNOLOGIES.DELETE_CANCEL'),
       customClass: {
         confirmButton: 'btn btn-danger',
         cancelButton: 'btn btn-secondary'
@@ -271,7 +294,7 @@ export class TechnologiesComponent implements OnInit {
       if (result.isConfirmed) {
         this.technologyService.delete(id).subscribe({
           next: () => {
-            this.toastr.success('Version supprimée');
+            this.toastr.success(this.translateService.instant('TECHNOLOGIES.DELETE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
             this.loadTechnologies();
             if (this.isHistoryModalOpen) {
               this.selectedGroupVersions = this.selectedGroupVersions.filter(v => v.id !== id);
@@ -279,16 +302,16 @@ export class TechnologiesComponent implements OnInit {
             }
           },
           error: (err) => {
-            const message = err.error?.message || err.error?.error || 'Erreur lors de la suppression';
+            const message = err.error?.message || err.error?.error || this.translateService.instant('COMMON.ERROR');
             if (message.includes('liée') || message.includes('plans')) {
               Swal.fire({
                 icon: 'error',
-                title: 'Impossible de supprimer',
-                text: 'Cette version est utilisée dans une offre (plan). Archivez-la plutôt.',
+                title: this.translateService.instant('TECHNOLOGIES.DELETE_IMPOSSIBLE'),
+                text: this.translateService.instant('TECHNOLOGIES.DELETE_USED'),
                 customClass: { confirmButton: 'btn btn-primary' }
               });
             } else {
-              this.toastr.error(message);
+              this.toastr.error(message, this.translateService.instant('COMMON.ERROR'));
             }
           }
         });

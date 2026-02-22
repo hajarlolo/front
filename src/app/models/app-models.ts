@@ -9,6 +9,7 @@ export interface Technology {
     nbuser: string; // Moved from Subscription
     createdAt?: Date;
     rootId?: number;
+    apiUrl?: string;
 }
 
 export interface SubscriptionPlan {
@@ -20,6 +21,8 @@ export interface SubscriptionPlan {
     active: boolean;
     features: string[]; // JSON in backend
     version?: string; // Changed to string to match varchar(50)
+    nbuser: number;
+    type: string;
     technologies: Technology[]; // Changed from single techId/technology to list
     createdAt?: Date;
     rootId?: number; // Added for grouping versions
@@ -77,8 +80,7 @@ export interface AuditLog {
     entityLabel: string;
     action: 'INSERT' | 'UPDATE' | 'DELETE';
     data: string; // JSON string
-    changedBy: number;
-    roleId?: number;
+    changedBy: string;
     roleName?: string;
     changeDate: Date;
     comment: string;
@@ -90,7 +92,6 @@ export interface UserProfile {
     lastName: string;
     email: string;
     phone: string;
-    // role: 'ADMIN' | 'CLIENT'; // Uncommented
     role?: string;
     photo?: string;
     enabled: boolean;

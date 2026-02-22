@@ -16,13 +16,16 @@ const routes: Routes = [
   }
 ];
 
+import { NgSelectModule } from '@ng-select/ng-select';
+
 @NgModule({
   declarations: [ParametresComponent],
   imports: [
     CommonModule,
     RouterModule.forChild(routes),
     FormsModule,
-    CoreCommonModule
+    CoreCommonModule,
+    NgSelectModule
   ]
 })
 export class ParametresModule { }

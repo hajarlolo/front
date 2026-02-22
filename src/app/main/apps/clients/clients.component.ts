@@ -3,6 +3,11 @@ import { ClientService } from 'app/services/client.service';
 import { Client } from 'app/models/app-models';
 import { ToastrService } from 'ngx-toastr';
 import { AuthenticationService } from 'app/auth/service/authentication.service';
+import { CoreTranslationService } from '@core/services/translation.service';
+import { locale as français } from 'app/main/pages/i18n/fr';
+import { locale as english } from 'app/main/pages/i18n/en';
+import { locale as arabic } from 'app/main/pages/i18n/ar';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-clients',
@@ -37,8 +42,12 @@ export class ClientsComponent implements OnInit {
   constructor(
     private clientService: ClientService,
     private toastr: ToastrService,
-    private _authService: AuthenticationService
-  ) { }
+    private _authService: AuthenticationService,
+    private _coreTranslationService: CoreTranslationService,
+    private translateService: TranslateService
+  ) {
+    this._coreTranslationService.translate(français, english, arabic);
+  }
 
   public hasPermission(permission: string): boolean {
     const user = this._authService.currentUserValue;
@@ -68,7 +77,7 @@ export class ClientsComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        this.toastr.error('Erreur lors du chargement des clients', 'Erreur');
+        this.toastr.error(this.translateService.instant('CLIENTS.LOAD_ERROR'), this.translateService.instant('COMMON.ERROR'));
         this.loading = false;
       }
     });
@@ -106,13 +115,13 @@ export class ClientsComponent implements OnInit {
   }
 
   deleteClient(id: number) {
-    if (confirm('Voulez-vous vraiment supprimer ce client ?')) {
+    if (confirm(this.translateService.instant('CLIENTS.DELETE_CONFIRM'))) {
       this.clientService.deleteClient(id).subscribe({
         next: () => {
-          this.toastr.success('Client supprimé', 'Succès');
+          this.toastr.success(this.translateService.instant('CLIENTS.DELETE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
           this.loadClients();
         },
-        error: () => this.toastr.error('Erreur lors de la suppression', 'Erreur')
+        error: () => this.toastr.error(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('COMMON.ERROR'))
       });
     }
   }
@@ -152,41 +161,41 @@ export class ClientsComponent implements OnInit {
     this.formMessage = null;
     // Validate form if needed
     if (!this.currentClient.nom || !this.currentClient.email) {
-      this.formMessage = { type: 'danger', text: 'Nom et Email sont obligatoires.' };
-      this.toastr.warning('Veuillez remplir les champs obligatoires', 'Attention');
+      this.formMessage = { type: 'danger', text: this.translateService.instant('CLIENTS.REQUIRED_FIELDS') };
+      this.toastr.warning(this.translateService.instant('CLIENTS.REQUIRED_FIELDS'), this.translateService.instant('COMMON.WARNING'));
       return;
     }
 
     if (this.isEditing && this.currentClient.id) {
       this.clientService.updateClient(this.currentClient.id, this.currentClient).subscribe({
         next: () => {
-          this.toastr.success('Client mis à jour avec succès', 'Succès');
-          this.formMessage = { type: 'success', text: 'Mis à jour effectuée avec succès !' };
+          this.toastr.success(this.translateService.instant('CLIENTS.UPDATE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
+          this.formMessage = { type: 'success', text: this.translateService.instant('COMMON.SUCCESS') };
           setTimeout(() => {
             this.closeForm();
             this.loadClients();
           }, 1500);
         },
         error: (err) => {
-          const errMsg = err.error?.message || 'Erreur lors de la modification';
+          const errMsg = err.error?.message || this.translateService.instant('COMMON.ERROR');
           this.formMessage = { type: 'danger', text: errMsg };
-          this.toastr.error(errMsg, 'Erreur');
+          this.toastr.error(errMsg, this.translateService.instant('COMMON.ERROR'));
         }
       });
     } else {
       this.clientService.createClient(this.currentClient).subscribe({
         next: () => {
-          this.toastr.success('Client créé avec succès', 'Succès');
-          this.formMessage = { type: 'success', text: 'Client créé avec succès !' };
+          this.toastr.success(this.translateService.instant('CLIENTS.CREATE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
+          this.formMessage = { type: 'success', text: this.translateService.instant('CLIENTS.CREATE_SUCCESS') };
           setTimeout(() => {
             this.closeForm();
             this.loadClients();
           }, 1500);
         },
         error: (err) => {
-          const errMsg = err.error?.message || 'Erreur lors de la création';
+          const errMsg = err.error?.message || this.translateService.instant('COMMON.ERROR');
           this.formMessage = { type: 'danger', text: errMsg };
-          this.toastr.error(errMsg, 'Erreur');
+          this.toastr.error(errMsg, this.translateService.instant('COMMON.ERROR'));
         }
       });
     }

@@ -5,7 +5,7 @@ export const menu: CoreMenu[] = [
     id: 'Dashboard',
     type: 'section',
     title: 'Gestion Abonnement',
-    translate: '',
+    translate: 'MENU.CONFIGURATION',
     icon: 'package',
     children: [
       {
@@ -14,6 +14,7 @@ export const menu: CoreMenu[] = [
         type: 'item',
         icon: 'grid',
         url: 'dashboards',
+        translate: 'MENU.DASHBOARD',
         permissions: ['dashboard:read']
       },
       {
@@ -22,6 +23,7 @@ export const menu: CoreMenu[] = [
         type: 'item',
         icon: 'users',
         url: 'clients',
+        translate: 'MENU.CLIENTS',
         permissions: ['client:read']
       },
       {
@@ -30,6 +32,7 @@ export const menu: CoreMenu[] = [
         type: 'item',
         icon: 'cpu',
         url: 'technologies',
+        translate: 'MENU.TECHNOLOGIES',
         permissions: ['technology:read']
       },
       {
@@ -38,6 +41,7 @@ export const menu: CoreMenu[] = [
         type: 'item',
         icon: 'tag',
         url: 'offres',
+        translate: 'MENU.OFFRES',
         permissions: ['offer:read']
       },
       {
@@ -46,13 +50,15 @@ export const menu: CoreMenu[] = [
         type: 'item',
         icon: 'calendar',
         url: 'abonnements',
+        translate: 'MENU.ABONNEMENTS',
         permissions: ['subscription:read']
       },
       {
         id: 'historique',
-        title: 'Historique',
+        title: 'Journal d\'Audit',
         type: 'collapsible',
         icon: 'clock',
+        translate: 'MENU.AUDIT',
         permissions: ['audit:read'],
         children: [
           {
@@ -60,35 +66,40 @@ export const menu: CoreMenu[] = [
             title: 'Tous les logs',
             type: 'item',
             icon: 'list',
-            url: 'historique'
+            url: 'historique',
+            translate: 'MENU.ALL_LOGS'
           },
           {
             id: 'hist-tech',
             title: 'Tech',
             type: 'item',
             icon: 'cpu',
-            url: 'historique/techno'
+            url: 'historique/techno',
+            translate: 'MENU.TECHNOLOGIES'
           },
           {
             id: 'hist-offres',
             title: 'Offres',
             type: 'item',
             icon: 'tag',
-            url: 'historique/offre'
+            url: 'historique/offre',
+            translate: 'MENU.OFFRES'
           },
           {
             id: 'hist-clients',
             title: 'Clients',
             type: 'item',
             icon: 'users',
-            url: 'historique/client'
+            url: 'historique/client',
+            translate: 'MENU.CLIENTS'
           },
           {
             id: 'hist-subs',
             title: 'Abonnements',
             type: 'item',
             icon: 'calendar',
-            url: 'historique/abonnement'
+            url: 'historique/abonnement',
+            translate: 'MENU.ABONNEMENTS'
           }
         ]
       },
@@ -98,6 +109,7 @@ export const menu: CoreMenu[] = [
         type: 'item',
         icon: 'settings',
         url: 'parametres',
+        translate: 'MENU.PARAMETRES',
         permissions: ['user:read']
       }
     ]

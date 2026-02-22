@@ -1,4 +1,8 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CoreTranslationService } from '@core/services/translation.service';
+import { locale as français } from 'app/main/pages/i18n/fr';
+import { locale as english } from 'app/main/pages/i18n/en';
+import { locale as arabic } from 'app/main/pages/i18n/ar';
 
 @Component({
   selector: 'app-offer-details-modal',
@@ -10,7 +14,9 @@ export class OfferDetailsModalComponent {
   @Input() show: boolean = false;
   @Output() close = new EventEmitter<void>();
 
-  constructor() { }
+  constructor(private _coreTranslationService: CoreTranslationService) {
+    this._coreTranslationService.translate(français, english, arabic);
+  }
 
   onClose() {
     this.close.emit();

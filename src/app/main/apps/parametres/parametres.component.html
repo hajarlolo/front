@@ -8,13 +8,13 @@
                     <li class="nav-item">
                         <a class="nav-link" [class.active]="activeTab === 'users'" (click)="setActiveTab('users')">
                             <i data-feather="users" class="font-medium-3 me-50"></i>
-                            <span class="fw-bold">Utilisateurs</span>
+                            <span class="fw-bold">{{ 'PARAMETRES.USERS' | translate }}</span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" [class.active]="activeTab === 'roles'" (click)="setActiveTab('roles')">
                             <i data-feather="lock" class="font-medium-3 me-50"></i>
-                            <span class="fw-bold">Rôles & Permissions</span>
+                            <span class="fw-bold">{{ 'PARAMETRES.ROLES_PERMISSIONS' | translate }}</span>
                         </a>
                     </li>
                 </ul>
@@ -24,9 +24,9 @@
         <!-- USERS TAB CONTENT -->
         <div class="card" *ngIf="activeTab === 'users'">
             <div class="card-header border-bottom d-flex justify-content-between align-items-center">
-                <h4 class="card-title">Gestion des Utilisateurs</h4>
+                <h4 class="card-title">{{ 'PARAMETRES.MANAGE_USERS' | translate }}</h4>
                 <button class="btn btn-primary" (click)="openUserModal()">
-                    <i data-feather="plus" class="mr-1"></i> Ajouter Utilisateur
+                    <i data-feather="plus" class="mr-1"></i> {{ 'PARAMETRES.ADD_USER' | translate }}
                 </button>
             </div>
             <div class="card-body mt-2">
@@ -35,8 +35,8 @@
                     <div class="col-md-4">
                         <div class="input-group input-group-merge">
                             <span class="input-group-text"><i data-feather="search"></i></span>
-                            <input type="text" class="form-control" placeholder="Rechercher..." [(ngModel)]="searchTerm"
-                                (input)="filterUsers()" />
+                            <input type="text" class="form-control" [placeholder]="'PARAMETRES.SEARCH' | translate"
+                                [(ngModel)]="searchTerm" (input)="filterUsers()" />
                         </div>
                     </div>
                 </div>
@@ -45,12 +45,12 @@
                     <table class="table table-hover">
                         <thead class="table-light">
                             <tr>
-                                <th>Photo</th>
-                                <th>Nom Complet</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Status</th>
-                                <th class="text-center">Actions</th>
+                                <th>{{ 'PARAMETRES.PHOTO' | translate }}</th>
+                                <th>{{ 'PARAMETRES.FULL_NAME' | translate }}</th>
+                                <th>{{ 'PARAMETRES.EMAIL' | translate }}</th>
+                                <th>{{ 'PARAMETRES.ROLE' | translate }}</th>
+                                <th>{{ 'PARAMETRES.STATUS' | translate }}</th>
+                                <th class="text-center">{{ 'PARAMETRES.ACTIONS' | translate }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -70,13 +70,13 @@
                                         'badge-light-info': user.role === 'CLIENT',
                                         'badge-light-secondary': user.role !== 'ADMIN' && user.role !== 'USER' && user.role !== 'CLIENT'
                                     }">
-                                        {{ user.role || 'N/A' }}
+                                        {{ translateRole(user.role) }}
                                     </span>
                                 </td>
                                 <td>
                                     <span class="badge rounded-pill"
                                         [ngClass]="user.enabled ? 'badge-light-success' : 'badge-light-secondary'">
-                                        {{ user.enabled ? 'Actif' : 'Inactif' }}
+                                        {{ (user.enabled ? 'PARAMETRES.ACTIVE' : 'PARAMETRES.INACTIVE') | translate }}
                                     </span>
                                 </td>
                                 <td class="text-center">
@@ -84,14 +84,16 @@
                                         (click)="openUserModal(user)">
                                         <i data-feather="edit"></i>
                                     </button>
-                                    <button class="btn btn-sm btn-icon btn-flat-danger rounded-pill"
+                                    <button *ngIf="user.role !== 'ADMIN'"
+                                        class="btn btn-sm btn-icon btn-flat-danger rounded-pill"
                                         (click)="deleteUser(user)">
                                         <i data-feather="trash-2"></i>
                                     </button>
                                 </td>
                             </tr>
                             <tr *ngIf="filteredUsers.length === 0">
-                                <td colspan="6" class="text-center text-muted py-3">Aucun utilisateur trouvé.</td>
+                                <td colspan="6" class="text-center text-muted py-3">{{ 'PARAMETRES.NO_USER_FOUND' |
+                                    translate }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -103,22 +105,21 @@
         <div class="card" *ngIf="activeTab === 'roles'">
             <div class="card-header border-bottom d-flex justify-content-between align-items-center">
                 <div>
-                    <h4 class="card-title">Rôles et Permissions</h4>
-                    <p class="card-text text-muted small mt-25">Gérez l'accès des utilisateurs avec des rôles
-                        granulaires.</p>
+                    <h4 class="card-title">{{ 'PARAMETRES.MANAGE_ROLES' | translate }}</h4>
+                    <p class="card-text text-muted small mt-25">{{ 'PARAMETRES.ROLES_SUBTITLE' | translate }}</p>
                 </div>
                 <button class="btn btn-primary" (click)="openRoleModal()">
-                    <i data-feather="plus" class="mr-1"></i> Ajouter Rôle
+                    <i data-feather="plus" class="mr-1"></i> {{ 'PARAMETRES.ADD_ROLE' | translate }}
                 </button>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead class="table-light">
                         <tr>
-                            <th>Nom du Rôle</th>
-                            <th>Utilisateurs</th>
-                            <th>Permissions Assignées</th>
-                            <th class="text-center">Actions</th>
+                            <th>{{ 'PARAMETRES.ROLE_NAME' | translate }}</th>
+                            <th>{{ 'PARAMETRES.USERS_COUNT' | translate }}</th>
+                            <th>{{ 'PARAMETRES.ASSIGNED_PERMISSIONS' | translate }}</th>
+                            <th class="text-center">{{ 'PARAMETRES.ACTIONS' | translate }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -127,21 +128,23 @@
                             <td class="text-center">
                                 <div class="d-flex align-items-center justify-content-center">
                                     <span class="badge rounded-pill badge-light-primary fs-5">
-                                        {{ role.userCount || 0 }} Utilisateur(s)
+                                        {{ role.userCount || 0 }} {{ 'PARAMETRES.USER_COUNT_LABEL' | translate }}
                                     </span>
                                 </div>
                             </td>
                             <td>
-                                <span *ngIf="role.permissionNames.length === 0" class="text-muted small">Aucune
-                                    permission</span>
+                                <span *ngIf="role.permissionNames.length === 0" class="text-muted small">{{
+                                    'PARAMETRES.NO_PERMISSION' | translate }}</span>
                                 <span *ngIf="role.permissionNames.length > 0" class="text-muted small">
-                                    {{ role.permissionNames.length > 5 ? role.permissionNames.length + ' permissions' :
+                                    {{ role.permissionNames.length > 5 ? role.permissionNames.length + ' ' +
+                                    ('PARAMETRES.PERMISSIONS_LABEL' | translate) :
                                     role.permissionNames.slice(0, 3).join(', ') + (role.permissionNames.length > 3 ?
                                     '...' : '') }}
                                 </span>
                             </td>
                             <td class="text-center">
-                                <button class="btn btn-sm btn-icon btn-flat-primary rounded-pill me-1"
+                                <button *ngIf="role.name !== 'ADMIN'"
+                                    class="btn btn-sm btn-icon btn-flat-primary rounded-pill me-1"
                                     (click)="openRoleModal(role)">
                                     <i data-feather="edit"></i>
                                 </button>
@@ -164,53 +167,59 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-transparent">
-                <h5 class="modal-title">{{ isEditMode ? 'Modifier' : 'Ajouter' }} Utilisateur</h5>
+                <h5 class="modal-title">{{ (isEditMode ? 'PARAMETRES.EDIT' : 'PARAMETRES.ADD') | translate }} {{
+                    'PARAMETRES.USERS' | translate }}</h5>
                 <button type="button" class="btn-close" (click)="closeModal()" aria-label="Close">x</button>
             </div>
             <div class="modal-body px-sm-5 mx-50 pb-5">
                 <form [formGroup]="userForm" (ngSubmit)="saveUser()">
                     <div class="row">
                         <div class="col-md-6 mb-1">
-                            <label class="form-label">Prénom</label>
+                            <label class="form-label">{{ 'PARAMETRES.FIRST_NAME' | translate }}</label>
                             <input type="text" class="form-control" formControlName="firstName"
                                 [ngClass]="{ 'is-invalid': submitted && f.firstName.errors }" />
-                            <div *ngIf="submitted && f.firstName.errors" class="invalid-feedback">Requis</div>
+                            <div *ngIf="submitted && f.firstName.errors" class="invalid-feedback">{{
+                                'PARAMETRES.REQUIRED' | translate }}</div>
                         </div>
                         <div class="col-md-6 mb-1">
-                            <label class="form-label">Nom</label>
+                            <label class="form-label">{{ 'PARAMETRES.LAST_NAME' | translate }}</label>
                             <input type="text" class="form-control" formControlName="lastName"
                                 [ngClass]="{ 'is-invalid': submitted && f.lastName.errors }" />
-                            <div *ngIf="submitted && f.lastName.errors" class="invalid-feedback">Requis</div>
+                            <div *ngIf="submitted && f.lastName.errors" class="invalid-feedback">{{
+                                'PARAMETRES.REQUIRED' | translate }}</div>
                         </div>
                     </div>
                     <div class="mb-1">
-                        <label class="form-label">Email</label>
+                        <label class="form-label">{{ 'PARAMETRES.EMAIL' | translate }}</label>
                         <input type="email" class="form-control" formControlName="email"
                             [ngClass]="{ 'is-invalid': submitted && f.email.errors }" />
-                        <div *ngIf="submitted && f.email.errors" class="invalid-feedback">Email valide requis</div>
+                        <div *ngIf="submitted && f.email.errors" class="invalid-feedback">{{ 'PARAMETRES.EMAIL_VALID' |
+                            translate }}</div>
                     </div>
                     <div class="mb-1">
-                        <label class="form-label">Téléphone</label>
+                        <label class="form-label">{{ 'PARAMETRES.PHONE' | translate }}</label>
                         <input type="text" class="form-control" formControlName="phone" />
                     </div>
                     <div class="mb-1" *ngIf="!isEditMode">
-                        <label class="form-label">Mot de passe</label>
+                        <label class="form-label">{{ 'PARAMETRES.PASSWORD' | translate }}</label>
                         <input type="password" class="form-control" formControlName="password"
                             [ngClass]="{ 'is-invalid': submitted && f.password.errors }" />
-                        <div *ngIf="submitted && f.password.errors" class="invalid-feedback">Requis (min 6 car.)</div>
+                        <div *ngIf="submitted && f.password.errors" class="invalid-feedback">{{
+                            'PARAMETRES.PASSWORD_LENGTH' | translate }}</div>
                     </div>
                     <div class="mb-1">
-                        <label class="form-label">Rôle</label>
+                        <label class="form-label">{{ 'PARAMETRES.ROLE' | translate }}</label>
                         <select class="form-select" formControlName="role"
                             [ngClass]="{ 'is-invalid': submitted && f.role.errors }">
-                            <option value="">Sélectionner...</option>
+                            <option value="">{{ 'PARAMETRES.SELECT_ROLE' | translate }}</option>
                             <option *ngFor="let r of roles" [value]="r.name">{{r.name}}</option>
                         </select>
-                        <div *ngIf="submitted && f.role.errors" class="invalid-feedback">Rôle requis</div>
+                        <div *ngIf="submitted && f.role.errors" class="invalid-feedback">{{ 'PARAMETRES.ROLE_REQUIRED' |
+                            translate }}</div>
                     </div>
                     <div class="mb-1">
                         <div class="custom-control custom-switch custom-switch-primary">
-                            <p class="mb-50">État du compte</p>
+                            <p class="mb-50">{{ 'PARAMETRES.ACCOUNT_STATUS' | translate }}</p>
                             <input type="checkbox" class="custom-control-input" id="customSwitch1"
                                 formControlName="enabled" />
                             <label class="custom-control-label" for="customSwitch1">
@@ -220,8 +229,9 @@
                         </div>
                     </div>
                     <div class="text-center mt-2">
-                        <button type="submit" class="btn btn-primary me-1">Enregistrer</button>
-                        <button type="button" class="btn btn-outline-secondary" (click)="closeModal()">Annuler</button>
+                        <button type="submit" class="btn btn-primary me-1">{{ 'PARAMETRES.SAVE' | translate }}</button>
+                        <button type="button" class="btn btn-outline-secondary" (click)="closeModal()">{{
+                            'PARAMETRES.CANCEL' | translate }}</button>
                     </div>
                 </form>
             </div>
@@ -235,56 +245,47 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-transparent">
-                <h5 class="modal-title">{{ isEditMode ? 'Modifier' : 'Créer' }} un Rôle</h5>
+                <h5 class="modal-title">{{ (isEditMode ? 'PARAMETRES.EDIT_ROLE' : 'PARAMETRES.CREATE_ROLE') | translate
+                    }}</h5>
                 <button type="button" class="btn-close" (click)="closeRoleModal()" aria-label="Close">x</button>
             </div>
             <div class="modal-body px-sm-5 mx-50 pb-5">
                 <form [formGroup]="roleForm" (ngSubmit)="saveRole()">
                     <!-- Role Name -->
                     <div class="mb-2">
-                        <label class="form-label fw-bold">Nom du Rôle</label>
+                        <label class="form-label fw-bold">{{ 'PARAMETRES.ROLE_NAME' | translate }}</label>
                         <input type="text" class="form-control" formControlName="name"
-                            placeholder="Ex: Gestionnaire Offres"
+                            [placeholder]="'PARAMETRES.ROLE_NAME_PLACEHOLDER' | translate"
                             [ngClass]="{ 'is-invalid': submitted && r.name.errors }" />
-                        <div *ngIf="submitted && r.name.errors" class="invalid-feedback">Le nom du rôle est requis</div>
+                        <div *ngIf="submitted && r.name.errors" class="invalid-feedback">{{
+                            'PARAMETRES.ROLE_NAME_REQUIRED' | translate }}</div>
                     </div>
 
                     <!-- Permissions Matrix -->
                     <div class="mb-2">
-                        <h6 class="fw-bolder">Permissions du Rôle</h6>
-                        <div class="table-responsive border rounded mt-1">
-                            <table class="table table-striped mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="fw-bold text-start">Module</th>
-                                        <th class="fw-bold">Accès & Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr *ngFor="let group of availablePermissions">
-                                        <td class="fw-bold text-primary">{{ group.module }}</td>
-                                        <td>
-                                            <div class="d-flex flex-wrap gap-2">
-                                                <div class="form-check me-2" *ngFor="let perm of group.permissions">
-                                                    <input class="form-check-input" type="checkbox" [id]="perm.id"
-                                                        [(ngModel)]="perm.selected"
-                                                        [ngModelOptions]="{standalone: true}">
-                                                    <label class="form-check-label" [for]="perm.id">
-                                                        {{ perm.name }}
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                        <h6 class="fw-bolder">{{ 'PARAMETRES.ROLE_PERMISSIONS' | translate }}</h6>
+                        <ng-select [items]="allPermissionsFlat" bindLabel="displayName" bindValue="id" groupBy="module"
+                            [multiple]="true" [closeOnSelect]="false" formControlName="permissions"
+                            [placeholder]="'PARAMETRES.SELECT_PERMISSIONS' | translate">
+
+                            <ng-template ng-optgroup-tmp let-item="item">
+                                <span class="fw-bolder text-primary">{{ item.module || 'Divers' }}</span>
+                            </ng-template>
+
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$">
+                                <div class="d-flex align-items-center">
+                                    <span>{{ item.name }}</span>
+                                </div>
+                            </ng-template>
+
+                        </ng-select>
                     </div>
 
                     <div class="text-center mt-3">
-                        <button type="submit" class="btn btn-primary me-1">Enregistrer le Rôle</button>
-                        <button type="button" class="btn btn-outline-secondary"
-                            (click)="closeRoleModal()">Annuler</button>
+                        <button type="submit" class="btn btn-primary me-1">{{ 'PARAMETRES.SAVE_ROLE' | translate
+                            }}</button>
+                        <button type="button" class="btn btn-outline-secondary" (click)="closeRoleModal()">{{
+                            'PARAMETRES.CANCEL' | translate }}</button>
                     </div>
                 </form>
             </div>

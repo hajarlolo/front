@@ -7,6 +7,11 @@ import { ClientService } from 'app/services/client.service';
 import { ToastrService } from 'ngx-toastr';
 import { forkJoin, BehaviorSubject, of } from 'rxjs';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CoreTranslationService } from '@core/services/translation.service';
+import { locale as français } from 'app/main/pages/i18n/fr';
+import { locale as english } from 'app/main/pages/i18n/en';
+import { locale as arabic } from 'app/main/pages/i18n/ar';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-abonnements',
@@ -63,12 +68,15 @@ export class AbonnementsComponent implements OnInit {
 
   constructor(
     private subscriptionService: SubscriptionService,
-    private clientService: ClientService, // Changed from UserListService
+    private clientService: ClientService,
     private authService: AuthenticationService,
     private _route: ActivatedRoute,
     private toastr: ToastrService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private _coreTranslationService: CoreTranslationService,
+    private translateService: TranslateService
   ) {
+    this._coreTranslationService.translate(français, english, arabic);
     this.subForm = this.fb.group({
       clientId: [null, [Validators.required, Validators.min(1)]],
       planIds: [[], [Validators.required]], // Changed to multiple IDs
@@ -164,11 +172,15 @@ export class AbonnementsComponent implements OnInit {
     this.selectedSubscription = null;
   }
 
+  showHistoryToast() {
+    this.toastr.info(this.translateService.instant('ABONNEMENTS.HISTORY_TOAST'), 'Info');
+  }
+
   saveSubscription(): void {
     this.formMessage = null;
     if (this.subForm.invalid) {
-      this.formMessage = { type: 'danger', text: 'Veuillez remplir correctement tous les champs obligatoires.' };
-      this.toastr.error('Veuillez remplir tous les champs obligatoires', 'Données manquantes');
+      this.formMessage = { type: 'danger', text: this.translateService.instant('ABONNEMENTS.REQUIRED_FIELDS') };
+      this.toastr.error(this.translateService.instant('ABONNEMENTS.REQUIRED_FIELDS'), this.translateService.instant('COMMON.WARNING'));
       return;
     }
 
@@ -188,13 +200,13 @@ export class AbonnementsComponent implements OnInit {
     if (this.isEditMode && this.currentSubscription?.id) {
       this.subscriptionService.updateSubscription(this.currentSubscription.id, payload).subscribe({
         next: () => {
-          this.toastr.success('Modifications enregistrées', 'Succès');
+          this.toastr.success(this.translateService.instant('ABONNEMENTS.SAVE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
           this.loadSubscriptions();
           this.closeModal();
         },
         error: (err) => {
           console.error('Update error:', err);
-          this.toastr.error('Erreur lors de la mise à jour', 'Erreur');
+          this.toastr.error(this.translateService.instant('ABONNEMENTS.UPDATE_ERROR'), this.translateService.instant('COMMON.ERROR'));
         }
       });
       return;
@@ -203,8 +215,8 @@ export class AbonnementsComponent implements OnInit {
     // Create Subscription
     this.subscriptionService.createSubscription(payload).subscribe({
       next: () => {
-        this.toastr.success('Abonnement créé', 'Succès');
-        this.formMessage = { type: 'success', text: 'Abonnement créé avec succès !' };
+        this.toastr.success(this.translateService.instant('ABONNEMENTS.CREATE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
+        this.formMessage = { type: 'success', text: this.translateService.instant('ABONNEMENTS.CREATE_SUCCESS_MSG') };
         setTimeout(() => {
           this.loadSubscriptions();
           this.closeModal();
@@ -212,9 +224,9 @@ export class AbonnementsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Creation error:', err);
-        const detailedError = err.error?.message || err.error?.error || "Erreur lors de la création";
+        const detailedError = err.error?.message || err.error?.error || this.translateService.instant("ABONNEMENTS.CREATE_ERROR");
         this.formMessage = { type: 'danger', text: detailedError };
-        this.toastr.error(detailedError, 'Erreur');
+        this.toastr.error(detailedError, this.translateService.instant('COMMON.ERROR'));
       }
     });
   }
@@ -277,7 +289,7 @@ export class AbonnementsComponent implements OnInit {
       },
       error: (error) => {
         console.error('Core loading error', error);
-        this.toastr.error('Erreur lors du chargement des données', 'Erreur');
+        this.toastr.error(this.translateService.instant('ABONNEMENTS.LOAD_ERROR'), this.translateService.instant('COMMON.ERROR'));
         this.loading = false;
       }
     });
@@ -374,13 +386,13 @@ export class AbonnementsComponent implements OnInit {
   }
 
   deleteSubscription(id: number) {
-    if (confirm('Voulez-vous vraiment supprimer cet abonnement ?')) {
+    if (confirm(this.translateService.instant('ABONNEMENTS.DELETE_CONFIRM'))) {
       this.subscriptionService.deleteSubscription(id).subscribe({
         next: () => {
-          this.toastr.success('Abonnement supprimé', 'Succès');
+          this.toastr.success(this.translateService.instant('ABONNEMENTS.DELETE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
           this.loadSubscriptions();
         },
-        error: () => this.toastr.error('Erreur lors de la suppression', 'Erreur')
+        error: () => this.toastr.error(this.translateService.instant('ABONNEMENTS.DELETE_ERROR'), this.translateService.instant('COMMON.ERROR'))
       });
     }
   }

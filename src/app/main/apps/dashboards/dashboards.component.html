@@ -4,14 +4,15 @@
     <div class="card shadow-none bg-transparent border-0 mb-2">
       <div class="card-body p-0">
         <div class="d-flex justify-content-between align-items-center flex-wrap">
-          <h2 class="content-header-title float-start mb-0" [class.fs-4]="isMobile">Dashboards</h2>
+          <h2 class="content-header-title float-start mb-0" [class.fs-4]="isMobile">{{ 'DASHBOARDS.TITLE' | translate }}
+          </h2>
         </div>
       </div>
     </div>
     <!-- Loading Spinner -->
     <div *ngIf="loading" class="text-center py-5">
       <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Chargement...</span>
+        <span class="visually-hidden">{{ 'COMMON.LOADING' | translate }}</span>
       </div>
     </div>
 
@@ -44,7 +45,7 @@
                 </div>
               </div>
               <div>
-                <p class="card-text text-muted mb-0 font-small-3 fw-bold">{{ stat.title }}</p>
+                <p class="card-text text-muted mb-0 font-small-3 fw-bold">{{ stat.title | translate }}</p>
                 <h3 class="fw-bolder mb-0 mt-25">{{ stat.value }}</h3>
               </div>
             </div>
@@ -56,8 +57,8 @@
       <!-- Offers Section -->
       <div class="row mb-3">
         <div class="col-12 text-center">
-          <h2 class="text-primary fw-bolder mb-1">Nos Offres</h2>
-          <p class="text-muted">Choisissez le meilleur plan pour vos besoins</p>
+          <h2 class="text-primary fw-bolder mb-1">{{ 'DASHBOARDS.OUR_OFFERS' | translate }}</h2>
+          <p class="text-muted">{{ 'DASHBOARDS.CHOOSE_PLAN' | translate }}</p>
         </div>
       </div>
 
@@ -70,32 +71,23 @@
               <h3>{{ offer.name }}</h3>
 
               <!-- Price -->
-              <h1>${{ offer.price }}<span class="price-monthly">/Mois</span></h1>
 
-              <!-- Features -->
-              <ul class="list-group list-group-flush" *ngIf="offer.features">
-                <li class="list-group-item" *ngFor="let feat of offer.features">
-                  <div *ngIf="offer.popular; else normalIcon">
-                    <i data-feather="check-circle" style="color: white !important;"></i>
-                  </div>
-                  <ng-template #normalIcon>
-                    <i data-feather="check-circle" style="color: #b9b9c3;"></i>
-                  </ng-template>
-                  <span class="ml-1">{{ feat }}</span>
-                </li>
-              </ul>
+              <h1 class="mb-2">
+                {{ offer.price }}<span class="price-monthly">DH</span>
+                <span class="price-monthly">/ {{ offer.duration }} {{ offer.type === 'Fonctionnel' ? ('DASHBOARDS.YEARS'
+                  | translate) : ('DASHBOARDS.DAYS' | translate)
+                  }}</span>
+              </h1>
+
+              <p>{{offer.description}}</p>
+
               <div class="mt-2">
                 <button class="btn btn-sm btn-outline-primary" (click)="openOfferDetails(offer)">
-                  En savoir plus
+                  {{ 'DASHBOARDS.LEARN_MORE' | translate }}
                 </button>
               </div>
 
-              <!-- Button -->
-              <div class="mt-auto w-100" *ngIf="isClient">
-                <button class="btn" [ngClass]="offer.popular ? 'btn-white' : 'btn-primary'" (click)="orderPlan(offer)">
-                  Commander
-                </button>
-              </div>
+
 
             </div>
           </div>
@@ -106,7 +98,7 @@
     <!-- Empty State -->
     <div class="row mt-5" *ngIf="!loading && apps.length === 0">
       <div class="col-12 text-center py-5">
-        <h3 class="text-muted">Aucune donnée disponible</h3>
+        <h3 class="text-muted">{{ 'DASHBOARDS.NO_DATA' | translate }}</h3>
       </div>
     </div>
   </div>

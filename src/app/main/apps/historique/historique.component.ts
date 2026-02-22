@@ -5,6 +5,11 @@ import { AuditLog } from 'app/models/app-models';
 import { ToastrService } from 'ngx-toastr';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
+import { CoreTranslationService } from '@core/services/translation.service';
+import { locale as français } from 'app/main/pages/i18n/fr';
+import { locale as english } from 'app/main/pages/i18n/en';
+import { locale as arabic } from 'app/main/pages/i18n/ar';
 
 @Component({
     selector: 'app-historique',
@@ -33,9 +38,12 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
     constructor(
         private _auditService: AuditService,
         private _route: ActivatedRoute,
-        private _toastr: ToastrService
+        private _toastr: ToastrService,
+        private translateService: TranslateService,
+        private _coreTranslationService: CoreTranslationService
     ) {
         this._unsubscribeAll = new Subject();
+        this._coreTranslationService.translate(français, english, arabic);
     }
 
     ngOnInit(): void {
@@ -64,7 +72,7 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
                 this.loading = false;
             },
             error: () => {
-                this._toastr.error('Erreur lors du chargement des logs');
+                this._toastr.error(this.translateService.instant('AUDIT.LOAD_ERROR'));
                 this.loading = false;
             }
         });
@@ -142,12 +150,13 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
         if (typeof val === 'string' && val.match(/^\d{4}-\d{2}-\d{2}/)) {
             const d = new Date(val);
             if (!isNaN(d.getTime())) {
-                return d.toLocaleDateString('fr-FR');
+                const lang = this.translateService.currentLang || 'fr';
+                return d.toLocaleDateString(lang === 'ar' ? 'ar-SA' : lang === 'en' ? 'en-US' : 'fr-FR');
             }
         }
 
         if (Array.isArray(val)) {
-            if (val.length === 0) return 'Aucun';
+            if (val.length === 0) return this.translateService.instant('OFFRES.NONE');
             return val.map(item => this.formatValue(item)).join(', ');
         }
 
@@ -177,11 +186,11 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
             // If it has an ID, show #ID
             if (val.id) return `#${val.id}`;
 
-            return 'Détails...';
+            return this.translateService.instant('COMMON.DETAILS') + '...';
         }
 
         if (typeof val === 'boolean') {
-            return val ? 'Oui' : 'Non';
+            return val ? this.translateService.instant('COMMON.YES') : this.translateService.instant('COMMON.NO');
         }
 
         return val.toString();
@@ -199,11 +208,21 @@ export class HistoriqueComponent implements OnInit, OnDestroy {
 
     getEntityLabel(type: string): string {
         switch (type) {
-            case 'techno': return 'Technologie';
-            case 'offre': return 'Offre';
-            case 'client': return 'Client';
-            case 'abonnement': return 'Abonnement';
+            case 'techno': return this.translateService.instant('MENU.TECHNOLOGIES');
+            case 'offre': return this.translateService.instant('MENU.OFFRES');
+            case 'client': return this.translateService.instant('MENU.CLIENTS');
+            case 'abonnement': return this.translateService.instant('MENU.ABONNEMENTS');
+            case 'all': return this.translateService.instant('AUDIT.ALL');
             default: return type;
+        }
+    }
+
+    getActionLabel(action: string): string {
+        switch (action) {
+            case 'INSERT': return this.translateService.instant('AUDIT.INSERT');
+            case 'UPDATE': return this.translateService.instant('AUDIT.UPDATE');
+            case 'DELETE': return this.translateService.instant('AUDIT.DELETE');
+            default: return action;
         }
     }
 }

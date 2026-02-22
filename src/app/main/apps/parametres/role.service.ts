@@ -13,6 +13,7 @@ export interface Role {
     id?: number;
     name: string;
     permissions: Permission[];
+    userCount?: number;
 }
 
 export interface RoleRequest {

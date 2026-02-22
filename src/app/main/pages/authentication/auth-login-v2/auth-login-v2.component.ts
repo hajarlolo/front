@@ -134,7 +134,13 @@ export class AuthLoginV2Component implements OnInit {
         },
         error => {
           console.error('Login error', error);
-          this.error = this.translateService.instant("LOGIN.ERRORMESG");
+          if (error.status === 403) {
+            this.error = this.translateService.instant('LOGIN.FORBIDDEN');
+          } else if (error.status === 401) {
+            this.error = this.translateService.instant('LOGIN.UNAUTHORIZED');
+          } else {
+            this.error = this.translateService.instant('LOGIN.ERRORMESG');
+          }
           this.loading = false;
         }
       );

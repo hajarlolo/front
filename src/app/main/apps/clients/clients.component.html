@@ -4,7 +4,7 @@
     <div class="card shadow-none bg-transparent border-0 mb-2">
       <div class="card-body p-0">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h2 class="content-header-title mb-0" [class.fs-4]="isMobile">Gestion des Clients</h2>
+          <h2 class="content-header-title mb-0" [class.fs-4]="isMobile">{{ 'CLIENTS.TITLE' | translate }}</h2>
 
           <div
             class="d-flex align-items-center flex-grow-1 flex-sm-grow-0 gap-2 w-100 w-sm-auto justify-content-between justify-content-sm-end"
@@ -19,7 +19,8 @@
                 <i data-feather="search" class="text-muted" style="width: 18px; height: 18px;"></i>
               </span>
               <input type="text" class="form-control border-0 shadow-none bg-transparent ps-2 pe-2 py-1 rounded-pill"
-                placeholder="Rechercher..." [(ngModel)]="searchTerm" aria-label="Search...">
+                [placeholder]="'COMMON.SEARCH' | translate" [(ngModel)]="searchTerm"
+                [attr.aria-label]="'COMMON.SEARCH' | translate">
             </div>
 
             <!-- View Toggles - Hidden on Mobile -->
@@ -38,7 +39,7 @@
             <button class="btn btn-primary d-flex align-items-center rounded-pill"
               *ngIf="hasPermission('client:create')" (click)="initCreate()">
               <i data-feather="plus" class="me-1"></i>
-              <span class="d-none d-sm-inline">Ajouter</span>
+              <span class="d-none d-sm-inline">{{ 'COMMON.ADD' | translate }}</span>
             </button>
 
           </div>
@@ -49,7 +50,7 @@
     <!-- Loading Spinner -->
     <div *ngIf="loading" class="text-center py-5">
       <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Chargement...</span>
+        <span class="visually-hidden">{{ 'COMMON.LOADING' | translate }}</span>
       </div>
     </div>
 
@@ -72,24 +73,25 @@
             </div>
             <h4 class="fw-bolder text-dark mb-1">{{ client.nom }}</h4>
             <div class="d-flex flex-column align-items-center gap-1 w-100 mt-1">
-              <div class="badge bg-light-secondary text-muted fw-normal py-1 px-3 rounded-pill text-truncate w-auto"
+              <div class="badge bg-light-secondary text-muted fw-normal py-1 px-1 rounded-pill text-truncate w-auto"
                 style="max-width: 100%;">
                 {{ client.email }}
               </div>
-              <div class="badge bg-light-secondary text-muted fw-normal py-1 px-3 rounded-pill w-auto mt-1">
-                {{ client.tel }}
-              </div>
             </div>
-            <div class="d-flex justify-content-center gap-2 mt-3 w-100">
-              <button class="btn btn-sm btn-outline-primary rounded-pill" (click)="openDetails(client)">Détails</button>
-              <button class="btn btn-sm btn-icon btn-flat-secondary rounded-circle" *ngIf="hasPermission('client:edit')"
-                (click)="initEdit(client)">
-                <i data-feather="edit-2"></i>
-              </button>
-              <button class="btn btn-sm btn-icon btn-flat-danger rounded-circle" *ngIf="hasPermission('client:delete')"
-                (click)="deleteClient(client.id!)">
-                <i data-feather="trash-2"></i>
-              </button>
+            <div class="d-flex flex-column gap-2 mt-1 w-100">
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary rounded-pill flex-grow-1" (click)="openDetails(client)">
+                  <i data-feather="eye" style="width: 14px;"></i>
+                </button>
+                <button class="btn btn-outline-secondary rounded-pill flex-grow-1" *ngIf="hasPermission('client:edit')"
+                  (click)="initEdit(client)">
+                  <i data-feather="edit-2" style="width: 14px;"></i>
+                </button>
+                <button class="btn btn-outline-danger rounded-pill flex-grow-1" *ngIf="hasPermission('client:delete')"
+                  (click)="deleteClient(client.id!)">
+                  <i data-feather="trash-2" style="width: 14px;"></i>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -103,12 +105,12 @@
         <table class="table table-hover">
           <thead class="bg-light">
             <tr>
-              <th class="py-2 ps-4">Client</th>
-              <th class="py-2">Email</th>
-              <th class="py-2">Téléphone</th>
-              <th class="py-2">Secteur</th>
-              <th class="py-2">Adresse</th>
-              <th class="py-2 text-center">Actions</th>
+              <th class="py-2 ps-4">{{ 'CLIENTS.CLIENT' | translate }}</th>
+              <th class="py-2">{{ 'CLIENTS.EMAIL' | translate }}</th>
+              <th class="py-2">{{ 'CLIENTS.PHONE' | translate }}</th>
+              <th class="py-2">{{ 'CLIENTS.SECTOR' | translate }}</th>
+              <th class="py-2">{{ 'CLIENTS.ADDRESS' | translate }}</th>
+              <th class="py-2 text-center">{{ 'COMMON.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -175,7 +177,7 @@
           <div class="modal-header bg-primary text-white border-0 py-2">
             <h5 class="modal-title d-flex align-items-center text-white">
               <i data-feather="user" class="me-1"></i>
-              Détails du Client
+              {{ 'CLIENTS.DETAILS_TITLE' | translate }}
             </h5>
             <button type="button" class="btn-close btn-close-white" (click)="closeDetails()"></button>
           </div>
@@ -190,20 +192,20 @@
                     style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
                 <h4 class="fw-bolder mb-0">{{ selectedClient.nom }}</h4>
-                <p class="text-muted mb-2">ID: #{{ selectedClient.id }}</p>
               </div>
 
               <!-- Right Side: Contact & Account Info -->
               <div class="col-md-8 ps-md-4">
                 <div class="row">
                   <div class="col-12 mb-3">
-                    <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">Informations de Contact</h6>
+                    <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">{{ 'CLIENTS.CONTACT_INFO' |
+                      translate }}</h6>
                     <div class="d-flex align-items-center mb-1">
                       <div class="bg-light-primary rounded p-1 me-1">
                         <i data-feather="mail" class="text-primary" style="width: 16px;"></i>
                       </div>
-                      <div>
-                        <small class="text-muted d-block">Adresse Email</small>
+                      <div class="ml-1">
+                        <small class="text-muted d-block">{{ 'CLIENTS.EMAIL_ADDRESS' | translate }}</small>
                         <span class="fw-bold">{{ selectedClient.email }}</span>
                       </div>
                     </div>
@@ -211,36 +213,36 @@
                       <div class="bg-light-primary rounded p-1 me-1">
                         <i data-feather="phone" class="text-primary" style="width: 16px;"></i>
                       </div>
-                      <div>
-                        <small class="text-muted d-block">Téléphone</small>
-                        <span class="fw-bold">{{ selectedClient.tel || 'Non renseigné' }}</span>
+                      <div class="ml-1">
+                        <small class="text-muted d-block">{{ 'CLIENTS.PHONE' | translate }}</small>
+                        <span class="fw-bold">{{ selectedClient.tel || ('CLIENTS.NOT_FILLED' | translate) }}</span>
                       </div>
                     </div>
                     <div class="d-flex align-items-center mb-1">
                       <div class="bg-light-primary rounded p-1 me-1">
                         <i data-feather="map-pin" class="text-primary" style="width: 16px;"></i>
                       </div>
-                      <div>
-                        <small class="text-muted d-block">Adresse</small>
-                        <span class="fw-bold">{{ selectedClient.adresse || 'Non renseignée' }}</span>
+                      <div class="ml-1">
+                        <small class="text-muted d-block">{{ 'CLIENTS.ADDRESS_LABEL' | translate }}</small>
+                        <span class="fw-bold">{{ selectedClient.adresse || ('CLIENTS.NOT_FILLED_F' | translate)
+                          }}</span>
                       </div>
                     </div>
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center mb-1">
                       <div class="bg-light-primary rounded p-1 me-1">
                         <i data-feather="briefcase" class="text-primary" style="width: 16px;"></i>
                       </div>
-                      <div>
-                        <small class="text-muted d-block">Secteur</small>
-                        <span class="fw-bold">{{ selectedClient.secteur || 'Non renseigné' }}</span>
+                      <div class="ml-1">
+                        <small class="text-muted d-block">{{ 'CLIENTS.SECTOR_LABEL' | translate }}</small>
+                        <span class="fw-bold">{{ selectedClient.secteur || ('CLIENTS.NOT_FILLED' | translate) }}</span>
                       </div>
                     </div>
-                  </div>
-
-                  <div class="col-12">
-                    <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">Meta</h6>
-                    <div class="row">
-                      <div class="col-sm-6 mb-1">
-                        <small class="text-muted d-block">Créé le</small>
+                    <div class="d-flex align-items-center mb-1 ">
+                      <div class="bg-light-primary rounded p-1 me-1">
+                        <i data-feather="calendar" class="text-primary" style="width: 16px;"></i>
+                      </div>
+                      <div class="ml-1">
+                        <small class="text-muted d-block">{{ 'CLIENTS.CREATED_AT' | translate }}</small>
                         <span class="fw-bold">{{ selectedClient.createdAt | date:'mediumDate' }}</span>
                       </div>
                     </div>
@@ -250,8 +252,8 @@
             </div>
           </div>
           <div class="modal-footer border-0">
-            <button type="button" class="btn btn-outline-secondary rounded-pill"
-              (click)="closeDetails()">Fermer</button>
+            <button type="button" class="btn btn-outline-secondary rounded-pill" (click)="closeDetails()">{{
+              'CLIENTS.CLOSE' | translate }}</button>
           </div>
         </div>
       </div>
@@ -264,49 +266,49 @@
         <div class="modal-content border-0 shadow-lg rounded-4">
           <div class="modal-header bg-white border-bottom py-3">
             <h5 class="modal-title fw-bold">
-              {{ isEditing ? 'Modifier Client' : 'Nouveau Client' }}
+              {{ isEditing ? ('CLIENTS.EDIT_TITLE' | translate) : ('CLIENTS.ADD_TITLE' | translate) }}
             </h5>
             <button type="button" class="btn-close" (click)="closeForm()"></button>
           </div>
           <div class="modal-body p-4">
             <!-- Inline Form Message -->
-            <div *ngIf="formMessage" class="alert p-1 mb-2 d-flex align-items-center animate__animated animate__fadeIn"
+            <div *ngIf="formMessage" class="alert p-1 mb-1 d-flex align-items-center animate__animated animate__fadeIn"
               [ngClass]="'alert-' + formMessage.type">
               <i [data-feather]="formMessage.type === 'success' ? 'check-circle' : 'alert-circle'" class="me-1"></i>
               <span>{{ formMessage.text }}</span>
             </div>
 
             <form (ngSubmit)="saveClient()">
-              <div class="mb-3">
-                <label class="form-label">Nom Complet</label>
+              <div class="mb-1">
+                <label class="form-label">{{ 'CLIENTS.FULL_NAME' | translate }}</label>
                 <input type="text" class="form-control" [(ngModel)]="currentClient.nom" name="nom" required>
               </div>
-              <div class="mb-3">
-                <label class="form-label">Email</label>
+              <div class="mb-1">
+                <label class="form-label">{{ 'CLIENTS.EMAIL' | translate }}</label>
                 <input type="email" class="form-control" [(ngModel)]="currentClient.email" name="email" required>
               </div>
-              <div class="mb-3">
-                <label class="form-label">Téléphone</label>
+              <div class="mb-1">
+                <label class="form-label">{{ 'CLIENTS.PHONE' | translate }}</label>
                 <input type="tel" class="form-control" [(ngModel)]="currentClient.tel" name="tel">
               </div>
-              <div class="mb-3">
-                <label class="form-label">Adresse</label>
+              <div class="mb-1">
+                <label class="form-label">{{ 'CLIENTS.ADDRESS_LABEL' | translate }}</label>
                 <input type="text" class="form-control" [(ngModel)]="currentClient.adresse" name="adresse">
               </div>
-              <div class="mb-3">
-                <label class="form-label">Secteur</label>
+              <div class="mb-1">
+                <label class="form-label">{{ 'CLIENTS.SECTOR_LABEL' | translate }}</label>
                 <input type="text" class="form-control" [(ngModel)]="currentClient.secteur" name="secteur">
               </div>
               <!-- Example for Photo URL, ideally an upload component -->
-              <div class="mb-3">
-                <label class="form-label">Photo URL</label>
+              <div class="mb-1">
+                <label class="form-label">{{ 'CLIENTS.PHOTO_URL' | translate }}</label>
                 <input type="text" class="form-control" [(ngModel)]="currentClient.photo" name="photo">
               </div>
 
               <div class="d-flex justify-content-end gap-2 mt-4">
-                <button type="button" class="btn btn-outline-secondary rounded-pill"
-                  (click)="closeForm()">Annuler</button>
-                <button type="submit" class="btn btn-primary rounded-pill">Enregistrer</button>
+                <button type="button" class="btn btn-outline-secondary rounded-pill" (click)="closeForm()">{{
+                  'COMMON.CANCEL' | translate }}</button>
+                <button type="submit" class="btn btn-primary rounded-pill">{{ 'COMMON.SAVE' | translate }}</button>
               </div>
             </form>
           </div>

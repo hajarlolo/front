@@ -5,6 +5,10 @@ import { SubscriptionService } from 'app/services/subscription.service';
 import { AuthenticationService } from 'app/auth/service/authentication.service';
 import { Technology, SubscriptionPlan, Subscription } from 'app/models/app-models';
 import { forkJoin } from 'rxjs';
+import { CoreTranslationService } from '@core/services/translation.service';
+import { locale as français } from 'app/main/pages/i18n/fr';
+import { locale as english } from 'app/main/pages/i18n/en';
+import { locale as arabic } from 'app/main/pages/i18n/ar';
 
 interface DashboardApp {
   id: number;
@@ -44,9 +48,11 @@ export class DashboardsComponent implements OnInit {
     private _router: Router,
     private technologyService: TechnologyService,
     private subscriptionService: SubscriptionService,
-    private authService: AuthenticationService
+    private authService: AuthenticationService,
+    private _coreTranslationService: CoreTranslationService
   ) {
     this.currentUser = this.authService.currentUserValue;
+    this._coreTranslationService.translate(français, english, arabic);
   }
 
   get isClient(): boolean {
@@ -139,13 +145,13 @@ export class DashboardsComponent implements OnInit {
         name: tech.nom,
         icon: this.getIconForTech(tech.categorie),
         stats: [
-          { title: 'Total Offres', value: techPlans.length.toString(), icon: 'grid', color: 'primary' },
-          { title: 'Abonnements Actifs', value: activeSubs.length.toString(), icon: 'user-check', color: 'success' },
-          { title: 'Revenu Estimé', value: `$${revenue.toFixed(2)}`, icon: 'dollar-sign', color: 'info' }
+          { title: 'DASHBOARDS.TOTAL_OFFERS', value: techPlans.length.toString(), icon: 'grid', color: 'primary' },
+          { title: 'DASHBOARDS.ACTIVE_SUBS', value: activeSubs.length.toString(), icon: 'user-check', color: 'success' },
+          { title: 'DASHBOARDS.REVENUE', value: `${revenue.toFixed(2)} DH`, icon: 'credit-card', color: 'info' }
         ],
         offers: offers
       };
-    }).filter(app => app.offers.length > 0);
+    });
 
     if (this.apps.length > 0) {
       this.selectApp(this.apps[0]);

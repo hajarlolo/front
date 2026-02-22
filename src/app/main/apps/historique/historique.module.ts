@@ -3,8 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HistoriqueComponent } from './historique.component';
-import { CorePipesModule } from '@core/pipes/pipes.module';
-import { CoreDirectivesModule } from '@core/directives/directives';
+import { CoreCommonModule } from '@core/common.module';
 
 const routes: Routes = [
     {
@@ -24,8 +23,7 @@ const routes: Routes = [
         RouterModule.forChild(routes),
         FormsModule,
         ReactiveFormsModule,
-        CorePipesModule,
-        CoreDirectivesModule
+        CoreCommonModule
     ]
 })
 export class HistoriqueModule { }
