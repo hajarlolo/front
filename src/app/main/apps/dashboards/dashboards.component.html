@@ -1,107 +1,313 @@
 <div class="content-wrapper container-xxl p-0">
   <div class="content-body">
-    <!-- Header: Search & View Toggle -->
-    <div class="card shadow-none bg-transparent border-0 mb-2">
-      <div class="card-body p-0">
-        <div class="d-flex justify-content-between align-items-center flex-wrap">
-          <h2 class="content-header-title float-start mb-0" [class.fs-4]="isMobile">{{ 'DASHBOARDS.TITLE' | translate }}
-          </h2>
-        </div>
-      </div>
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="content-header-title mb-0" [class.fs-4]="isMobile">
+        {{ 'DASHBOARDS.TITLE' | translate }}
+      </h2>
     </div>
+
     <!-- Loading Spinner -->
     <div *ngIf="loading" class="text-center py-5">
-      <div class="spinner-border text-primary" role="status">
+      <div class="spinner-grow text-primary" role="status">
         <span class="visually-hidden">{{ 'COMMON.LOADING' | translate }}</span>
       </div>
     </div>
 
-    <!-- App Selection Pills -->
-    <div class="row mb-4" *ngIf="!loading && apps.length > 0">
-      <div class="col-12">
-        <div class="nav-pills-wrapper overflow-auto pb-1">
-          <ul class="nav nav-pills justify-content-lg-center flex-nowrap">
-            <li class="nav-item" *ngFor="let app of apps">
-              <a class="nav-link text-nowrap" [class.active]="currentApp?.id === app.id" (click)="selectApp(app)"
-                style="cursor: pointer;">
-                <i [data-feather]="app.icon" class="me-50"></i>
-                <span>{{ app.name }}</span>
-              </a>
-            </li>
-          </ul>
+    <ng-container *ngIf="!loading">
+      <!-- Global Statistics Section (Admin only) -->
+      <section id="global-stats-section" class="mb-4" *ngIf="!isClient">
+        <div class="divider divider-primary mb-2">
+          <div class="divider-text fw-bolder font-medium-3 text-primary">
+            <i [data-feather]="'database'" [ngClass]="translate.currentLang === 'ar' ? 'ms-50' : 'me-50'"></i>
+            &nbsp;&nbsp;{{ 'DASHBOARDS.GLOBAL_STATS' | translate }}
+          </div>
         </div>
-      </div>
-    </div>
+        <div class="row">
+          <!-- Clients -->
+          <div class="col-xl-3 col-sm-6 col-12 mb-2">
+            <div class="card shadow-none border-0 premium-card bg-gradient-primary">
+              <div class="card-body p-2">
+                <div class="d-flex align-items-center mb-1">
+                  <div class="avatar p-50 me-1 d-flex align-items-center justify-content-center"
+                    style="background-color: rgba(255, 255, 255, 0.2) !important;">
+                    <div class="avatar-content d-flex align-items-center justify-content-center">
+                      <i [data-feather]="'users'" [size]="'24'" class="text-white"></i>
+                    </div>
+                  </div>&nbsp;&nbsp;
+                  <h6 class="text-white mb-0" style="opacity: 0.8 !important;">{{ 'DASHBOARDS.TOTAL_CLIENTS' | translate
+                    }}</h6>
+                </div>
+                <h2 class="text-white fw-bolder mb-0 display-6" style="margin-left: 5px;">{{ totalClients }}</h2>
+              </div>
+            </div>
+          </div>
+          <!-- Offers -->
+          <div class="col-xl-3 col-sm-6 col-12 mb-2">
+            <div class="card shadow-none border-0 premium-card bg-gradient-primary">
+              <div class="card-body p-2">
+                <div class="d-flex align-items-center mb-1">
+                  <div class="avatar p-50 me-1 d-flex align-items-center justify-content-center"
+                    style="background-color: rgba(255, 255, 255, 0.2) !important;">
+                    <div class="avatar-content d-flex align-items-center justify-content-center">
+                      <i [data-feather]="'tag'" [size]="'24'" class="text-white"></i>
+                    </div>
+                  </div>&nbsp;&nbsp;
+                  <h6 class="text-white mb-0" style="opacity: 0.8 !important;">{{ 'DASHBOARDS.TOTAL_OFFERS' | translate
+                    }}</h6>
+                </div>
+                <h2 class="text-white fw-bolder mb-0 display-6" style="margin-left: 5px;">{{ totalOffers }}</h2>
+              </div>
+            </div>
+          </div>
+          <!-- Technologies -->
+          <div class="col-xl-3 col-sm-6 col-12 mb-2">
+            <div class="card shadow-none border-0 premium-card bg-gradient-primary">
+              <div class="card-body p-2">
+                <div class="d-flex align-items-center mb-1">
+                  <div class="avatar p-50 me-1 d-flex align-items-center justify-content-center"
+                    style="background-color: rgba(255, 255, 255, 0.2) !important;">
+                    <div class="avatar-content d-flex align-items-center justify-content-center">
+                      <i [data-feather]="'cpu'" [size]="'24'" class="text-white"></i>
+                    </div>
+                  </div>&nbsp;&nbsp;
+                  <h6 class="text-white mb-0" style="opacity: 0.8 !important;">{{ 'DASHBOARDS.TOTAL_TECHS' | translate
+                    }}</h6>
+                </div>
+                <h2 class="text-white fw-bolder mb-0 display-6" style="margin-left: 5px;">{{ totalTechs }}</h2>
+              </div>
+            </div>
+          </div>
+          <!-- Active Subscriptions -->
+          <div class="col-xl-3 col-sm-6 col-12 mb-2">
+            <div class="card shadow-none border-0 premium-card bg-gradient-primary">
+              <div class="card-body p-2">
+                <div class="d-flex align-items-center mb-1">
+                  <div class="avatar p-50 me-1 d-flex align-items-center justify-content-center"
+                    style="background-color: rgba(255, 255, 255, 0.2) !important;">
+                    <div class="avatar-content d-flex align-items-center justify-content-center">
+                      <i [data-feather]="'check-circle'" [size]="'24'" class="text-white"></i>
+                    </div>
+                  </div>&nbsp;&nbsp;
+                  <h6 class="text-white mb-0" style="opacity: 0.8 !important;">{{ 'DASHBOARDS.GLOBAL_ACTIVE_SUBS' |
+                    translate }}</h6>
+                </div>
+                <h2 class="text-white fw-bolder mb-0 display-6" style="margin-left: 5px;">{{ totalActiveSubs }}</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    <section id="dashboard-app-stats" *ngIf="!loading && currentApp">
-      <!-- Stats Cards Row -->
-      <div class="row mb-5" *ngIf="!isClient">
-        <div class="col-lg-4 col-md-4 col-12" *ngFor="let stat of currentApp.stats">
-          <div class="card card-stats shadow-sm h-100">
-            <div class="card-body d-flex align-items-center p-3">
-              <div class="avatar bg-light-{{ stat.color }}">
-                <div class="avatar-content">
-                  <i [data-feather]="stat.icon" class="font-medium-5"></i>
+      <!-- App Selection & Tech Specific Stats -->
+      <section id="tech-details-section" *ngIf="apps.length > 0">
+        <div class="divider divider divider-secondary mb-3">
+          <div class="divider-text fw-bolder font-medium-3 text-secondary">
+            <span [data-feather]="'filter'" class="me-50"></span>&nbsp;&nbsp;{{ 'DASHBOARDS.TECH_FILTER' | translate }}
+          </div>
+        </div>
+
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="tech-selector card shadow-sm border-0 mb-3">
+              <div class="card-body p-1">
+                <div class="nav-pills-wrapper overflow-auto">
+                  <ul class="nav nav-pills nav-pill-primary flex-nowrap">
+                    <li class="nav-item" *ngFor="let app of apps">
+                      <a class="nav-link text-nowrap d-flex align-items-center"
+                        [class.active]="currentApp?.name === app.name" (click)="selectApp(app)"
+                        style="cursor: pointer;">
+                        <span [data-feather]="app.icon" [size]="'18'" [class]="'me-50'"></span>
+                        <span>{{ app.name }}</span>
+                      </a>
+                    </li>
+                  </ul>
                 </div>
               </div>
-              <div>
-                <p class="card-text text-muted mb-0 font-small-3 fw-bold">{{ stat.title | translate }}</p>
-                <h3 class="fw-bolder mb-0 mt-25">{{ stat.value }}</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="current-tech-stats mb-5" *ngIf="currentVersionApp && !isClient">
+          <div class="row match-height">
+            <div class="col-lg-4 col-md-4 col-12" *ngFor="let stat of currentVersionApp.stats">
+              <div class="card card-tech-stat shadow-sm border-0 h-100 mb-2">
+                <div class="card-body d-flex align-items-center p-2">
+                  <div
+                    class="avatar avatar-tech-stat bg-light-{{ stat.color }} me-2 d-flex align-items-center justify-content-center">
+                    <div class="avatar-content p-50 d-flex align-items-center justify-content-center">
+                      <span [data-feather]="stat.icon" [size]="'34'" [class]="'text-' + stat.color"></span>
+                    </div>
+                  </div>
+                  <div class="ml-2">
+                    <p class="card-text text-muted mb-0 font-small-3">{{ stat.title | translate }}</p>
+                    <h5 class="fw-bolder mb-0">{{ stat.value }}</h5>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-
-      <!-- Offers Section -->
-      <div class="row mb-3">
-        <div class="col-12 text-center">
-          <h2 class="text-primary fw-bolder mb-1">{{ 'DASHBOARDS.OUR_OFFERS' | translate }}</h2>
-          <p class="text-muted">{{ 'DASHBOARDS.CHOOSE_PLAN' | translate }}</p>
+        <!-- Offers Section -->
+        <div class="row mb-3" *ngIf="currentApp && currentVersionApp">
+          <div class="col-12 text-center">
+            <div class="d-flex align-items-center justify-content-center mb-1">
+              <h2 class="text-primary fw-bolder mb-0 mx-2">
+                {{ 'DASHBOARDS.OUR_OFFERS' | translate }} - {{ currentApp.name }}
+                <small *ngIf="!currentVersionApp.disponible" class="text-muted fs-6">
+                  ({{ 'TECHNOLOGIES.ARCHIVED' | translate }})
+                </small>
+              </h2>
+            </div>
+            <p class="text-muted">{{ 'DASHBOARDS.CHOOSE_PLAN' | translate }}</p>
+          </div>
         </div>
-      </div>
 
-      <div class="pricing-section">
-        <div class="row justify-content-center match-height">
-          <div class="col-lg-4 col-md-6 col-12 mb-4" *ngFor="let offer of currentApp.offers">
-            <div class="pricing-card text-center" [ngClass]="{'popular': offer.popular}">
-
-              <!-- Title -->
-              <h3>{{ offer.name }}</h3>
-
-              <!-- Price -->
-
-              <h1 class="mb-2">
-                {{ offer.price }}<span class="price-monthly">DH</span>
-                <span class="price-monthly">/ {{ offer.duration }} {{ offer.type === 'Fonctionnel' ? ('DASHBOARDS.YEARS'
-                  | translate) : ('DASHBOARDS.DAYS' | translate)
-                  }}</span>
-              </h1>
-
-              <p>{{offer.description}}</p>
-
-              <div class="mt-2">
-                <button class="btn btn-sm btn-outline-primary" (click)="openOfferDetails(offer)">
-                  {{ 'DASHBOARDS.LEARN_MORE' | translate }}
-                </button>
+        <!-- No Offers State -->
+        <div class="no-offers-section text-center py-5" *ngIf="currentVersionApp && !hasOffers && !isClient">
+          <div class="card shadow-sm border-0 mx-auto" style="max-width: 500px;">
+            <div class="card-body p-4">
+              <div class="mb-3">
+                <div class="avatar bg-light-warning p-2 mx-auto mb-3 d-flex align-items-center justify-content-center"
+                  style="width: 70px; height: 70px;">
+                  <div class="avatar-content d-flex align-items-center justify-content-center">
+                    <i data-feather="alert-circle" size="52" class="text-warning"></i>
+                  </div>
+                </div>
               </div>
-
-
-
+              <h3 class="text-primary mb-2">{{ 'DASHBOARDS.NO_OFFERS_TITLE' | translate }}</h3>
+              <p class="text-muted mb-0">{{ 'DASHBOARDS.NO_OFFERS_MESSAGE' | translate }}</p>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Empty State -->
-    <div class="row mt-5" *ngIf="!loading && apps.length === 0">
-      <div class="col-12 text-center py-5">
-        <h3 class="text-muted">{{ 'DASHBOARDS.NO_DATA' | translate }}</h3>
+        <!-- Offers Carousel -->
+        <div class="pricing-section" *ngIf="currentVersionApp && hasOffers">
+          <div class="offers-scroll-wrapper">
+            <div class="offers-scroll-container" [class.center-offers]="currentVersionApp.offers.length <= 4">
+              <div class="offer-card-item" *ngFor="let offer of currentVersionApp.offers">
+                <div class="pricing-card card shadow text-center h-100 border-primary">
+                  <div class="card-body p-3 d-flex flex-column">
+                    <h4 class="mb-1 fw-bolder">{{ offer.name }}</h4>
+                    <div class="price-wrapper mb-2">
+                      <h2 class="mb-0 text-primary fw-bolder">
+                        {{ offer.price }}<span class="h6 text-muted ms-25">DH</span>
+                      </h2>
+                      <span class="text-muted font-small-3"> {{ offer.duration }} {{ offer.type === 'Fonctionnel' ?
+                        ('DASHBOARDS.YEARS' | translate) : ('DASHBOARDS.DAYS' | translate) }}</span>
+                    </div>
+                    <p class="card-text text-muted mb-0">{{ 'OFFRES.START' | translate }} {{ (offer.commercialStartDate
+                      | date:'dd/MM/yyyy') || '—' }}</p>
+                    <p class="card-text text-muted mb-2">{{ 'OFFRES.END' | translate }} {{ (offer.commercialEndDate |
+                      date:'dd/MM/yyyy') || '—' }}</p>
+                    <div class="mt-auto">
+                      <button class="btn btn-outline-secondary btn-sm w-100" (click)="openOfferDetails(offer)">
+                        {{ 'DASHBOARDS.LEARN_MORE' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <div class="row mt-5" *ngIf="apps.length === 0">
+        <div class="col-12 text-center py-5 card shadow-none bg-transparent">
+          <div class="card-body">
+            <i data-feather="info" class="font-large-2 text-muted mb-2"></i>
+            <h3 class="text-muted">{{ 'DASHBOARDS.NO_DATA' | translate }}</h3>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Offer Details Modal (inline in dashboard page) -->
+  <div class="modal fade modal-standard tech-detail-modal" [class.show]="showOfferDetailsModal" tabindex="-1" role="dialog"
+    [ngStyle]="{'display': showOfferDetailsModal ? 'block' : 'none'}">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content animate-fade-in" *ngIf="selectedOfferForDetails">
+        <div class="modal-header-premium">
+          <button type="button" class="close-btn" (click)="onCloseOfferDetailsModal()">
+            X
+          </button>
+          <div class="package-icon-container mb-1 shadow">
+            <i data-feather="tag" size="45"></i>
+          </div>
+          <h2 class="modal-title">{{ selectedOfferForDetails.name }}</h2>
+          <div class="d-flex gap-50 mt-1">
+            <span class="badge rounded-pill px-1" [class.bg-success]="selectedOfferForDetails.active"
+              [class.bg-secondary]="!selectedOfferForDetails.active">
+              {{ selectedOfferForDetails.active ? ('OFFRES.ACTIVE' | translate) : ('OFFRES.ARCHIVED' | translate) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div class="info-section">
+            <div class="info-card">
+              <div class="info-label">{{ 'OFFRES.PRICE' | translate }} & {{ 'OFFRES.DURATION' | translate }}</div>
+              <div class="info-value d-flex align-items-baseline">
+                <span class="text-primary fw-bolder">{{ selectedOfferForDetails.price }} DH</span>
+                <span class="text-muted small ms-50">/ {{ selectedOfferForDetails.duration }} {{
+                  selectedOfferForDetails.type === 'Test' ?
+                  ('OFFRES.DAYS' | translate) : ('OFFRES.YEARS' | translate) }}</span>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-label">{{ 'OFFRES.TYPE_LABEL' | translate }}</div>
+              <div class="info-value">
+                <span class="badge bg-light-info text-info me-50">{{ selectedOfferForDetails.type }}</span>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-label">{{ 'OFFRES.COMMERCIAL_START' | translate }}</div>
+              <div class="info-value">
+                <i data-feather="calendar" class="me-25 text-primary" style="width: 14px;"></i>
+                {{ (selectedOfferForDetails.commercialStartDate | date:'dd/MM/yyyy') || '—' }}
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-label">{{ 'OFFRES.COMMERCIAL_END' | translate }}</div>
+              <div class="info-value">
+                <i data-feather="calendar" class="me-25 text-primary" style="width: 14px;"></i>
+                {{ (selectedOfferForDetails.commercialEndDate | date:'dd/MM/yyyy') || '—' }}
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-label">{{ 'OFFRES.USERS' | translate }}</div>
+              <div class="info-value">
+                <span class="fw-bold">{{ selectedOfferForDetails.nbuser || 0 }} {{ 'OFFRES.USERS' | translate }}</span>
+              </div>
+            </div>
+
+            <div class="info-card" *ngIf="selectedOfferForDetails.technology">
+              <div class="info-label">{{ 'OFFRES.TECH' | translate }}</div>
+              <div class="info-value">
+                <span class="badge bg-light-primary text-primary">
+                  {{ selectedOfferForDetails.technology.nom }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="description-section mt-2">
+            <div class="info-label mb-50">{{ 'OFFRES.DESCRIPTION' | translate }}</div>
+            <p class="text-muted small mb-0">{{ selectedOfferForDetails.description }}</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-  <app-offer-details-modal [offer]="selectedOfferForDetails" [show]="showOfferDetailsModal"
-    (close)="onCloseOfferDetailsModal()"></app-offer-details-modal>
+
+  <div class="modal-backdrop fade" [class.show]="showOfferDetailsModal" *ngIf="showOfferDetailsModal"
+    style="z-index: 1040;"></div>
 </div>

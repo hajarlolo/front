@@ -62,10 +62,29 @@ export class AppComponent implements OnInit, OnDestroy {
   ) {
 
 
-    let htmlTag = this.document.getElementsByTagName("body")[0] as HTMLBodyElement
+    const bodyEl = this.document.body as HTMLBodyElement;
+    const htmlEl = this.document.documentElement as HTMLHtmlElement;
 
-    if (localStorage.getItem("config")) {
-      htmlTag.dir = JSON.parse(localStorage.getItem("config")).app.appLanguage === "ar" ? "rtl" : "ltr"
+    // Ensure RTL/LTR is applied consistently on app boot (based on persisted config)
+    try {
+      const raw = localStorage.getItem('config');
+      const appLang = raw ? JSON.parse(raw)?.app?.appLanguage : 'fr';
+      const isRtl = appLang === 'ar';
+      const dir = isRtl ? 'rtl' : 'ltr';
+      const lang = isRtl ? 'ar' : 'en';
+
+      htmlEl.dir = dir;
+      htmlEl.lang = lang;
+      bodyEl.dir = dir;
+      bodyEl.lang = lang;
+      bodyEl.classList.toggle('rtl', isRtl);
+    } catch {
+      // If config is malformed, fall back to LTR defaults
+      htmlEl.dir = 'ltr';
+      htmlEl.lang = 'en';
+      bodyEl.dir = 'ltr';
+      bodyEl.lang = 'en';
+      bodyEl.classList.remove('rtl');
     }
 
 

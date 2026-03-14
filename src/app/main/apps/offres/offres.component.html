@@ -1,40 +1,56 @@
 <div class="content-wrapper container-xxl p-0">
   <div class="content-body">
-    <!-- Header: Search & View Toggle -->
+    <!-- Header: Search, Filter & View Toggle -->
     <div class="card shadow-none bg-transparent border-0 mb-2">
       <div class="card-body p-0">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h2 class="content-header-title mb-0" [class.fs-4]="isMobile">{{ 'OFFRES.TITLE' | translate }}</h2>
+
           <div
             class="d-flex align-items-center flex-grow-1 flex-sm-grow-0 gap-2 w-100 w-sm-auto justify-content-between justify-content-sm-end"
             [class.mt-1]="isMobile">
             <!-- Search -->
             <div class="search-bar-wrapper shadow-sm rounded-pill bg-white d-flex align-items-center flex-grow-1"
               [style.max-width.px]="isMobile ? 1000 : 320" style="transition: all 0.3s ease;">
-              <span class="ps-3 d-flex align-items-center ml-1">
-                <i data-feather="search" class="text-muted" style="width: 18px; height: 18px;"></i>
-              </span>
-              <input type="text" class="form-control border-0 shadow-none bg-transparent ps-2 pe-2 py-1 rounded-pill"
-                [placeholder]="'COMMON.SEARCH' | translate" [(ngModel)]="searchTerm"
-                [attr.aria-label]="'COMMON.SEARCH' | translate">
+              <div class="search-icon-wrapper ps-1">
+                <i data-feather="search" class="text-primary" style="width: 18px;"></i>
+              </div>
+              <input type="text" class="form-control border-0 bg-transparent py-50 pe-1" [(ngModel)]="searchTerm"
+                [placeholder]="'OFFRES.SEARCH' | translate"
+                style="box-shadow: none !important; margin-left: -5px;" [attr.aria-label]="'COMMON.SEARCH' | translate">
             </div>
 
-            <!-- <span class="badge bg-light-primary text-primary me-2">Offres Actuelles</span> -->
+
+
+            <!-- View Toggles -->
             <div class="p-1 d-none d-lg-flex" role="group">
-              <button type="button" class="btn btn-icon rounded-circle btn-sm transition-colors"
-                [class.btn-primary]="viewMode === 'grid'" [class.btn-flat-secondary]="viewMode !== 'grid'"
-                (click)="viewMode = 'grid'">
+
+              <!-- Filters (Active / Archived) -->
+              <div class="btn-group btn-group-sm mb-1 mb-sm-0 shadow-sm rounded-pill p-25 bg-white border">
+                <button class="btn btn-sm rounded-pill px-2" [class.btn-primary]="activeFilter === 'ACTIVE'"
+                  [class.bg-transparent]="activeFilter !== 'ACTIVE'" [class.text-muted]="activeFilter !== 'ACTIVE'"
+                  (click)="activeFilter = 'ACTIVE'">
+                  {{ 'OFFRES.ACTIVE' | translate }}
+                </button>
+                <button class="btn btn-sm rounded-pill px-2" [class.btn-primary]="activeFilter === 'ARCHIVED'"
+                  [class.bg-transparent]="activeFilter !== 'ARCHIVED'" [class.text-muted]="activeFilter !== 'ARCHIVED'"
+                  (click)="activeFilter = 'ARCHIVED'">
+                  {{ 'OFFRES.ARCHIVED' | translate }}
+                </button>
+              </div>
+
+              <button class="btn btn-icon rounded-circle me-50" [class.btn-primary]="viewMode === 'grid'"
+                [class.btn-flat-secondary]="viewMode !== 'grid'" (click)="viewMode = 'grid'">
                 <i data-feather="grid"></i>
               </button>
-              <button type="button" class="btn btn-icon rounded-circle btn-sm transition-colors"
-                [class.btn-primary]="viewMode === 'list'" [class.btn-flat-secondary]="viewMode !== 'list'"
-                (click)="viewMode = 'list'">
+              <button class="btn btn-icon rounded-circle" [class.btn-primary]="viewMode === 'list'"
+                [class.btn-flat-secondary]="viewMode !== 'list'" (click)="viewMode = 'list'">
                 <i data-feather="list"></i>
               </button>
             </div>
             <!-- Add Button -->
-            <button class="btn btn-primary rounded-pill shadow-sm px-3 d-flex align-items-center gap-50"
-              *ngIf="hasPermission('offer:create')" (click)="openAddModal()">
+            <button class="btn btn-primary d-flex align-items-center rounded-pill" *ngIf="hasPermission('offer:create')"
+              (click)="openAddModal()">
               <i data-feather="plus" style="width: 18px; height: 18px;"></i>
               <span class="d-none d-sm-inline">{{ 'COMMON.ADD' | translate }}</span>
             </button>
@@ -50,160 +66,120 @@
       </div>
     </div>
 
-    <!-- Offers Grid -->
+    <!-- Grid View -->
     <div class="row match-height" *ngIf="!loading && (viewMode === 'grid' || isMobile)">
-      <div class="col-xl-4 col-lg-6 col-md-6 col-12 mb-4" *ngFor="let offer of filteredOffers">
-        <div
-          class="card offer-card border-0 shadow-sm rounded-4 h-100 position-relative transition-all overflow-hidden">
+      <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 mb-4" *ngFor="let offer of filteredOffers">
+        <div class="pricing-card card shadow text-center h-100 border-primary">
+          <div class="card-body p-3 d-flex flex-column h-100">
 
-          <!-- Colored Ribbon Top -->
-          <div [class]="offer.price > 100 ? 'bg-success' : 'bg-primary'" style="height: 6px; width: 100%;"></div>
 
-          <div class="card-body p-3">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <div class="offer-icon-wrapper rounded p-50"
-                [class]="offer.price > 100 ? 'bg-light-success' : 'bg-light-primary'">
-                <i data-feather="package" [class]="offer.price > 100 ? 'text-success' : 'text-primary'"
-                  style="width: 32px; height: 32px;"></i>
-              </div>
-              <span class="badge rounded-pill"
-                [class]="(offer.active && !isExpired(offer)) ? 'bg-light-success text-success' : (isExpired(offer) ? 'bg-light-danger text-danger' : 'bg-light-warning text-warning')">
-                {{ (offer.active && !isExpired(offer)) ? ('OFFRES.ACTIVE' | translate) : (isExpired(offer) ?
-                ('OFFRES.EXPIRED' | translate) : ('OFFRES.ARCHIVED' | translate)) }}
-              </span>
-            </div>
+            <!-- Title -->
+            <h4 class="mb-1 fw-bolder text-truncate" [title]="offer.name">{{ offer.name }}</h4>
 
-            <h3 class="fw-bolder mb-50">{{ offer.name }}</h3>
-            <div class="d-flex align-items-center gap-1 mb-1">
-              <span class="badge bg-light-primary text-primary" *ngIf="offer.version">v{{ offer.version }}</span>
-              <span *ngIf="!offer.active" class="badge bg-light-dark text-dark">
-                <i data-feather="lock" class="mr-25" style="width: 12px;"></i> {{ 'COMMON.HISTORY' | translate }}
-              </span>
-            </div>
-
-            <p class="text-muted small mb-2">
-              {{ offer.description }}
-            </p>
-
+            <!-- Price & Duration -->
             <div class="price-wrapper mb-2">
-              <span class="currency fs-4 align-top">DH</span>
-              <span class="price display-4 fw-bolder">{{ offer.price }}</span>
-              <span class="duration text-muted">/ {{ offer.duration }} {{ offer.type === 'Test' ? ('OFFRES.DAYS' |
-                translate) : ('OFFRES.YEARS' | translate)
-                }}</span>
-              <div class="mt-50">
-                <span class="badge bg-light-secondary text-secondary">
-                  <i data-feather="users" class="me-25" style="width: 14px;"></i>
-                  {{ offer.nbuser || 0 }} {{ 'OFFRES.USERS' | translate }}
-                </span>
-              </div>
-            </div>
-
-            <div class="technologies-list mb-2">
-              <small class="text-muted fw-bold d-block mb-50">{{ 'OFFRES.TECHNOLOGIES' | translate }}</small>
-              <div class="d-flex flex-wrap gap-1">
-                <span class="badge bg-light-info text-info" *ngFor="let tech of offer.technologies">
-                  {{ tech.nom }}
-                </span>
-                <span *ngIf="!offer.technologies || offer.technologies.length === 0" class="text-muted small">{{
-                  'OFFRES.NONE' | translate }}</span>
-              </div>
-            </div>
-
-            <div class="mb-2" *ngIf="offer.commercialStartDate || offer.commercialEndDate">
-              <small class="text-muted fw-bold d-block mb-50">{{ 'OFFRES.COMMERCIAL_PERIOD' | translate }}</small>
-              <div class="small text-muted">
-                <div *ngIf="offer.commercialStartDate">
-                  <i data-feather="calendar" class="me-25" style="width: 12px;"></i>
-                  {{ 'OFFRES.START' | translate }} {{ offer.commercialStartDate | date:'dd/MM/yyyy' }}
-                </div>
-                <div *ngIf="offer.commercialEndDate">
-                  <i data-feather="calendar" class="me-25" style="width: 12px;"></i>
-                  {{ 'OFFRES.END' | translate }} {{ offer.commercialEndDate | date:'dd/MM/yyyy' }}
-                </div>
-              </div>
-            </div>
-
-            <div class="mb-2">
-              <span class="badge"
-                [ngClass]="offer.type === 'Test' ? 'bg-light-warning text-warning' : 'bg-light-success text-success'">
-                {{ offer.type || 'Production' }}
+              <h2 class="mb-0 text-primary fw-bolder">
+                {{ offer.price }}<span class="h6 text-muted ms-25">DH</span>
+              </h2>
+              <span class="text-muted font-small-3">
+                {{ offer.duration }} {{ offer.type === 'Fonctionnel' ? ('OFFRES.YEARS' | translate) : ('OFFRES.DAYS' |
+                translate) }}
               </span>
             </div>
 
-            <hr class="my-2 border-light">
+            <!-- Commercial Info -->
+            <div class="offer-info mb-2 text-start">
 
-            <!-- <div class="features-list mb-3">
-              <div class="feature-item d-flex align-items-center mb-1"
-                *ngFor="let feature of getFeatures(offer.features)">
-                <i data-feather="check-circle" class="text-primary mr-1" style="width: 16px; height: 16px;"></i>
-                <span class="text-dark">{{ feature }}</span>
-              </div>
-            </div> -->
+              <p class="card-text text-muted mb-25 small">
+                <i data-feather="calendar" class="me-25" style="width: 12px;"></i>
+                {{ 'OFFRES.START' | translate }}: {{ (offer.commercialStartDate | date:'dd/MM/yyyy') || '—' }}
+              </p>
+              <p class="card-text text-muted mb-0 small" [class.text-danger]="isExpired(offer)">
+                <i data-feather="calendar" class="me-25" style="width: 12px;"></i>
+                {{ 'OFFRES.END' | translate }}: {{ (offer.commercialEndDate | date:'dd/MM/yyyy') || '—' }}
+              </p>
+            </div>
 
-            <div class="actions mt-auto d-flex flex-column gap-2">
-              <div class="d-flex gap-2">
-                <button class="btn btn-primary flex-grow-1 rounded-pill" *ngIf="hasPermission('offer:edit')"
-                  (click)="openEditModal(offer)">
-                  <i data-feather="edit" class="me-1" style="width: 14px;"></i> {{ 'COMMON.EDIT' | translate }}
-                </button>
-                <button class="btn btn-outline-danger flex-grow-1 rounded-pill" *ngIf="hasPermission('offer:delete')"
-                  (click)="deletePlan(offer.id!)">
-                  <i data-feather="trash-2" style="width: 14px;"></i>
+            <!-- Actions -->
+            <div class="mt-auto pt-1 border-top">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex gap-25">
+                  <button class="btn btn-icon btn-flat-secondary rounded-circle btn-sm"
+                    *ngIf="hasPermission('offer:edit')" (click)="openEditModal(offer)"
+                    [ngbTooltip]="'COMMON.EDIT' | translate">
+                    <i data-feather="edit-2"></i>
+                  </button>
+                  <button class="btn btn-icon btn-flat-danger rounded-circle btn-sm"
+                    *ngIf="hasPermission('offer:delete')" (click)="archivePlan(offer.id!)"
+                    [ngbTooltip]="'OFFRES.ARCHIVE_TITLE' | translate">
+                    <i data-feather="trash-2"></i>
+                  </button>
+                </div>
+                <button class="btn btn-primary btn-sm px-1 rounded-pill" (click)="openDetailModal(offer)">
+                  <i data-feather="eye" class="me-25" style="width: 14px;"></i>
+                  {{ 'COMMON.DETAILS' | translate }}
                 </button>
               </div>
-              <button
-                class="btn btn-flat-secondary rounded-pill btn-sm d-flex align-items-center justify-content-center gap-1"
-                *ngIf="hasPermission('history:read')" (click)="openHistoryModal(offer)">
-                <i data-feather="clock" style="width: 16px;"></i> {{ 'OFFRES.HISTORY_BTN' | translate }}
-              </button>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <!-- List View: Shown ONLY if viewMode is list AND NOT on mobile -->
-    <div class="card rounded-4 shadow-sm border-0 overflow-hidden ng-star-inserted d-none d-lg-block"
+
+    <!-- List View -->
+    <div class="card rounded-4 shadow-sm border-0 overflow-hidden d-none d-lg-block"
       *ngIf="!loading && viewMode === 'list' && !isMobile">
       <div class="table-responsive">
-        <table class="table table-hover">
-          <thead class="bg-light">
+        <table class="table table-hover align-middle mb-0 text-center">
+          <thead class="table-light">
             <tr>
               <th>{{ 'OFFRES.NAME' | translate }}</th>
-              <th>{{ 'OFFRES.DESCRIPTION' | translate }}</th>
               <th>{{ 'OFFRES.PRICE' | translate }}</th>
               <th>{{ 'OFFRES.DURATION' | translate }}</th>
-              <th>{{ 'OFFRES.NB_USERS' | translate }}</th>
-              <th>{{ 'OFFRES.TECH' | translate }}</th>
-              <th>{{ 'OFFRES.STATUS' | translate }}</th>
-              <th>{{ 'COMMON.ACTIONS' | translate }}</th>
+              <th>{{ 'OFFRES.USERS' | translate }}</th>
+              <th>{{ 'OFFRES.DURATION' | translate }}</th>
+              <th>{{ 'OFFRES.COMMERCIAL_DATES' | translate }}</th>
+              <th class="text-center">{{ 'OFFRES.TECH' | translate }}</th>
+              <th class="text-center">{{ 'COMMON.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let offer of filteredOffers">
-              <td>{{ offer.name }}</td>
-              <td>{{ offer.description }}</td>
-              <td>{{ offer.price }}</td>
-              <td>{{ offer.duration }} {{ offer.type === 'Test' ? ('OFFRES.DAYS' | translate) : ('OFFRES.YEARS' |
-                translate) }}</td>
-              <td>{{ offer.nbuser || 0 }}</td>
-              <td>{{ getTechNames(offer) }}</td>
-              <td>{{ offer.active ? ('OFFRES.ACTIVE' | translate) : ('COMMON.INACTIVE' | translate) }}</td>
+              <td>
+                <div class="fw-bolder">{{ offer.name }}</div>
+              </td>
+              <td><span class="fw-bold">{{ offer.price }} DH</span></td>
+              <td><span class="fw-bold">{{ offer.duration }} {{ offer.type === 'Test' ? ('OFFRES.DAYS' | translate) :
+                  ('OFFRES.YEARS' | translate) }}</span></td>
+              <td><span class="fw-bold">{{ offer.nbuser }}</span></td>
+              <td><span class="fw-bold">{{ offer.duration }} {{ offer.type === 'Test' ? ('OFFRES.DAYS' | translate) :
+                  ('OFFRES.YEARS' | translate) }}</span></td>
+              <td>
+                <div class="d-flex flex-column align-items-center">
+                  <span class="fw-bold text-primary small">{{ offer.commercialStartDate | date:'dd/MM/yyyy' }}</span>
+                  <span class="text-muted small" style="font-size: 0.75rem;">{{ offer.commercialEndDate |
+                    date:'dd/MM/yyyy' }}</span>
+                </div>
+              </td>
+              <td class="text-center">
+                <span *ngIf="offer.technology" class="badge bg-light-info text-info rounded-pill">
+                  {{ offer.technology.nom }}
+                </span>
+              </td>
               <td>
                 <div class="d-flex align-items-center justify-content-center gap-1">
                   <button class="btn btn-sm btn-icon btn-flat-primary rounded-circle"
                     *ngIf="hasPermission('offer:edit')" (click)="openEditModal(offer)"
                     [ngbTooltip]="'COMMON.EDIT' | translate">
-                    <i data-feather="edit"></i>
+                    <i data-feather="edit-2"></i>
                   </button>
-                  <button class="btn btn-sm btn-icon btn-flat-secondary rounded-circle"
-                    *ngIf="hasPermission('history:read')" (click)="openHistoryModal(offer)"
-                    [ngbTooltip]="'COMMON.HISTORY' | translate">
-                    <i data-feather="clock"></i>
+                  <button class="btn btn-sm btn-icon btn-flat-info rounded-circle" (click)="openDetailModal(offer)"
+                    [ngbTooltip]="'COMMON.DETAILS' | translate">
+                    <i data-feather="eye"></i>
                   </button>
                   <button class="btn btn-sm btn-icon btn-flat-danger rounded-circle"
-                    *ngIf="hasPermission('offer:delete')" (click)="deletePlan(offer.id!)"
-                    [ngbTooltip]="'COMMON.DELETE' | translate">
+                    *ngIf="hasPermission('offer:delete')" (click)="archivePlan(offer.id!)"
+                    [ngbTooltip]="'OFFRES.ARCHIVE_TITLE' | translate">
                     <i data-feather="trash-2"></i>
                   </button>
                 </div>
@@ -213,130 +189,129 @@
         </table>
       </div>
     </div>
+
+    <!-- Pagination Controls -->
+    <div class="d-flex justify-content-center mt-3" *ngIf="!loading && totalPages > 1">
+      <nav aria-label="Page navigation">
+        <ul class="pagination">
+          <li class="page-item prev-item" [class.disabled]="currentPage === 1">
+            <a class="page-link" (click)="setPage(currentPage - 1)"></a>
+          </li>
+          <li class="page-item" *ngFor="let page of pagesArray" [class.active]="currentPage === page">
+            <a class="page-link" (click)="setPage(page)">{{ page }}</a>
+          </li>
+          <li class="page-item next-item" [class.disabled]="currentPage === totalPages">
+            <a class="page-link" (click)="setPage(currentPage + 1)"></a>
+          </li>
+        </ul>
+      </nav>
+    </div>
   </div>
 </div>
 
 
 <!-- Modal for Add/Edit Plan -->
-<div class="modal fade" [class.show]="isModalOpen" [style.display]="isModalOpen ? 'block' : 'none'" tabindex="-1"
-  role="dialog">
+<div class="modal fade modal-standard" [class.show]="isModalOpen" [style.display]="isModalOpen ? 'block' : 'none'"
+  tabindex="-1" role="dialog">
   <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
     <div class="modal-content">
-      <div class="modal-header bg-primary">
-        <h5 class="modal-title text-white">{{ isEditMode ? ('OFFRES.EDIT_TITLE' | translate) : ('OFFRES.ADD_TITLE' |
-          translate) }}</h5>
-        <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+      <div class="modal-header-standard">
+        <h5 class="modal-title">
+          <i data-feather="package"></i>
+          {{ isEditMode ? ('OFFRES.EDIT_TITLE' | translate) : ('OFFRES.ADD_TITLE' | translate) }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
       <div class="modal-body">
-        <!-- Versioning Alert (Admin only) -->
-        <div *ngIf="isEditMode" class="alert alert-warning mb-3 shadow-none border-0"
-          style="background: rgba(255, 159, 67, 0.12) !important; color: #FF9F43 !important;">
-          <div class="alert-body d-flex align-items-center">
-            <i data-feather="info" class="me-1"></i>
-            <div>
-              <strong class="d-block mb-25">{{ 'OFFRES.VERSIONING_TITLE' | translate }}</strong>
-              <span>{{ 'OFFRES.VERSIONING_MSG' | translate }}</span>
-            </div>
-          </div>
-        </div>
-
         <form [formGroup]="planForm">
           <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">{{ 'OFFRES.PLAN_NAME' | translate }}</label>
-              <input type="text" class="form-control" formControlName="name" placeholder="Ex: Plan Premium">
+            <div class="col-md-8 mb-1">
+              <label class="form-label fw-bold">{{ 'OFFRES.PLAN_NAME' | translate }}</label>
+              <input type="text" class="form-control rounded-3" formControlName="name" placeholder="Ex: Plan Premium">
             </div>
-            <div class="col-md-3 mb-3">
-              <label class="form-label">{{ 'OFFRES.PRICE_LABEL' | translate }}</label>
-              <input type="number" class="form-control" formControlName="price" placeholder="0">
+            <div class="col-md-4 mb-1">
+              <label class="form-label fw-bold">{{ 'OFFRES.PRICE_LABEL' | translate }}</label>
+              <div class="input-group">
+                <input type="number" class="form-control rounded-start-3" formControlName="price" placeholder="0">
+                <span class="input-group-text">DH</span>
+              </div>
             </div>
           </div>
           <div class="row">
-            <div class="col-md-3 mb-3">
-              <label class="form-label">{{ 'OFFRES.TYPE_LABEL' | translate }}</label>
-              <select class="form-select" formControlName="type">
-                <option value="">{{ 'OFFRES.SELECT_TYPE' | translate }}</option>
-                <option *ngFor="let type of types" [value]="type">{{ type }}</option>
-              </select>
+            <div class="col-md-4 mb-1">
+              <label class="form-label fw-bold">{{ 'OFFRES.TYPE_LABEL' | translate }}</label>
+              <ng-select [items]="types" formControlName="type" [placeholder]="'OFFRES.SELECT_TYPE' | translate"
+                [clearable]="false" class="ng-select-premium rounded-3">
+              </ng-select>
             </div>
-            <div class="col-md-3 mb-3">
-              <label class="form-label" *ngIf="planForm.get('type').value === 'Test'">{{ 'OFFRES.DURATION_DAYS' |
-                translate }}</label>
-              <label class="form-label" *ngIf="planForm.get('type').value !== 'Test'">{{ 'OFFRES.DURATION_YEARS' |
-                translate }}</label>
-              <input type="number" class="form-control" formControlName="duration"
+            <div class="col-md-4 mb-1">
+              <label class="form-label fw-bold">{{ (planForm.get('type').value === 'Test' ? 'OFFRES.DURATION_DAYS' :
+                'OFFRES.DURATION_YEARS') | translate }}</label>
+              <input type="number" class="form-control rounded-3" formControlName="duration"
                 [placeholder]="planForm.get('type').value === 'Test' ? '30' : '3'">
+            </div>
+            <div class="col-md-4 mb-1">
+              <label class="form-label fw-bold">{{ 'OFFRES.NB_USERS_LABEL' | translate }}</label>
+              <input type="number" class="form-control rounded-3" formControlName="nbuser" placeholder="0">
             </div>
           </div>
 
           <!-- Commercial Dates -->
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">{{ 'OFFRES.COMMERCIAL_START' | translate }}</label>
-              <input type="date" class="form-control" formControlName="commercialStartDate">
+          <!-- Commercial Dates & Status -->
+          <div class="row align-items-end">
+            <div class="col-md-4 mb-1">
+              <label class="form-label fw-bold">{{ 'OFFRES.COMMERCIAL_START' | translate }}</label>
+              <input type="date" class="form-control rounded-3" formControlName="commercialStartDate">
             </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label">{{ 'OFFRES.COMMERCIAL_END' | translate }}</label>
-              <input type="date" class="form-control" formControlName="commercialEndDate">
-              <small class="text-muted d-block mt-1" style="font-size: 0.7rem;">{{ 'OFFRES.COMMERCIAL_END_NOTE' |
-                translate }}</small>
+            <div class="col-md-4 mb-1">
+              <label class="form-label fw-bold">{{ 'OFFRES.COMMERCIAL_END' | translate }}</label>
+              <input type="date" class="form-control rounded-3" formControlName="commercialEndDate"
+                [class.is-invalid]="isExpired(planForm.value)">
+            </div>
+            <div class="col-md-4 mb-1">
+              <label class="form-label fw-bold">{{ 'OFFRES.STATUS' | translate }}</label>
+              <ng-select [items]="statusOptions" bindLabel="label" bindValue="value" formControlName="active"
+                [clearable]="false" class="ng-select-premium rounded-3">
+                <ng-template ng-option-tmp let-item="item">
+                  {{ item.label | translate }}
+                </ng-template>
+                <ng-template ng-label-tmp let-item="item">
+                  {{ item.label | translate }}
+                </ng-template>
+              </ng-select>
             </div>
           </div>
 
-          <div class="mb-3">
-            <label class="form-label">{{ 'OFFRES.DESC_LABEL' | translate }}</label>
-            <textarea class="form-control" formControlName="description" rows="3"
+          <div class="mb-1">
+            <label class="form-label fw-bold">{{ 'OFFRES.DESC_LABEL' | translate }}</label>
+            <textarea class="form-control rounded-3" formControlName="description" rows="2"
               [placeholder]="'OFFRES.DESC_PLACEHOLDER' | translate"></textarea>
           </div>
 
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">{{ 'OFFRES.VERSION_LABEL' | translate }}</label>
-              <input type="number" class="form-control" formControlName="version" placeholder="1">
-              <label class="form-label">{{ 'OFFRES.NB_USERS_LABEL' | translate }}</label>
-              <input type="number" class="form-control" formControlName="nbuser" placeholder="0">
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label d-block fw-bold mb-1">{{ 'OFFRES.TECHNOLOGIES_LABEL' | translate }}</label>
-              <div class="border rounded p-2 overflow-auto" style="max-height: 150px; background-color: #f8f9fa;">
-                <div class="row row-cols-1 g-1">
-                  <div class="col" *ngFor="let tech of latestTechnologies">
-                    <div class="custom-control custom-checkbox">
-                      <input type="checkbox" class="custom-control-input" [id]="'tech_' + tech.id"
-                        [checked]="isTechSelected(tech.id!)" (change)="onTechToggle(tech.id!)">
-                      <label class="custom-control-label" [for]="'tech_' + tech.id">
-                        <span class="ps-1">{{ tech.nom }}</span>
-                        <small class="text-muted ms-1">(v{{ tech.version }})</small>
-                      </label>
-                    </div>
+          <div class="row mb-1">
+            <div class="col-md-12">
+              <label class="form-label fw-bold mb-50">{{ 'OFFRES.TECHNOLOGY_LABEL' | translate }}</label>
+              <ng-select [items]="latestTechnologies" bindLabel="nom" bindValue="id" formControlName="technologyId"
+                [trackByFn]="trackByTech" [placeholder]="'OFFRES.SELECT_TECH' | translate" [clearable]="false"
+                class="ng-select-premium rounded-3">
+                <ng-template ng-option-tmp let-item="item">
+                  <div class="d-flex align-items-center">
+                    <span [class.text-muted]="!item.disponible">{{ item.nom }}</span>
+                    <span *ngIf="!item.disponible"
+                      class="badge bg-light-warning text-warning ms-50 font-small-2">Archivée</span>
                   </div>
-                </div>
-              </div>
-              <div
-                *ngIf="planForm.get('technologyId')?.invalid && (planForm.get('technologyId')?.dirty || planForm.get('technologyId')?.touched)"
-                class="text-danger small mt-1">
-                {{ 'OFFRES.AT_LEAST_ONE_TECH' | translate }}
-              </div>
+                </ng-template>
+              </ng-select>
             </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">{{ 'OFFRES.FEATURES_LABEL' | translate }}</label>
-            <textarea class="form-control" formControlName="features" rows="5"
-              placeholder="Fonctionnalité 1&#10;Fonctionnalité 2&#10;Fonctionnalité 3"></textarea>
-            <small class="text-muted">Entrez chaque fonctionnalité sur une nouvelle ligne</small>
-          </div>
-
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" formControlName="active" id="activeSwitch">
-            <label class="form-check-label" for="activeSwitch">{{ 'OFFRES.PLAN_ACTIVE' | translate }}</label>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary rounded-pill" (click)="closeModal()">{{ 'COMMON.CANCEL' |
+        <button type="button" class="btn btn-standard-cancel" (click)="closeModal()">{{
+          'COMMON.CANCEL' |
           translate }}</button>
-        <button type="button" class="btn btn-primary rounded-pill" (click)="savePlan()" [disabled]="planForm.invalid">
+        <button type="button" class="btn btn-standard-save" (click)="savePlan()" [disabled]="planForm.invalid">
+          <i data-feather="save" class="me-50" style="width: 14px;"></i>
           {{ isEditMode ? ('COMMON.MODIFY' | translate) : ('COMMON.ADD' | translate) }}
         </button>
       </div>
@@ -345,110 +320,88 @@
 </div>
 <div class="modal-backdrop fade" [class.show]="isModalOpen" *ngIf="isModalOpen"></div>
 
-<!-- History / Details Modal -->
-<div class="modal fade" [class.show]="isHistoryModalOpen" [style.display]="isHistoryModalOpen ? 'block' : 'none'"
-  tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
-    <div class="modal-content">
-      <div class="modal-header bg-white border-bottom">
-        <h5 class="modal-title d-flex align-items-center">
-          <i data-feather="layers" class="me-2 text-primary"></i>
-          {{ 'OFFRES.HISTORY_TITLE' | translate }}
-        </h5>
-        <button type="button" class="btn-close" (click)="closeHistoryModal()"></button>
-      </div>
-      <div class="modal-body bg-light p-3">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="d-flex align-items-center gap-2">
-            <h6 class="text-muted mb-0">{{ 'OFFRES.ALL_VERSIONS' | translate }}</h6>
-            <span class="badge bg-light-primary text-primary">{{ selectedGroupVersions.length }} {{
-              'OFFRES.VERSION_COUNT' | translate }}</span>
+<!-- Premium Detail Modal -->
+<div class="modal fade modal-standard" [class.show]="isDetailModalOpen"
+  [style.display]="isDetailModalOpen ? 'block' : 'none'" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content animate-fade-in" *ngIf="selectedOffer">
+      <div class="modal-header-premium">
+        <button type="button" class="close-btn" (click)="closeDetailModal()">
+          X
+        </button>
+        <div class="package-icon-container mb-1 shadow">
+          <i data-feather="tag" size="45"></i>
+        </div>
+        <h2 class="modal-title">{{ selectedOffer.name }}</h2>
+        
+      </div>
+
+      <div class="modal-body">
+        <div class="info-section">
+          <!-- Price & Duration -->
+          <div class="info-card">
+            <div class="info-label"><i data-feather="dollar-sign"></i> {{ 'OFFRES.PRICE' | translate }} & {{
+              'OFFRES.DURATION' | translate }}</div>
+            <div class="info-value d-flex align-items-baseline">
+              <span class="text-primary fw-bolder">{{ selectedOffer.price }} DH</span>
+              <span class="text-muted small ms-50">/ {{ selectedOffer.duration }} {{ selectedOffer.type === 'Test' ?
+                ('OFFRES.DAYS' | translate) : ('OFFRES.YEARS' | translate) }}</span>
+            </div>
           </div>
-          <button class="btn btn-primary rounded-pill btn-sm" *ngIf="hasPermission('offer:create')"
-            (click)="prepareNewVersion()">
-            <i data-feather="git-branch" class="me-1"></i> {{ 'OFFRES.CREATE_NEXT' | translate }}
-          </button>
+
+          <div class="info-card">
+            <div class="info-label"><i data-feather="box"></i> {{ 'OFFRES.TYPE_LABEL' | translate }}</div>
+            <div class="info-value">
+              <span class="badge bg-light-info text-info me-50">{{ selectedOffer.type}}</span>
+            </div>
+          </div>
+
+          <!-- Commercial Start -->
+          <div class="info-card">
+            <div class="info-label"><i data-feather="calendar"></i> {{ 'OFFRES.COMMERCIAL_START' | translate }}</div>
+            <div class="info-value">
+              {{ (selectedOffer.commercialStartDate | date:'dd/MM/yyyy') || '—' }}
+            </div>
+          </div>
+
+          <!-- Commercial End -->
+          <div class="info-card">
+            <div class="info-label"><i data-feather="calendar"></i> {{ 'OFFRES.COMMERCIAL_END' | translate }}</div>
+            <div class="info-value" [class.text-danger]="isExpired(selectedOffer)">
+              {{ (selectedOffer.commercialEndDate | date:'dd/MM/yyyy') || '—' }}
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-label"><i data-feather="users"></i> {{ 'OFFRES.USERS' | translate }}</div>
+            <div class="info-value">
+              <span class="fw-bold">{{ selectedOffer.nbuser || 0 }}</span>
+            </div>
+          </div>
+
+          <div class="info-card" *ngIf="selectedOffer.technology">
+            <div class="info-label"><i data-feather="monitor"></i> {{ 'OFFRES.TECH' | translate }}</div>
+            <div class="info-value">
+              <span class="badge bg-light-primary text-primary">
+                {{ selectedOffer.technology.nom }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="description-section mt-2">
+          <div class="info-label mb-50"><i data-feather="info"></i> {{ 'OFFRES.DESCRIPTION' | translate }}</div>
+          <p class="text-muted small mb-0">{{ selectedOffer.description }}</p>
         </div>
 
-
-        <div class="table-responsive">
-          <table class="table table-hover align-middle">
-            <thead class="table-light">
-              <tr>
-                <th>{{ 'OFFRES.VERSION_LABEL' | translate }}</th>
-                <th>{{ 'OFFRES.NAME' | translate }}</th>
-                <th>{{ 'OFFRES.PRICE' | translate }}</th>
-                <th>{{ 'OFFRES.DURATION' | translate }}</th>
-                <th>{{ 'OFFRES.NB_USERS' | translate }}</th>
-                <th>{{ 'OFFRES.TECH' | translate }}</th>
-                <th>{{ 'OFFRES.COMMERCIAL_PERIOD' | translate }}</th>
-                <th>{{ 'OFFRES.STATUS' | translate }}</th>
-                <th class="text-center">{{ 'COMMON.ACTIONS' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let version of selectedGroupVersions" [class.table-active]="version.active">
-                <td>
-                  <span class="badge rounded-pill"
-                    [ngClass]="version.active ? 'bg-light-success text-success' : 'bg-light-secondary text-secondary'">
-                    v{{ version.version }}
-                  </span>
-                </td>
-                <td>
-                  <div class="fw-bold">{{ version.name }}</div>
-                  <small class="text-muted">{{ version.description }}</small>
-                </td>
-                <td class="fw-bold">{{ version.price | currency }}</td>
-                <td>{{ version.duration }} {{ version.type === 'Test' ? ('OFFRES.DAYS' | translate) : ('OFFRES.YEARS' |
-                  translate) }}</td>
-                <td>
-                  <span class="badge bg-light-secondary text-secondary">
-                    <i data-feather="users" class="me-25" style="width: 14px;"></i>
-                    {{ version.nbuser || 0 }}
-                  </span>
-                </td>
-                <td>
-                  <div class="d-flex flex-wrap gap-1">
-                    <span class="badge bg-white text-primary border" *ngFor="let tech of version.technologies">
-                      {{ tech.nom }} <small class="text-muted" *ngIf="tech.version">v{{ tech.version }}</small>
-                    </span>
-                    <span *ngIf="!version.technologies || version.technologies.length === 0"
-                      class="text-muted fst-italic small">{{ 'OFFRES.NONE' | translate }}</span>
-                  </div>
-                </td>
-                <td>
-                  <div *ngIf="version.commercialStartDate || version.commercialEndDate" class="small">
-                    <div *ngIf="version.commercialStartDate">{{ version.commercialStartDate | date:'shortDate' }}</div>
-                    <div *ngIf="version.commercialEndDate" class="text-muted">{{ 'OFFRES.TO' | translate }} {{
-                      version.commercialEndDate |
-                      date:'shortDate' }}</div>
-                  </div>
-                  <span *ngIf="!version.commercialStartDate && !version.commercialEndDate" class="text-muted">—</span>
-                </td>
-                <td>
-                  <span *ngIf="version.active" class="badge bg-success">{{ 'OFFRES.CURRENT' | translate }}</span>
-                  <span *ngIf="!version.active" class="badge bg-light text-muted">{{ 'OFFRES.HIST_ARCHIVED' | translate
-                    }}</span>
-                </td>
-                <td class="text-center">
-                  <button *ngIf="hasPermission('offer:delete')" class="btn btn-sm btn-icon btn-flat-danger rounded-pill"
-                    (click)="deletePlan(version.id!)"
-                    [title]="version.active ? ('COMMON.DELETE' | translate) : ('OFFRES.DELETE_ARCHIVED_VERSION' | translate)">
-                    <i data-feather="trash-2"></i>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="d-flex justify-content-center mt-3">
+          <button class="btn btn-standard-cancel" (click)="closeDetailModal()">{{ 'ABONNEMENTS.UNDERSTOOD' | translate
+            }}</button>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary rounded-pill" (click)="closeHistoryModal()">{{ 'COMMON.CLOSE' |
-          translate }}</button>
       </div>
     </div>
   </div>
 </div>
-<div class="modal-backdrop fade" [class.show]="isHistoryModalOpen" *ngIf="isHistoryModalOpen" style="z-index: 1040;">
+
+<div class="modal-backdrop fade" [class.show]="isDetailModalOpen" *ngIf="isDetailModalOpen" style="z-index: 1040;">
 </div>

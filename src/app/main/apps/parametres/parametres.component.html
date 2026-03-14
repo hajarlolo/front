@@ -22,21 +22,23 @@
         </div>
 
         <!-- USERS TAB CONTENT -->
-        <div class="card" *ngIf="activeTab === 'users'">
+        <div class="card shadow-sm border-0 rounded-4" *ngIf="activeTab === 'users'">
             <div class="card-header border-bottom d-flex justify-content-between align-items-center">
-                <h4 class="card-title">{{ 'PARAMETRES.MANAGE_USERS' | translate }}</h4>
-                <button class="btn btn-primary" (click)="openUserModal()">
-                    <i data-feather="plus" class="mr-1"></i> {{ 'PARAMETRES.ADD_USER' | translate }}
+                <h4 class="card-title fw-bolder">{{ 'PARAMETRES.MANAGE_USERS' | translate }}</h4>
+                <button class="btn btn-primary rounded-pill d-flex align-items-center" (click)="openUserModal()">
+                    <i data-feather="plus" class="me-1"></i> {{ 'PARAMETRES.ADD_USER' | translate }}
                 </button>
             </div>
             <div class="card-body mt-2">
                 <!-- Search -->
                 <div class="row mb-2">
                     <div class="col-md-4">
-                        <div class="input-group input-group-merge">
-                            <span class="input-group-text"><i data-feather="search"></i></span>
-                            <input type="text" class="form-control" [placeholder]="'PARAMETRES.SEARCH' | translate"
-                                [(ngModel)]="searchTerm" (input)="filterUsers()" />
+                        <div class="input-group input-group-merge rounded-pill overflow-hidden shadow-sm">
+                            <span class="input-group-text ps-3 border-0 bg-light"><i data-feather="search"
+                                    class="text-muted"></i></span>
+                            <input type="text" class="form-control border-0 bg-light"
+                                [placeholder]="'PARAMETRES.SEARCH' | translate" [(ngModel)]="searchTerm"
+                                (input)="filterUsers()" />
                         </div>
                     </div>
                 </div>
@@ -45,7 +47,7 @@
                     <table class="table table-hover">
                         <thead class="table-light">
                             <tr>
-                                <th>{{ 'PARAMETRES.PHOTO' | translate }}</th>
+                                <th class="ps-4">{{ 'PARAMETRES.PHOTO' | translate }}</th>
                                 <th>{{ 'PARAMETRES.FULL_NAME' | translate }}</th>
                                 <th>{{ 'PARAMETRES.EMAIL' | translate }}</th>
                                 <th>{{ 'PARAMETRES.ROLE' | translate }}</th>
@@ -55,44 +57,47 @@
                         </thead>
                         <tbody>
                             <tr *ngFor="let user of filteredUsers">
-                                <td>
-                                    <div class="avatar">
+                                <td class="ps-4">
+                                    <div class="avatar shadow-sm border">
                                         <img [src]="user.photo || 'assets/images/portrait/small/avatar-s-11.jpg'"
-                                            alt="avatar" width="32" height="32">
+                                            alt="avatar" width="40" height="40" class="rounded-circle">
                                     </div>
                                 </td>
-                                <td class="fw-bold">{{ user.firstName }} {{ user.lastName }}</td>
+                                <td class="fw-bold text-dark">{{ user.firstName }} {{ user.lastName }}</td>
                                 <td>{{ user.email }}</td>
                                 <td>
                                     <span class="badge rounded-pill" [ngClass]="{
-                                        'badge-light-primary': user.role === 'ADMIN',
-                                        'badge-light-success': user.role === 'USER',
-                                        'badge-light-info': user.role === 'CLIENT',
-                                        'badge-light-secondary': user.role !== 'ADMIN' && user.role !== 'USER' && user.role !== 'CLIENT'
+                                        'badge-light-primary text-primary': user.role === 'ADMIN',
+                                        'badge-light-success text-success': user.role === 'USER',
+                                        'badge-light-info text-info': user.role === 'CLIENT',
+                                        'badge-light-secondary text-secondary': user.role !== 'ADMIN' && user.role !== 'USER' && user.role !== 'CLIENT'
                                     }">
                                         {{ translateRole(user.role) }}
                                     </span>
                                 </td>
                                 <td>
                                     <span class="badge rounded-pill"
-                                        [ngClass]="user.enabled ? 'badge-light-success' : 'badge-light-secondary'">
+                                        [ngClass]="user.enabled ? 'badge-light-success text-success' : 'badge-light-secondary text-secondary'">
                                         {{ (user.enabled ? 'PARAMETRES.ACTIVE' : 'PARAMETRES.INACTIVE') | translate }}
                                     </span>
                                 </td>
                                 <td class="text-center">
-                                    <button class="btn btn-sm btn-icon btn-flat-primary rounded-pill me-1"
-                                        (click)="openUserModal(user)">
-                                        <i data-feather="edit"></i>
-                                    </button>
-                                    <button *ngIf="user.role !== 'ADMIN'"
-                                        class="btn btn-sm btn-icon btn-flat-danger rounded-pill"
-                                        (click)="deleteUser(user)">
-                                        <i data-feather="trash-2"></i>
-                                    </button>
+                                    <div class="d-flex align-items-center justify-content-center gap-1">
+                                        <button class="btn btn-sm btn-icon btn-flat-primary rounded-circle"
+                                            (click)="openUserModal(user)" [ngbTooltip]="'COMMON.EDIT' | translate">
+                                            <i data-feather="edit-2"></i>
+                                        </button>
+                                        <button *ngIf="user.role !== 'ADMIN'"
+                                            class="btn btn-sm btn-icon btn-flat-danger rounded-circle"
+                                            (click)="confirmDeleteUser(user)"
+                                            [ngbTooltip]="'COMMON.DELETE' | translate">
+                                            <i data-feather="trash-2"></i>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                             <tr *ngIf="filteredUsers.length === 0">
-                                <td colspan="6" class="text-center text-muted py-3">{{ 'PARAMETRES.NO_USER_FOUND' |
+                                <td colspan="6" class="text-center text-muted py-5">{{ 'PARAMETRES.NO_USER_FOUND' |
                                     translate }}</td>
                             </tr>
                         </tbody>
@@ -102,56 +107,58 @@
         </div>
 
         <!-- ROLES TAB CONTENT -->
-        <div class="card" *ngIf="activeTab === 'roles'">
+        <div class="card shadow-sm border-0 rounded-4" *ngIf="activeTab === 'roles'">
             <div class="card-header border-bottom d-flex justify-content-between align-items-center">
                 <div>
-                    <h4 class="card-title">{{ 'PARAMETRES.MANAGE_ROLES' | translate }}</h4>
+                    <h4 class="card-title fw-bolder">{{ 'PARAMETRES.MANAGE_ROLES' | translate }}</h4>
                     <p class="card-text text-muted small mt-25">{{ 'PARAMETRES.ROLES_SUBTITLE' | translate }}</p>
                 </div>
-                <button class="btn btn-primary" (click)="openRoleModal()">
-                    <i data-feather="plus" class="mr-1"></i> {{ 'PARAMETRES.ADD_ROLE' | translate }}
+                <button class="btn btn-primary rounded-pill d-flex align-items-center" (click)="openRoleModal()">
+                    <i data-feather="plus" class="me-1"></i> {{ 'PARAMETRES.ADD_ROLE' | translate }}
                 </button>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead class="table-light">
                         <tr>
-                            <th>{{ 'PARAMETRES.ROLE_NAME' | translate }}</th>
-                            <th>{{ 'PARAMETRES.USERS_COUNT' | translate }}</th>
+                            <th class="ps-4">{{ 'PARAMETRES.ROLE_NAME' | translate }}</th>
+                            <th class="text-center">{{ 'PARAMETRES.USERS_COUNT' | translate }}</th>
                             <th>{{ 'PARAMETRES.ASSIGNED_PERMISSIONS' | translate }}</th>
                             <th class="text-center">{{ 'PARAMETRES.ACTIONS' | translate }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let role of roles">
-                            <td class="fw-bolder text-primary">{{ role.name }}</td>
+                            <td class="fw-bolder text-primary ps-4">{{ role.name }}</td>
                             <td class="text-center">
-                                <div class="d-flex align-items-center justify-content-center">
-                                    <span class="badge rounded-pill badge-light-primary fs-5">
-                                        {{ role.userCount || 0 }} {{ 'PARAMETRES.USER_COUNT_LABEL' | translate }}
+                                <span class="badge rounded-pill badge-light-primary text-primary px-2 py-50">
+                                    {{ role.userCount || 0 }} {{ 'PARAMETRES.USER_COUNT_LABEL' | translate }}
+                                </span>
+                            </td>
+                            <td>
+                                <span *ngIf="role.permissionNames.length === 0" class="text-muted small italic">{{
+                                    'PARAMETRES.NO_PERMISSION' | translate }}</span>
+                                <div *ngIf="role.permissionNames.length > 0" class="d-flex flex-wrap gap-25">
+                                    <span class="badge badge-light-secondary text-secondary rounded-pill small"
+                                        style="font-size: 0.75rem;">
+                                        {{ role.permissionNames.length }} {{ 'PARAMETRES.PERMISSIONS_LABEL' | translate
+                                        }}
                                     </span>
                                 </div>
                             </td>
-                            <td>
-                                <span *ngIf="role.permissionNames.length === 0" class="text-muted small">{{
-                                    'PARAMETRES.NO_PERMISSION' | translate }}</span>
-                                <span *ngIf="role.permissionNames.length > 0" class="text-muted small">
-                                    {{ role.permissionNames.length > 5 ? role.permissionNames.length + ' ' +
-                                    ('PARAMETRES.PERMISSIONS_LABEL' | translate) :
-                                    role.permissionNames.slice(0, 3).join(', ') + (role.permissionNames.length > 3 ?
-                                    '...' : '') }}
-                                </span>
-                            </td>
                             <td class="text-center">
-                                <button *ngIf="role.name !== 'ADMIN'"
-                                    class="btn btn-sm btn-icon btn-flat-primary rounded-pill me-1"
-                                    (click)="openRoleModal(role)">
-                                    <i data-feather="edit"></i>
-                                </button>
-                                <button *ngIf="role.name !== 'ADMIN'"
-                                    class="btn btn-sm btn-icon btn-flat-danger rounded-pill" (click)="deleteRole(role)">
-                                    <i data-feather="trash-2"></i>
-                                </button>
+                                <div class="d-flex align-items-center justify-content-center gap-1">
+                                    <button *ngIf="role.name !== 'ADMIN'"
+                                        class="btn btn-sm btn-icon btn-flat-primary rounded-circle"
+                                        (click)="openRoleModal(role)" [ngbTooltip]="'COMMON.EDIT' | translate">
+                                        <i data-feather="edit-2"></i>
+                                    </button>
+                                    <button *ngIf="role.name !== 'ADMIN'"
+                                        class="btn btn-sm btn-icon btn-flat-danger rounded-circle"
+                                        (click)="confirmDeleteRole(role)" [ngbTooltip]="'COMMON.DELETE' | translate">
+                                        <i data-feather="trash-2"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     </tbody>
@@ -162,76 +169,105 @@
 </div>
 
 <!-- USER MODAL -->
-<div class="modal fade" [ngClass]="{'show': showModal}" [style.display]="showModal ? 'block' : 'none'" tabindex="-1"
-    aria-hidden="true" role="dialog">
-    <div class="modal-dialog modal-dialog-centered">
+<div class="modal fade modal-standard" [ngClass]="{'show': showModal}" [style.display]="showModal ? 'block' : 'none'"
+    tabindex="-1" aria-hidden="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
-            <div class="modal-header bg-transparent">
-                <h5 class="modal-title">{{ (isEditMode ? 'PARAMETRES.EDIT' : 'PARAMETRES.ADD') | translate }} {{
-                    'PARAMETRES.USERS' | translate }}</h5>
-                <button type="button" class="btn-close" (click)="closeModal()" aria-label="Close">x</button>
+            <div class="modal-header-standard">
+                <h5 class="modal-title">
+                    <i data-feather="user"></i>
+                    {{ (isEditMode ? 'PARAMETRES.EDIT_USER' : 'PARAMETRES.ADD_USER') | translate }}
+                </h5>
+                <button type="button" class="btn-close" (click)="closeModal()"></button>
             </div>
-            <div class="modal-body px-sm-5 mx-50 pb-5">
+            <div class="modal-body p-3">
                 <form [formGroup]="userForm" (ngSubmit)="saveUser()">
                     <div class="row">
-                        <div class="col-md-6 mb-1">
-                            <label class="form-label">{{ 'PARAMETRES.FIRST_NAME' | translate }}</label>
-                            <input type="text" class="form-control" formControlName="firstName"
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label fw-bold">{{ 'PARAMETRES.FIRST_NAME' | translate }}</label>
+                            <input type="text" class="form-control rounded-3" formControlName="firstName"
                                 [ngClass]="{ 'is-invalid': submitted && f.firstName.errors }" />
                             <div *ngIf="submitted && f.firstName.errors" class="invalid-feedback">{{
                                 'PARAMETRES.REQUIRED' | translate }}</div>
                         </div>
-                        <div class="col-md-6 mb-1">
-                            <label class="form-label">{{ 'PARAMETRES.LAST_NAME' | translate }}</label>
-                            <input type="text" class="form-control" formControlName="lastName"
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label fw-bold">{{ 'PARAMETRES.LAST_NAME' | translate }}</label>
+                            <input type="text" class="form-control rounded-3" formControlName="lastName"
                                 [ngClass]="{ 'is-invalid': submitted && f.lastName.errors }" />
                             <div *ngIf="submitted && f.lastName.errors" class="invalid-feedback">{{
                                 'PARAMETRES.REQUIRED' | translate }}</div>
                         </div>
                     </div>
-                    <div class="mb-1">
-                        <label class="form-label">{{ 'PARAMETRES.EMAIL' | translate }}</label>
-                        <input type="email" class="form-control" formControlName="email"
+
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label fw-bold">{{ 'PARAMETRES.PHONE' | translate }}</label>
+                            <input type="text" class="form-control rounded-3" formControlName="phone" />
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label fw-bold">{{ 'PARAMETRES.ACCOUNT_STATUS' | translate }}</label>
+                            <ng-select [items]="accountStatusOptions" bindLabel="label" bindValue="value"
+                                formControlName="enabled" [clearable]="false" [searchable]="false"
+                                class="ng-select-premium rounded-3">
+                                <ng-template ng-option-tmp let-item="item">
+                                    <span class="fw-bold">{{ item.label | translate }}</span>
+                                </ng-template>
+                                <ng-template ng-label-tmp let-item="item">
+                                    <span class="fw-bold">{{ item.label | translate }}</span>
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                        
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">{{ 'PARAMETRES.EMAIL' | translate }}</label>
+                        <input type="email" class="form-control rounded-3" formControlName="email"
                             [ngClass]="{ 'is-invalid': submitted && f.email.errors }" />
                         <div *ngIf="submitted && f.email.errors" class="invalid-feedback">{{ 'PARAMETRES.EMAIL_VALID' |
                             translate }}</div>
                     </div>
-                    <div class="mb-1">
-                        <label class="form-label">{{ 'PARAMETRES.PHONE' | translate }}</label>
-                        <input type="text" class="form-control" formControlName="phone" />
-                    </div>
-                    <div class="mb-1" *ngIf="!isEditMode">
-                        <label class="form-label">{{ 'PARAMETRES.PASSWORD' | translate }}</label>
-                        <input type="password" class="form-control" formControlName="password"
-                            [ngClass]="{ 'is-invalid': submitted && f.password.errors }" />
-                        <div *ngIf="submitted && f.password.errors" class="invalid-feedback">{{
+
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">{{ 'PARAMETRES.PASSWORD' | translate }}</label>
+                        <div class="input-group input-group-merge rounded-3 overflow-hidden">
+                            <input [type]="showPassword ? 'text' : 'password'" class="form-control border-end-0"
+                                formControlName="password"
+                                [placeholder]="isEditMode ? ('PARAMETRES.LEAVE_BLANK_IF_NO_CHANGE' | translate) : ''"
+                                [ngClass]="{ 'is-invalid': submitted && f.password.errors }" />
+                            <span class="input-group-text cursor-pointer bg-white" (click)="togglePasswordVisibility()">
+                                <i [data-feather]="showPassword ? 'eye-off' : 'eye'" class="text-muted"></i>
+                            </span>
+                        </div>
+                        <div *ngIf="submitted && f.password.errors" class="text-danger small mt-25">{{
                             'PARAMETRES.PASSWORD_LENGTH' | translate }}</div>
                     </div>
-                    <div class="mb-1">
-                        <label class="form-label">{{ 'PARAMETRES.ROLE' | translate }}</label>
-                        <select class="form-select" formControlName="role"
-                            [ngClass]="{ 'is-invalid': submitted && f.role.errors }">
-                            <option value="">{{ 'PARAMETRES.SELECT_ROLE' | translate }}</option>
-                            <option *ngFor="let r of roles" [value]="r.name">{{r.name}}</option>
-                        </select>
-                        <div *ngIf="submitted && f.role.errors" class="invalid-feedback">{{ 'PARAMETRES.ROLE_REQUIRED' |
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">{{ 'PARAMETRES.ROLE' | translate }}</label>
+                        <ng-select [items]="roles" bindLabel="name" bindValue="name" formControlName="role"
+                            [placeholder]="'PARAMETRES.SELECT_ROLE' | translate" [clearable]="false"
+                            [searchable]="false" class="ng-select-premium rounded-3"
+                            [class.is-invalid]="submitted && f.role.errors">
+                            <ng-template ng-option-tmp let-item="item">
+                                <span class="fw-bold">{{ translateRole(item.name) }}</span>
+                            </ng-template>
+                            <ng-template ng-label-tmp let-item="item">
+                                <span class="fw-bold">{{ translateRole(item.name) }}</span>
+                            </ng-template>
+                        </ng-select>
+                        <div *ngIf="submitted && f.role.errors" class="invalid-feedback d-block">{{
+                            'PARAMETRES.ROLE_REQUIRED' |
                             translate }}</div>
                     </div>
-                    <div class="mb-1">
-                        <div class="custom-control custom-switch custom-switch-primary">
-                            <p class="mb-50">{{ 'PARAMETRES.ACCOUNT_STATUS' | translate }}</p>
-                            <input type="checkbox" class="custom-control-input" id="customSwitch1"
-                                formControlName="enabled" />
-                            <label class="custom-control-label" for="customSwitch1">
-                                <span class="switch-icon-left"><i data-feather="check"></i></span>
-                                <span class="switch-icon-right"><i data-feather="x"></i></span>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="text-center mt-2">
-                        <button type="submit" class="btn btn-primary me-1">{{ 'PARAMETRES.SAVE' | translate }}</button>
-                        <button type="button" class="btn btn-outline-secondary" (click)="closeModal()">{{
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-standard-cancel" (click)="closeModal()">{{
                             'PARAMETRES.CANCEL' | translate }}</button>
+                        <button type="submit" class="btn btn-standard-save">
+                            <i data-feather="check" class="me-25" style="width: 14px;"></i>
+                            {{ 'PARAMETRES.SAVE' | translate }}
+                        </button>
                     </div>
                 </form>
             </div>
@@ -240,22 +276,24 @@
 </div>
 
 <!-- ROLE MODAL -->
-<div class="modal fade" [ngClass]="{'show': showRoleModal}" [style.display]="showRoleModal ? 'block' : 'none'"
-    tabindex="-1" aria-hidden="true" role="dialog">
+<div class="modal fade modal-standard" [ngClass]="{'show': showRoleModal}"
+    [style.display]="showRoleModal ? 'block' : 'none'" tabindex="-1" aria-hidden="true" role="dialog">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-transparent">
-                <h5 class="modal-title">{{ (isEditMode ? 'PARAMETRES.EDIT_ROLE' : 'PARAMETRES.CREATE_ROLE') | translate
-                    }}</h5>
-                <button type="button" class="btn-close" (click)="closeRoleModal()" aria-label="Close">x</button>
+            <div class="modal-header-standard">
+                <h5 class="modal-title">
+                    <i data-feather="shield"></i>
+                    {{ (isEditMode ? 'PARAMETRES.EDIT_ROLE' : 'PARAMETRES.CREATE_ROLE') | translate }}
+                </h5>
+                <button type="button" class="btn-close" (click)="closeRoleModal()"></button>
             </div>
-            <div class="modal-body px-sm-5 mx-50 pb-5">
+            <div class="modal-body p-3">
                 <form [formGroup]="roleForm" (ngSubmit)="saveRole()">
                     <!-- Role Name -->
-                    <div class="mb-2">
+                    <div class="mb-3">
                         <label class="form-label fw-bold">{{ 'PARAMETRES.ROLE_NAME' | translate }}</label>
-                        <input type="text" class="form-control" formControlName="name"
-                            [placeholder]="'PARAMETRES.ROLE_NAME_PLACEHOLDER' | translate"
+                        <input type="text" class="form-control rounded-3 py-1 fw-bold fs-5 text-primary"
+                            formControlName="name" [placeholder]="'PARAMETRES.ROLE_NAME_PLACEHOLDER' | translate"
                             [ngClass]="{ 'is-invalid': submitted && r.name.errors }" />
                         <div *ngIf="submitted && r.name.errors" class="invalid-feedback">{{
                             'PARAMETRES.ROLE_NAME_REQUIRED' | translate }}</div>
@@ -263,29 +301,34 @@
 
                     <!-- Permissions Matrix -->
                     <div class="mb-2">
-                        <h6 class="fw-bolder">{{ 'PARAMETRES.ROLE_PERMISSIONS' | translate }}</h6>
+                        <h6 class="fw-bolder mb-1">{{ 'PARAMETRES.ROLE_PERMISSIONS' | translate }}</h6>
                         <ng-select [items]="allPermissionsFlat" bindLabel="displayName" bindValue="id" groupBy="module"
-                            [multiple]="true" [closeOnSelect]="false" formControlName="permissions"
-                            [placeholder]="'PARAMETRES.SELECT_PERMISSIONS' | translate">
+                            [multiple]="true" [closeOnSelect]="false" [hideSelected]="false" [searchable]="true"
+                            formControlName="permissions" [placeholder]="'PARAMETRES.SELECT_PERMISSIONS' | translate"
+                            class="ng-select-premium rounded-3" [appendTo]="'body'">
 
                             <ng-template ng-optgroup-tmp let-item="item">
                                 <span class="fw-bolder text-primary">{{ item.module || 'Divers' }}</span>
                             </ng-template>
 
                             <ng-template ng-option-tmp let-item="item" let-item$="item$">
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex align-items-center justify-content-between w-100">
                                     <span>{{ item.name }}</span>
+                                    <i *ngIf="item$.selected" data-feather="check" class="text-success"
+                                        style="width: 14px;"></i>
                                 </div>
                             </ng-template>
 
                         </ng-select>
                     </div>
 
-                    <div class="text-center mt-3">
-                        <button type="submit" class="btn btn-primary me-1">{{ 'PARAMETRES.SAVE_ROLE' | translate
-                            }}</button>
-                        <button type="button" class="btn btn-outline-secondary" (click)="closeRoleModal()">{{
+                    <div class="modal-footer px-0 pb-0 mt-2">
+                        <button type="button" class="btn btn-standard-cancel" (click)="closeRoleModal()">{{
                             'PARAMETRES.CANCEL' | translate }}</button>
+                        <button type="submit" class="btn btn-standard-save">
+                            <i data-feather="check" class="me-25" style="width: 14px;"></i>
+                            {{ 'PARAMETRES.SAVE_ROLE' | translate }}
+                        </button>
                     </div>
                 </form>
             </div>
@@ -293,5 +336,62 @@
     </div>
 </div>
 
+<!-- Standard Delete Modals -->
+<div class="modal fade modal-delete-standard" [class.show]="showDeleteUserModal" tabindex="-1" role="dialog"
+    [ngStyle]="{'display': showDeleteUserModal ? 'block' : 'none'}">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="delete-icon-wrapper">
+                    <i data-feather="trash-2"></i>
+                </div>
+                <h3 class="modal-title">{{ 'PARAMETRES.DELETE_USER' | translate }}</h3>
+                <p class="modal-text">{{ 'PARAMETRES.DELETE_USER_CONFIRM' | translate }} - {{ userToDelete?.firstName }}
+                    {{ userToDelete?.lastName }}</p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-standard-cancel" (click)="cancelDeleteUser()"
+                        [disabled]="isDeleting">
+                        {{ 'COMMON.CANCEL' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-standard-delete" (click)="deleteUserExec()"
+                        [disabled]="isDeleting">
+                        <span *ngIf="isDeleting" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        {{ 'COMMON.CONFIRM' | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-delete-standard" [class.show]="showDeleteRoleModal" tabindex="-1" role="dialog"
+    [ngStyle]="{'display': showDeleteRoleModal ? 'block' : 'none'}">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="delete-icon-wrapper">
+                    <i data-feather="trash-2"></i>
+                </div>
+                <h3 class="modal-title">{{ 'PARAMETRES.DELETE_ROLE' | translate }}</h3>
+                <p class="modal-text">{{ 'PARAMETRES.DELETE_ROLE_CONFIRM' | translate }} - {{ roleToDelete?.name }}</p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-standard-cancel" (click)="cancelDeleteRole()"
+                        [disabled]="isDeleting">
+                        {{ 'COMMON.CANCEL' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-standard-delete" (click)="deleteRoleExec()"
+                        [disabled]="isDeleting">
+                        <span *ngIf="isDeleting" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        {{ 'COMMON.CONFIRM' | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- BACKDROP -->
-<div class="modal-backdrop fade show" *ngIf="showModal || showRoleModal"></div>
+<div class="modal-backdrop fade show" *ngIf="showModal || showRoleModal || showDeleteUserModal || showDeleteRoleModal">
+</div>

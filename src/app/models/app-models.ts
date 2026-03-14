@@ -2,13 +2,11 @@ export interface Technology {
     id?: number;
     nom: string;
     categorie: string;
-    version: string;
     description: string;
     photo: string;
     disponible: boolean;
     nbuser: string; // Moved from Subscription
     createdAt?: Date;
-    rootId?: number;
     apiUrl?: string;
 }
 
@@ -19,13 +17,10 @@ export interface SubscriptionPlan {
     price: number;
     duration: number; // in days usually
     active: boolean;
-    features: string[]; // JSON in backend
-    version?: string; // Changed to string to match varchar(50)
     nbuser: number;
     type: string;
-    technologies: Technology[]; // Changed from single techId/technology to list
+    technology: Technology; // Changed from technologies: Technology[] to single technology
     createdAt?: Date;
-    rootId?: number; // Added for grouping versions
 
     // Commercial dates (Admin side)
     commercialStartDate?: Date;
@@ -44,6 +39,7 @@ export interface Client {
     photo: string;
     email: string;
     tel: string;
+    statut?: string | boolean;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -54,8 +50,7 @@ export interface Subscription {
     clientId: number;
     startDate: Date;
     endDate: Date;
-    status: 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | 'SUSPENDED';
-    autoRenew: boolean;
+    status: 'ACTIVE' | 'CANCELLED' | 'EXPIRED' ;
     plans: SubscriptionPlan[];
     createdAt?: Date;
     updatedAt?: Date;

@@ -132,43 +132,6 @@
   }
 }
 
-// Modal Styles
-.modal-content {
-  border-radius: 1.5rem;
-  border: none;
-
-  .modal-header {
-    border-bottom: none;
-    padding: 2rem 2rem 1rem;
-
-    .modal-title {
-      font-weight: 700;
-      color: $primary;
-    }
-  }
-
-  .modal-body {
-    padding: 1rem 2rem 2rem;
-
-    .form-label {
-      font-weight: 600;
-      color: #5e5873;
-      margin-bottom: 0.5rem;
-    }
-
-    .form-control {
-      border-radius: 0.75rem;
-      padding: 0.75rem 1rem;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-
-      &:focus {
-        border-color: $primary;
-        box-shadow: 0 3px 10px 0 rgba($primary, 0.1);
-      }
-    }
-  }
-}
-
 /* Grid View Card Styles */
 .client-card {
   transition: all 0.3s ease-in-out;

@@ -150,10 +150,21 @@ export class NavbarComponent implements OnInit, OnDestroy {
     // Set the selected language for the navbar on change
     this.selectedLanguage = language;
 
-    let htmlTag = this.document.getElementsByTagName("body")[0] as HTMLBodyElement
+    const isRtl = this.selectedLanguage === 'ar';
+    const dir = isRtl ? 'rtl' : 'ltr';
+    const lang = isRtl ? 'ar' : 'en';
 
-    htmlTag.dir = this.selectedLanguage === "ar" ? "rtl" : "ltr"
-    htmlTag.lang = this.selectedLanguage === "ar" ? "ar" : "en"
+    const bodyEl = this.document.body as HTMLBodyElement;
+    const htmlEl = this.document.documentElement as HTMLHtmlElement;
+
+    // Set direction on <html> for correct native RTL behavior (scroll origin, etc.)
+    htmlEl.dir = dir;
+    htmlEl.lang = lang;
+
+    // Keep <body> in sync (many of our CSS rules target [dir=rtl] descendants)
+    bodyEl.dir = dir;
+    bodyEl.lang = lang;
+    bodyEl.classList.toggle('rtl', isRtl);
 
     // Use the selected language id for translations
     this._translateService.use(language);

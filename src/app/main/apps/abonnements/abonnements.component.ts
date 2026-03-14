@@ -5,13 +5,14 @@ import { SubscriptionService } from 'app/services/subscription.service';
 import { Subscription, UserProfile } from 'app/models/app-models';
 import { ClientService } from 'app/services/client.service';
 import { ToastrService } from 'ngx-toastr';
-import { forkJoin, BehaviorSubject, of } from 'rxjs';
+import { forkJoin, of, Observable } from 'rxjs';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CoreTranslationService } from '@core/services/translation.service';
 import { locale as français } from 'app/main/pages/i18n/fr';
 import { locale as english } from 'app/main/pages/i18n/en';
 import { locale as arabic } from 'app/main/pages/i18n/ar';
 import { TranslateService } from '@ngx-translate/core';
+import { catchError, map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-abonnements',
@@ -21,6 +22,7 @@ import { TranslateService } from '@ngx-translate/core';
 export class AbonnementsComponent implements OnInit {
   public viewMode: 'list' | 'grid' = 'grid';
   public searchTerm: string = '';
+  public selectedStatus: '' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED' = '';
   public isMobile: boolean = false;
   public loading: boolean = false;
   public abonnements: Subscription[] = [];
@@ -32,19 +34,85 @@ export class AbonnementsComponent implements OnInit {
   public subForm: FormGroup;
   public clients: any[] = []; // Used for clients dropdown
   public plans: any[] = [];
+  public availableClients: any[] = [];
+  public latestPlans: any[] = [];
+  public statuses = [
+    { id: 'ACTIVE', label: 'ABONNEMENTS.ACTIVE' },
+    { id: 'CANCELLED', label: 'ABONNEMENTS.CANCELLED' },
+    { id: 'EXPIRED', label: 'ABONNEMENTS.EXPIRED' },
+  ];
 
   // Details Modal
   public showDetailsModal: boolean = false;
   public selectedSubscription: any = null;
 
-  // Inline Form feedback
-  public formMessage: { type: 'success' | 'danger', text: string } | null = null;
-
   // Pagination
   public currentPage: number = 1;
-  public pageSize: number = 10;
+  public pageSize: number = 8;
   public totalPages: number = 1;
   public today: Date = new Date();
+
+  private isClientStatutActive(client: any): boolean {
+    const statut = client?.statut;
+
+    if (statut === undefined || statut === null || statut === '') {
+      return true;
+    }
+
+    if (typeof statut === 'boolean') {
+      return statut;
+    }
+
+    const normalized = String(statut).trim().toUpperCase();
+    const inactiveValues = ['INACTIVE', 'DESACTIVE', 'DÉSACTIVÉ', 'DÉSACTIVEE', 'DESACTIVEE', 'DISABLED', 'FALSE', '0'];
+
+    return !inactiveValues.includes(normalized);
+  }
+
+  private updateAvailableClients(): void {
+    const activeClients = this.clients.filter(client => this.isClientStatutActive(client));
+
+    const selectedClientId = Number(this.subForm?.get('clientId')?.value || this.currentSubscription?.clientId || 0);
+    if (selectedClientId) {
+      const alreadyIncluded = activeClients.some(client => Number(client.id) === selectedClientId);
+      if (!alreadyIncluded) {
+        const selectedClient = this.clients.find(client => Number(client.id) === selectedClientId);
+        if (selectedClient) {
+          this.availableClients = [...activeClients, selectedClient];
+          return;
+        }
+      }
+    }
+
+    this.availableClients = activeClients;
+  }
+
+  private updateLatestPlans(): void {
+    const selectedPlanIds: number[] = (this.subForm?.get('planIds')?.value || []).map(id => Number(id));
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    this.latestPlans = this.plans
+      .filter(plan => {
+        const isSelected = selectedPlanIds.includes(Number(plan.id));
+        if (isSelected) return true;
+
+        if (!plan.active) return false;
+        if (plan.commercialEndDate) {
+          const cEnd = new Date(plan.commercialEndDate);
+          cEnd.setHours(0, 0, 0, 0);
+          if (today > cEnd) return false;
+        }
+        if (plan.commercialStartDate) {
+          const cStart = new Date(plan.commercialStartDate);
+          cStart.setHours(0, 0, 0, 0);
+          if (today < cStart) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
 
   get isClient(): boolean {
     const user = this.authService.currentUserValue;
@@ -79,11 +147,8 @@ export class AbonnementsComponent implements OnInit {
     this._coreTranslationService.translate(français, english, arabic);
     this.subForm = this.fb.group({
       clientId: [null, [Validators.required, Validators.min(1)]],
-      planIds: [[], [Validators.required]], // Changed to multiple IDs
-      // nbuser removed
-      autoRenew: [false],
+      planIds: [[], [Validators.required]],
       startDate: [null, Validators.required],
-      // endDate removed as it is calculated by backend
       status: ['ACTIVE', Validators.required]
     });
   }
@@ -92,6 +157,8 @@ export class AbonnementsComponent implements OnInit {
     this.checkScreenSize();
     this.loadSubscriptions();
     this.handleQueryParams();
+    this.subForm.get('clientId')?.valueChanges.subscribe(() => this.updateAvailableClients());
+    this.subForm.get('planIds')?.valueChanges.subscribe(() => this.updateLatestPlans());
   }
 
   private handleQueryParams() {
@@ -106,59 +173,53 @@ export class AbonnementsComponent implements OnInit {
     this.openAddModal();
     const patchData: any = {};
     if (params['planIds']) {
-      // Assuming params pass comma separated string if multiple
       patchData.planIds = params['planIds'].split(',').map(Number);
     }
-    // Logic for currentUser if needed, but now we select clients
-    // const currentUser = this.authService.currentUserValue;
-    // if (currentUser) {
-    //   patchData.clientId = currentUser.id;
-    // }
     patchData.startDate = new Date().toISOString().substring(0, 10);
     this.subForm.patchValue(patchData);
   }
 
   openAddModal(): void {
-    this.formMessage = null;
     this.isEditMode = false;
     this.currentSubscription = null;
     this.subForm.reset({
       status: 'ACTIVE',
-      autoRenew: false,
       startDate: new Date().toISOString().substring(0, 10),
       planIds: []
     });
 
-    // Auto-fill clientId if current user is a Client (ROLE_USER or CLIENT)
     const currentUser = this.authService.currentUserValue;
     if (this.isClient && currentUser) {
       this.subForm.patchValue({ clientId: currentUser.id });
     }
 
+    this.updateAvailableClients();
+    this.updateLatestPlans();
+
     this.isModalOpen = true;
   }
 
   openEditModal(sub: Subscription): void {
-    this.formMessage = null;
     this.isEditMode = true;
     this.currentSubscription = { ...sub };
 
     const planIds = sub.plans ? sub.plans.map(p => p.id) : [];
 
     this.subForm.patchValue({
-      clientId: sub.clientId, // Updated to use clientId from interface
+      clientId: sub.clientId,
       planIds: planIds,
-      autoRenew: sub.autoRenew,
       startDate: sub.startDate ? (sub.startDate as any).toString().substring(0, 10) : null,
-      status: sub.status
+      status: this.getEffectiveSubscriptionStatus(sub)
     });
+
+    this.updateAvailableClients();
+    this.updateLatestPlans();
     this.isModalOpen = true;
   }
 
   closeModal(): void {
     this.isModalOpen = false;
     this.currentSubscription = null;
-    this.formMessage = null;
     this.subForm.reset();
   }
 
@@ -172,29 +233,21 @@ export class AbonnementsComponent implements OnInit {
     this.selectedSubscription = null;
   }
 
-  showHistoryToast() {
-    this.toastr.info(this.translateService.instant('ABONNEMENTS.HISTORY_TOAST'), 'Info');
-  }
-
   saveSubscription(): void {
-    this.formMessage = null;
     if (this.subForm.invalid) {
-      this.formMessage = { type: 'danger', text: this.translateService.instant('ABONNEMENTS.REQUIRED_FIELDS') };
       this.toastr.error(this.translateService.instant('ABONNEMENTS.REQUIRED_FIELDS'), this.translateService.instant('COMMON.WARNING'));
       return;
     }
 
-    const { clientId, planIds, autoRenew, startDate, status } = this.subForm.value;
+    const { clientId, planIds, startDate, status } = this.subForm.value;
 
     const plansPayload = (planIds || []).map(id => ({ id: Number(id) }));
 
     const payload: any = {
       clientId: Number(clientId),
       plans: plansPayload,
-      autoRenew: !!autoRenew,
       status: status,
       startDate: startDate
-      // endDate removed
     };
 
     if (this.isEditMode && this.currentSubscription?.id) {
@@ -216,16 +269,12 @@ export class AbonnementsComponent implements OnInit {
     this.subscriptionService.createSubscription(payload).subscribe({
       next: () => {
         this.toastr.success(this.translateService.instant('ABONNEMENTS.CREATE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
-        this.formMessage = { type: 'success', text: this.translateService.instant('ABONNEMENTS.CREATE_SUCCESS_MSG') };
-        setTimeout(() => {
-          this.loadSubscriptions();
-          this.closeModal();
-        }, 1500);
+        this.loadSubscriptions();
+        this.closeModal();
       },
       error: (err) => {
         console.error('Creation error:', err);
         const detailedError = err.error?.message || err.error?.error || this.translateService.instant("ABONNEMENTS.CREATE_ERROR");
-        this.formMessage = { type: 'danger', text: detailedError };
         this.toastr.error(detailedError, this.translateService.instant('COMMON.ERROR'));
       }
     });
@@ -258,23 +307,26 @@ export class AbonnementsComponent implements OnInit {
   loadSubscriptions() {
     this.loading = true;
 
-    // We fetch Clients now instead of Users
     const clientStream = this.clientService.getAllClients();
-
-    // For subscriptions, admin sees all, client sees theirs (if client portal exists)
-    // Assuming this component is admin side mainly given CRUD
     const subStream = this.subscriptionService.getAllSubscriptions();
 
     forkJoin({
       subscriptions: subStream,
       clients: clientStream,
       plans: this.subscriptionService.getAllPlans()
-    }).subscribe({
+    }).pipe(
+      switchMap(data =>
+        this.persistExpiredStatuses(data.subscriptions).pipe(map(() => data))
+      )
+    ).subscribe({
       next: (data) => {
-        // Map clients to 'clientInfo' property for display
         const clientsMap = new Map<number, any>(data.clients.map(c => [c.id!, c]));
+        const subscriptionsWithComputedStatus = data.subscriptions.map((sub: any) => ({
+          ...sub,
+          status: this.getEffectiveSubscriptionStatus(sub)
+        }));
 
-        this.abonnements = data.subscriptions.map((sub: any) => {
+        this.abonnements = subscriptionsWithComputedStatus.map((sub: any) => {
           return {
             ...sub,
             clientInfo: clientsMap.get(sub.clientId || sub.userId),
@@ -283,6 +335,8 @@ export class AbonnementsComponent implements OnInit {
 
         this.clients = data.clients;
         this.plans = data.plans;
+        this.updateAvailableClients();
+        this.updateLatestPlans();
 
         this.updateTotalPages();
         this.loading = false;
@@ -295,63 +349,33 @@ export class AbonnementsComponent implements OnInit {
     });
   }
 
-  /**
-   * Filtered plans list showing only the latest/active version of each offer group.
-   * Used in the "Create Subscription" modal.
-   */
-  get latestPlans(): any[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // Filter plans based on commercial dates
-    // Rule: available if today <= commercial_end_date (if set)
-    // Also likely filtered by active status generally, but let's focus on commercial dates first.
-
-    const validPlans = this.plans.filter(plan => {
-      if (!plan.active) return false;
-      if (plan.commercialEndDate) {
-        const cEnd = new Date(plan.commercialEndDate);
-        cEnd.setHours(0, 0, 0, 0);
-        if (today > cEnd) return false; // Expired
-      }
-      // Assuming commercialStartDate check is also good practice if it exists
-      if (plan.commercialStartDate) {
-        const cStart = new Date(plan.commercialStartDate);
-        cStart.setHours(0, 0, 0, 0);
-        if (today < cStart) return false; // Not yet executed
-      }
-      return true;
+  private persistExpiredStatuses(subscriptions: Subscription[]): Observable<any> {
+    const subscriptionsToExpire = (subscriptions || []).filter(sub => {
+      const status = String(sub?.status || '').toUpperCase();
+      return !!sub?.id && status !== 'CANCELLED' && status !== 'EXPIRED' && this.isSubscriptionExpired(sub);
     });
 
-    const groups = new Map<number, any[]>();
+    if (!subscriptionsToExpire.length) {
+      return of(null);
+    }
 
-    validPlans.forEach(plan => {
-      const groupId = plan.rootId || plan.id;
-      if (!groups.has(groupId)) {
-        groups.set(groupId, []);
-      }
-      groups.get(groupId)?.push(plan);
+    const requests = subscriptionsToExpire.map(sub => {
+      const payload = {
+        clientId: Number((sub as any).clientId || (sub as any).userId),
+        plans: (sub.plans || []).map((p: any) => ({ id: Number(p.id) })),
+        startDate: this.toDateInputValue(sub.startDate),
+        status: 'EXPIRED' as const
+      };
+
+      return this.subscriptionService.updateSubscription(sub.id!, payload as any).pipe(
+        catchError(error => {
+          console.error(`Failed to persist EXPIRED status for subscription #${sub.id}`, error);
+          return of(null);
+        })
+      );
     });
 
-    const representatives: any[] = [];
-
-    groups.forEach((groupPlans) => {
-      // 1. Try to find the ACTIVE plan (already filtered above? "active" field might mean "published")
-      // If multiple versions are valid, we usually pick the latest one or the one marked active.
-
-      // Sort by version descending to get latest
-      groupPlans.sort((a, b) => {
-        const vA = parseInt((a.version || '0').toString().replace(/\D/g, ''), 10) || 0;
-        const vB = parseInt((b.version || '0').toString().replace(/\D/g, ''), 10) || 0;
-        return vB - vA;
-      });
-
-      if (groupPlans.length > 0) {
-        representatives.push(groupPlans[0]);
-      }
-    });
-
-    return representatives.sort((a, b) => a.name.localeCompare(b.name));
+    return forkJoin(requests);
   }
 
   updateTotalPages() {
@@ -359,15 +383,28 @@ export class AbonnementsComponent implements OnInit {
   }
 
   get filteredAbonnements() {
-    let filtered = this.abonnements;
-    if (this.searchTerm) {
-      filtered = this.abonnements.filter(sub =>
-        (sub as any).clientInfo?.nom?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        (sub as any).clientInfo?.email?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        sub.plans?.some(p => (p.name || '').toLowerCase().includes(this.searchTerm.toLowerCase()))
-      );
+    const normalizedSearch = this.searchTerm.trim().toLowerCase();
+
+    let filtered = this.abonnements.filter(sub => {
+      const effectiveStatus = this.getEffectiveSubscriptionStatus(sub);
+      const statusMatch = !this.selectedStatus || effectiveStatus === this.selectedStatus;
+
+      if (!normalizedSearch) {
+        return statusMatch;
+      }
+
+      const searchMatch =
+        (sub as any).clientInfo?.nom?.toLowerCase().includes(normalizedSearch) ||
+        (sub as any).clientInfo?.email?.toLowerCase().includes(normalizedSearch) ||
+        sub.plans?.some(p => (p.name || '').toLowerCase().includes(normalizedSearch));
+
+      return statusMatch && !!searchMatch;
+    });
+
+    this.totalPages = Math.max(1, Math.ceil(filtered.length / this.pageSize));
+    if (this.currentPage > this.totalPages) {
+      this.currentPage = this.totalPages;
     }
-    this.totalPages = Math.ceil(filtered.length / this.pageSize);
 
     // Pagination logic
     const startIndex = (this.currentPage - 1) * this.pageSize;
@@ -385,15 +422,87 @@ export class AbonnementsComponent implements OnInit {
     return Array(this.totalPages).fill(0).map((x, i) => i + 1);
   }
 
-  deleteSubscription(id: number) {
-    if (confirm(this.translateService.instant('ABONNEMENTS.DELETE_CONFIRM'))) {
-      this.subscriptionService.deleteSubscription(id).subscribe({
+  // Delete Integration
+  public showDeleteModal: boolean = false;
+  private subIdToDelete: number | null = null;
+  public isDeleting: boolean = false;
+
+  confirmDelete(id: number) {
+    this.subIdToDelete = id;
+    this.showDeleteModal = true;
+  }
+
+  cancelDelete() {
+    this.showDeleteModal = false;
+    this.subIdToDelete = null;
+  }
+
+  deleteSubscriptionExec() {
+    if (this.subIdToDelete) {
+      this.isDeleting = true;
+      this.subscriptionService.deleteSubscription(this.subIdToDelete).subscribe({
         next: () => {
           this.toastr.success(this.translateService.instant('ABONNEMENTS.DELETE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
           this.loadSubscriptions();
+          this.cancelDelete();
+          this.isDeleting = false;
         },
-        error: () => this.toastr.error(this.translateService.instant('ABONNEMENTS.DELETE_ERROR'), this.translateService.instant('COMMON.ERROR'))
+        error: () => {
+          this.toastr.error(this.translateService.instant('ABONNEMENTS.DELETE_ERROR'), this.translateService.instant('COMMON.ERROR'));
+          this.isDeleting = false;
+        }
       });
     }
+  }
+
+  public getClientStatut(client: any): boolean {
+    return this.isClientStatutActive(client);
+  }
+
+  private isSubscriptionExpired(sub: any): boolean {
+    if (!sub?.endDate) {
+      return false;
+    }
+
+    const endDate = new Date(sub.endDate);
+    if (isNaN(endDate.getTime())) {
+      return false;
+    }
+
+    // Subscription expires after the whole end day passes.
+    endDate.setHours(23, 59, 59, 999);
+    return new Date() > endDate;
+  }
+
+  private toDateInputValue(value: any): string {
+    if (!value) {
+      return '';
+    }
+    const date = new Date(value);
+    if (isNaN(date.getTime())) {
+      return '';
+    }
+    return date.toISOString().substring(0, 10);
+  }
+
+  public getEffectiveSubscriptionStatus(sub: any): string {
+    const currentStatus = String(sub?.status || '').toUpperCase();
+    if (currentStatus === 'CANCELLED') {
+      return 'CANCELLED';
+    }
+
+    if (this.isSubscriptionExpired(sub)) {
+      return 'EXPIRED';
+    }
+
+    return currentStatus || 'ACTIVE';
+  }
+
+  trackByClient(item: any): number | string {
+    return item?.id ?? item?.email;
+  }
+
+  trackByPlan(item: any): number | string {
+    return item?.id ?? item?.name;
   }
 }

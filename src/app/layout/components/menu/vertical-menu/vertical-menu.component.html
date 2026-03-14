@@ -4,11 +4,13 @@
     <li class="nav-item mr-auto">
       <!-- App Branding -->
       <a class="navbar-brand">
-        <span class="brand-logo">
-          <img *ngIf="!isCollapsed" src="{{ coreConfig.app.appLogoImage }}" alt="brand-logo" />
-          <img width="40px" *ngIf="isCollapsed" src="assets/images/ico/logo.png" alt="brand-logo" />
+        <span class="brand-logo" *ngIf="!isCollapsed">
+          <img style="max-height: 40px;" src="{{ coreConfig.app.appLogoImage }}" alt="brand-logo" />
+          <span class="brand-logo-text">Veviosys</span>
         </span>
-      
+        <span *ngIf="isCollapsed">
+          <img width="40px" src="assets/images/ico/logo.png" alt="brand-logo" />
+        </span>
       </a>
     </li>
 

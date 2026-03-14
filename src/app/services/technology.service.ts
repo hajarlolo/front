@@ -28,7 +28,11 @@ export class TechnologyService {
         return this.http.put<Technology>(`${this.apiUrl}/${id}`, technology);
     }
 
-    delete(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    toggleStatus(id: number, disponible: boolean): Observable<Technology> {
+        return this.http.patch<Technology>(`${this.apiUrl}/${id}/status?disponible=${disponible}`, {});
+    }
+
+    delete(id: number): Observable<any> {
+        return this.http.delete<any>(`${this.apiUrl}/${id}`);
     }
 }

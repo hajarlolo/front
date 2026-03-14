@@ -10,8 +10,6 @@
             class="d-flex align-items-center flex-grow-1 flex-sm-grow-0 gap-2 w-100 w-sm-auto justify-content-between justify-content-sm-end"
             [class.mt-1]="isMobile">
 
-            <!-- Add Button -->
-
             <!-- Search -->
             <div class="search-bar-wrapper shadow-sm rounded-pill bg-white d-flex align-items-center flex-grow-1"
               [style.max-width.px]="isMobile ? 1000 : 320" style="transition: all 0.3s ease;">
@@ -19,7 +17,7 @@
                 <i data-feather="search" class="text-muted" style="width: 18px; height: 18px;"></i>
               </span>
               <input type="text" class="form-control border-0 shadow-none bg-transparent ps-2 pe-2 py-1 rounded-pill"
-                [placeholder]="'COMMON.SEARCH' | translate" [(ngModel)]="searchTerm"
+                [placeholder]="'CLIENTS.SEARCH_CLIENT' | translate " [(ngModel)]="searchTerm"
                 [attr.aria-label]="'COMMON.SEARCH' | translate">
             </div>
 
@@ -41,6 +39,24 @@
               <i data-feather="plus" class="me-1"></i>
               <span class="d-none d-sm-inline">{{ 'COMMON.ADD' | translate }}</span>
             </button>
+
+            <div ngbDropdown>
+              <button class="btn btn-outline-primary d-flex align-items-center rounded-pill" [disabled]="isExporting"
+                ngbDropdownToggle>
+                <i data-feather="download"></i>
+                <span class="d-none d-sm-inline">{{ 'CLIENTS.EXPORT_BUTTON' | translate }}</span>
+              </button>
+              <div ngbDropdownMenu class="dropdown-menu-end" style="max-width: 100%;">
+                <button ngbDropdownItem (click)="exportClients('pdf')" class="d-flex align-items-center ps-3 pe-3">
+                  <i data-feather="file-text" class="me-2" style="width: 16px; height: 16px;"></i>
+                  {{ 'CLIENTS.EXPORT_PDF' | translate }}
+                </button>
+                <button ngbDropdownItem (click)="exportClients('excel')" class="d-flex align-items-center ps-3 pe-3">
+                  <i data-feather="file" class="me-2" style="width: 16px; height: 16px;"></i>
+                  {{ 'CLIENTS.EXPORT_EXCEL' | translate }}
+                </button>
+              </div>
+            </div>
 
           </div>
         </div>
@@ -69,6 +85,9 @@
               <div class="avatar p-0">
                 <img [src]="client.photo ? client.photo : 'assets/images/portrait/small/avatar-s-11.jpg'" alt="Avatar"
                   class="rounded-circle" width="90" height="90" style="object-fit: cover; border: 4px solid #fff;">
+                <span class="status-dot" [class.bg-success]="isClientActive(client)"
+                  [class.bg-danger]="!isClientActive(client)">
+                </span>
               </div>
             </div>
             <h4 class="fw-bolder text-dark mb-1">{{ client.nom }}</h4>
@@ -79,7 +98,7 @@
               </div>
             </div>
             <div class="d-flex flex-column gap-2 mt-1 w-100">
-              <div class="d-flex gap-2">
+              <div class="d-flex gap-2 align-items-center justify-content-center">
                 <button class="btn btn-outline-primary rounded-pill flex-grow-1" (click)="openDetails(client)">
                   <i data-feather="eye" style="width: 14px;"></i>
                 </button>
@@ -88,7 +107,7 @@
                   <i data-feather="edit-2" style="width: 14px;"></i>
                 </button>
                 <button class="btn btn-outline-danger rounded-pill flex-grow-1" *ngIf="hasPermission('client:delete')"
-                  (click)="deleteClient(client.id!)">
+                  (click)="confirmDelete(client.id!)">
                   <i data-feather="trash-2" style="width: 14px;"></i>
                 </button>
               </div>
@@ -110,42 +129,43 @@
               <th class="py-2">{{ 'CLIENTS.PHONE' | translate }}</th>
               <th class="py-2">{{ 'CLIENTS.SECTOR' | translate }}</th>
               <th class="py-2">{{ 'CLIENTS.ADDRESS' | translate }}</th>
+              <th class="py-2">{{ 'CLIENTS.STATUS' | translate }}</th>
               <th class="py-2 text-center">{{ 'COMMON.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let client of filteredClients">
               <td class="ps-4">
-                <div class="d-flex align-items-center">
-                  <div class="avatar mr-1">
-                    <img [src]="client.photo ? client.photo : 'assets/images/portrait/small/avatar-s-11.jpg'"
-                      alt="avatar" width="32" height="32" class="rounded-circle">
-                  </div>
-                  <div class="d-flex flex-column">
-                    <span class="fw-bold text-dark">{{ client.nom }}</span>
-                    <small class="text-muted">ID: #{{ client.id }}</small>
-                  </div>
-                </div>
+                <span class="fw-bold text-dark">{{ client.nom }}</span>
               </td>
               <td>{{ client.email }}</td>
               <td>{{ client.tel }}</td>
               <td>{{ client.secteur }}</td>
               <td>{{ client.adresse }}</td>
+              <td>
+                <label class="client-status-switch" *ngIf="hasPermission('client:edit')"
+                  [ngbTooltip]="'Status: ' + (isClientActive(client) ? 'Active' : 'Inactive')">
+                  <input type="checkbox" [checked]="isClientActive(client)" (change)="toggleClientStatus(client)">
+                  <span class="switch-slider"></span>
+                </label>
+              </td>
               <td class="text-center">
                 <div class="d-flex align-items-center justify-content-center gap-1">
-                  <button class="btn btn-sm btn-icon btn-flat-primary rounded-circle" (click)="openDetails(client)">
+                  <button class="btn btn-sm btn-icon btn-flat-info rounded-circle" (click)="openDetails(client)"
+                    [ngbTooltip]="'COMMON.DETAILS' | translate">
                     <i data-feather="eye"></i>
                   </button>
-                  <button class="btn btn-sm btn-icon btn-flat-secondary rounded-circle"
-                    *ngIf="hasPermission('client:edit')" (click)="initEdit(client)">
+                  <button class="btn btn-sm btn-icon btn-flat-primary rounded-circle" *ngIf="hasPermission('client:edit')"
+                    (click)="initEdit(client)" [ngbTooltip]="'COMMON.EDIT' | translate">
                     <i data-feather="edit-2"></i>
                   </button>
                   <button class="btn btn-sm btn-icon btn-flat-danger rounded-circle"
-                    *ngIf="hasPermission('client:delete')" (click)="deleteClient(client.id!)">
+                    *ngIf="hasPermission('client:delete')" (click)="confirmDelete(client.id!)"
+                    [ngbTooltip]="'COMMON.DELETE' | translate">
                     <i data-feather="trash-2"></i>
                   </button>
-                </div>
-              </td>
+              
+              </div></td>
             </tr>
           </tbody>
         </table>
@@ -170,145 +190,153 @@
     </div>
 
     <!-- Client Details Modal -->
-    <div class="modal fade" [class.show]="showClientDetailsModal" tabindex="-1" role="dialog"
+    <div class="modal fade modal-standard" [class.show]="showClientDetailsModal" tabindex="-1" role="dialog"
       [ngStyle]="{'display': showClientDetailsModal ? 'block' : 'none'}">
-      <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-          <div class="modal-header bg-primary text-white border-0 py-2">
-            <h5 class="modal-title d-flex align-items-center text-white">
-              <i data-feather="user" class="me-1"></i>
-              {{ 'CLIENTS.DETAILS_TITLE' | translate }}
-            </h5>
-            <button type="button" class="btn-close btn-close-white" (click)="closeDetails()"></button>
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content animate-fade-in" *ngIf="selectedClient">
+          <div class="modal-header-premium">
+            <button type="button" class="close-btn" (click)="closeDetails()">
+              X
+            </button>
+            <div class="package-icon-container mb-1 shadow">
+              <img [src]="selectedClient.photo ? selectedClient.photo : 'assets/images/portrait/small/avatar-s-11.jpg'"
+                alt="Avatar"
+                style="width: 100%; height: 100%; object-fit: contain; background: #fff; border-radius: 50%;">
+              <span class="status-dot" [class.bg-success]="isClientActive(selectedClient)"
+                [class.bg-danger]="!isClientActive(selectedClient)">
+              </span>
+            </div>
+            <h2 class="modal-title">{{ selectedClient.nom }}</h2>
           </div>
-          <div class="modal-body p-4" *ngIf="selectedClient">
-            <div class="row">
-              <!-- Left Side: Profile Image & General Status -->
-              <div class="col-md-4 text-center border-end">
-                <div class="avatar-wrapper mb-2 mx-auto" style="width: 120px; height: 120px;">
-                  <img
-                    [src]="selectedClient.photo ? selectedClient.photo : 'assets/images/portrait/small/avatar-s-11.jpg'"
-                    alt="Avatar" class="rounded-circle img-thumbnail shadow-sm"
-                    style="width: 100%; height: 100%; object-fit: cover;">
-                </div>
-                <h4 class="fw-bolder mb-0">{{ selectedClient.nom }}</h4>
+
+          <div class="modal-body">
+            <div class="info-section">
+              <div class="info-card">
+                <div class="info-label"><i data-feather="mail"></i> {{ 'CLIENTS.EMAIL_ADDRESS' | translate }}</div>
+                <div class="info-value">{{ selectedClient.email || '—' }}</div>
               </div>
 
-              <!-- Right Side: Contact & Account Info -->
-              <div class="col-md-8 ps-md-4">
-                <div class="row">
-                  <div class="col-12 mb-3">
-                    <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">{{ 'CLIENTS.CONTACT_INFO' |
-                      translate }}</h6>
-                    <div class="d-flex align-items-center mb-1">
-                      <div class="bg-light-primary rounded p-1 me-1">
-                        <i data-feather="mail" class="text-primary" style="width: 16px;"></i>
-                      </div>
-                      <div class="ml-1">
-                        <small class="text-muted d-block">{{ 'CLIENTS.EMAIL_ADDRESS' | translate }}</small>
-                        <span class="fw-bold">{{ selectedClient.email }}</span>
-                      </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-1">
-                      <div class="bg-light-primary rounded p-1 me-1">
-                        <i data-feather="phone" class="text-primary" style="width: 16px;"></i>
-                      </div>
-                      <div class="ml-1">
-                        <small class="text-muted d-block">{{ 'CLIENTS.PHONE' | translate }}</small>
-                        <span class="fw-bold">{{ selectedClient.tel || ('CLIENTS.NOT_FILLED' | translate) }}</span>
-                      </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-1">
-                      <div class="bg-light-primary rounded p-1 me-1">
-                        <i data-feather="map-pin" class="text-primary" style="width: 16px;"></i>
-                      </div>
-                      <div class="ml-1">
-                        <small class="text-muted d-block">{{ 'CLIENTS.ADDRESS_LABEL' | translate }}</small>
-                        <span class="fw-bold">{{ selectedClient.adresse || ('CLIENTS.NOT_FILLED_F' | translate)
-                          }}</span>
-                      </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-1">
-                      <div class="bg-light-primary rounded p-1 me-1">
-                        <i data-feather="briefcase" class="text-primary" style="width: 16px;"></i>
-                      </div>
-                      <div class="ml-1">
-                        <small class="text-muted d-block">{{ 'CLIENTS.SECTOR_LABEL' | translate }}</small>
-                        <span class="fw-bold">{{ selectedClient.secteur || ('CLIENTS.NOT_FILLED' | translate) }}</span>
-                      </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-1 ">
-                      <div class="bg-light-primary rounded p-1 me-1">
-                        <i data-feather="calendar" class="text-primary" style="width: 16px;"></i>
-                      </div>
-                      <div class="ml-1">
-                        <small class="text-muted d-block">{{ 'CLIENTS.CREATED_AT' | translate }}</small>
-                        <span class="fw-bold">{{ selectedClient.createdAt | date:'mediumDate' }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div class="info-card">
+                <div class="info-label"><i data-feather="phone"></i> {{ 'CLIENTS.PHONE' | translate }}</div>
+                <div class="info-value">{{ selectedClient.tel || ('CLIENTS.NOT_FILLED' | translate) }}</div>
+              </div>
+
+              <div class="info-card">
+                <div class="info-label"><i data-feather="briefcase"></i> {{ 'CLIENTS.SECTOR_LABEL' | translate }}</div>
+                <div class="info-value">{{ selectedClient.secteur || ('CLIENTS.NOT_FILLED' | translate) }}</div>
+              </div>
+
+              <div class="info-card">
+                <div class="info-label"><i data-feather="calendar"></i> {{ 'CLIENTS.CREATED_AT' | translate }}</div>
+                <div class="info-value">{{ selectedClient.createdAt | date:'dd/MM/yyyy' }}</div>
+              </div>
+
+              <div class="info-card full-width">
+                <div class="info-label"><i data-feather="map-pin"></i> {{ 'CLIENTS.ADDRESS_LABEL' | translate }}</div>
+                <div class="info-value">{{ selectedClient.adresse || ('CLIENTS.NOT_FILLED_F' | translate) }}</div>
               </div>
             </div>
-          </div>
-          <div class="modal-footer border-0">
-            <button type="button" class="btn btn-outline-secondary rounded-pill" (click)="closeDetails()">{{
-              'CLIENTS.CLOSE' | translate }}</button>
+
+            <div class="d-flex justify-content-center mt-3">
+              <button class="btn btn-standard-cancel" (click)="closeDetails()">{{ 'ABONNEMENTS.UNDERSTOOD' | translate
+                }}</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Create/Edit Form Modal -->
-    <div class="modal fade" [class.show]="showFormModal" tabindex="-1" role="dialog"
+    <div class="modal fade modal-standard" [class.show]="showFormModal" tabindex="-1" role="dialog"
       [ngStyle]="{'display': showFormModal ? 'block' : 'none'}">
       <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-          <div class="modal-header bg-white border-bottom py-3">
-            <h5 class="modal-title fw-bold">
+        <div class="modal-content">
+          <div class="modal-header-standard">
+            <h5 class="modal-title">
+              <i data-feather="user"></i>
               {{ isEditing ? ('CLIENTS.EDIT_TITLE' | translate) : ('CLIENTS.ADD_TITLE' | translate) }}
             </h5>
             <button type="button" class="btn-close" (click)="closeForm()"></button>
           </div>
-          <div class="modal-body p-4">
-            <!-- Inline Form Message -->
-            <div *ngIf="formMessage" class="alert p-1 mb-1 d-flex align-items-center animate__animated animate__fadeIn"
-              [ngClass]="'alert-' + formMessage.type">
-              <i [data-feather]="formMessage.type === 'success' ? 'check-circle' : 'alert-circle'" class="me-1"></i>
-              <span>{{ formMessage.text }}</span>
-            </div>
-
+          <div class="modal-body">
             <form (ngSubmit)="saveClient()">
-              <div class="mb-1">
-                <label class="form-label">{{ 'CLIENTS.FULL_NAME' | translate }}</label>
-                <input type="text" class="form-control" [(ngModel)]="currentClient.nom" name="nom" required>
+              <div class="row">
+                <div class="col-md-6 mb-1">
+                  <label class="form-label">{{ 'CLIENTS.FULL_NAME' | translate }}</label>
+                  <input type="text" class="form-control rounded-3" [(ngModel)]="currentClient.nom" name="nom" required>
+                </div>
+                <div class="col-md-6 mb-1">
+                  <label class="form-label">{{ 'CLIENTS.PHONE' | translate }}</label>
+                  <input type="tel" class="form-control rounded-3" [(ngModel)]="currentClient.tel" name="tel">
+                </div>
               </div>
+
               <div class="mb-1">
                 <label class="form-label">{{ 'CLIENTS.EMAIL' | translate }}</label>
-                <input type="email" class="form-control" [(ngModel)]="currentClient.email" name="email" required>
-              </div>
-              <div class="mb-1">
-                <label class="form-label">{{ 'CLIENTS.PHONE' | translate }}</label>
-                <input type="tel" class="form-control" [(ngModel)]="currentClient.tel" name="tel">
-              </div>
-              <div class="mb-1">
-                <label class="form-label">{{ 'CLIENTS.ADDRESS_LABEL' | translate }}</label>
-                <input type="text" class="form-control" [(ngModel)]="currentClient.adresse" name="adresse">
-              </div>
-              <div class="mb-1">
-                <label class="form-label">{{ 'CLIENTS.SECTOR_LABEL' | translate }}</label>
-                <input type="text" class="form-control" [(ngModel)]="currentClient.secteur" name="secteur">
-              </div>
-              <!-- Example for Photo URL, ideally an upload component -->
-              <div class="mb-1">
-                <label class="form-label">{{ 'CLIENTS.PHOTO_URL' | translate }}</label>
-                <input type="text" class="form-control" [(ngModel)]="currentClient.photo" name="photo">
+                <input type="email" class="form-control rounded-3" [(ngModel)]="currentClient.email" name="email"
+                  required>
               </div>
 
-              <div class="d-flex justify-content-end gap-2 mt-4">
-                <button type="button" class="btn btn-outline-secondary rounded-pill" (click)="closeForm()">{{
+              <div class="mb-1">
+                <label class="form-label">{{ 'CLIENTS.ADDRESS_LABEL' | translate }}</label>
+                <input type="text" class="form-control rounded-3" [(ngModel)]="currentClient.adresse" name="adresse">
+              </div>
+
+              <div class="row align-items-end">
+                <div class="col-md-6 mb-1">
+                  <label class="form-label">{{ 'CLIENTS.SECTOR_LABEL' | translate }}</label>
+                  <input type="text" class="form-control rounded-3" [(ngModel)]="currentClient.secteur" name="secteur">
+                </div>
+                <div class="col-md-6 mb-1">
+                  <label class="form-label">{{ 'CLIENTS.STATUS' | translate }}</label>
+                  <ng-select [items]="statusOptions" bindLabel="label" bindValue="value"
+                    [(ngModel)]="currentClient.statut" name="statut" [clearable]="false"
+                    class="ng-select-premium rounded-3">
+                    <ng-template ng-option-tmp let-item="item">
+                      {{ item.label | translate }}
+                    </ng-template>
+                    <ng-template ng-label-tmp let-item="item">
+                      {{ item.label | translate }}
+                    </ng-template>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="mb-1">
+                <label class="form-label d-block text-muted">{{ 'CLIENTS.PHOTO_TYPE' | translate }}</label>
+                <div class="photo-type-toggle mb-2">
+                  <div class="toggle-option">
+                    <input type="radio" name="photoType" id="urlType" value="url" [(ngModel)]="photoUploadType">
+                    <label for="urlType">{{ 'CLIENTS.URL' | translate }}</label>
+                  </div>
+                  <div class="toggle-option">
+                    <input type="radio" name="photoType" id="fileType" value="file" [(ngModel)]="photoUploadType">
+                    <label for="fileType">{{ 'CLIENTS.IMPORT' | translate }}</label>
+                  </div>
+                </div>
+
+                <div class="animate__animated animate__fadeIn" *ngIf="photoUploadType === 'url'">
+                  <label class="form-label">{{ 'CLIENTS.PHOTO_URL' | translate }}</label>
+                  <input type="text" class="form-control" [(ngModel)]="currentClient.photo" name="photo"
+                    placeholder="https://...">
+                </div>
+
+                <div class="animate__animated animate__fadeIn" *ngIf="photoUploadType === 'file'">
+                  <label class="form-label">{{ 'CLIENTS.IMPORT' | translate }}</label>
+                  <div class="custom-file mb-1">
+                    <input type="file" class="form-control" id="customFile" (change)="onFileSelected($event)"
+                      accept="image/*">
+                  </div>
+                  <div class="mt-2 text-center" *ngIf="currentClient.photo">
+                    <img [src]="currentClient.photo" class="rounded shadow-sm border"
+                      style="max-height: 120px; width: auto; object-fit: contain;">
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal-footer px-0 pb-0">
+                <button type="button" class="btn btn-standard-cancel" (click)="closeForm()">{{
                   'COMMON.CANCEL' | translate }}</button>
-                <button type="submit" class="btn btn-primary rounded-pill">{{ 'COMMON.SAVE' | translate }}</button>
+                <button type="submit" class="btn btn-standard-save">{{ 'COMMON.SAVE' | translate }}</button>
               </div>
             </form>
           </div>
@@ -316,7 +344,33 @@
       </div>
     </div>
 
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade modal-delete-standard" [class.show]="showDeleteModal" tabindex="-1" role="dialog"
+      [ngStyle]="{'display': showDeleteModal ? 'block' : 'none'}">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-body">
+            <div class="delete-icon-wrapper">
+              <i data-feather="trash-2"></i>
+            </div>
+            <h3 class="modal-title">{{ 'CLIENTS.DELETE_TITLE' | translate }}</h3>
+            <p class="modal-text">{{ 'CLIENTS.DELETE_TEXT' | translate }}</p>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-standard-cancel" (click)="cancelDelete()" [disabled]="isDeleting">
+                {{ 'COMMON.CANCEL' | translate }}
+              </button>
+              <button type="button" class="btn btn-standard-delete" (click)="deleteClient()" [disabled]="isDeleting">
+                <span *ngIf="isDeleting" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                {{ 'COMMON.CONFIRM' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Backdrop for Modal -->
-    <div class="modal-backdrop fade" [class.show]="showClientDetailsModal || showFormModal"
-      [ngStyle]="{'display': (showClientDetailsModal || showFormModal) ? 'block' : 'none'}"></div>
+    <div class="modal-backdrop fade" [class.show]="showClientDetailsModal || showFormModal || showDeleteModal"
+      [ngStyle]="{'display': (showClientDetailsModal || showFormModal || showDeleteModal) ? 'block' : 'none'}"></div>
   </div>

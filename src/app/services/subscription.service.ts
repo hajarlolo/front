@@ -29,8 +29,12 @@ export class SubscriptionService {
         return this.http.put<SubscriptionPlan>(`${this.apiUrl}/plans/${id}`, plan);
     }
 
-    deletePlan(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/plans/${id}`);
+    togglePlanStatus(id: number, active: boolean): Observable<SubscriptionPlan> {
+        return this.http.patch<SubscriptionPlan>(`${this.apiUrl}/plans/${id}/status?active=${active}`, {});
+    }
+
+    deletePlan(id: number): Observable<any> {
+        return this.http.delete<any>(`${this.apiUrl}/plans/${id}`);
     }
 
     // Subscriptions

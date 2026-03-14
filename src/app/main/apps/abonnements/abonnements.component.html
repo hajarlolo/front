@@ -17,6 +17,7 @@
               </span>
               <input type="text" class="form-control border-0 shadow-none bg-transparent ps-2 pe-2 py-1 rounded-pill"
                 [placeholder]="'COMMON.SEARCH' | translate" [(ngModel)]="searchTerm"
+                (ngModelChange)="currentPage = 1"
                 [attr.aria-label]="'COMMON.SEARCH' | translate">
             </div>
 
@@ -34,11 +35,23 @@
               </button>
             </div>
 
+            <!-- Filter by status -->
+            <div class="d-flex align-items-center">
+              <select class="form-select form-select-sm rounded-pill" style="min-width: 150px;"
+                [(ngModel)]="selectedStatus" (ngModelChange)="currentPage = 1"
+                [attr.aria-label]="'ABONNEMENTS.STATUS' | translate">
+                <option value="">Tous les statuts</option>
+                <option value="ACTIVE">{{ 'ABONNEMENTS.ACTIVE' | translate }}</option>
+                <option value="CANCELLED">{{ 'ABONNEMENTS.CANCELLED' | translate }}</option>
+                <option value="EXPIRED">{{ 'ABONNEMENTS.EXPIRED' | translate }}</option>
+              </select>
+            </div>
+
             <!-- Add Button -->
-            <button class="btn btn-primary rounded-pill shadow-sm" *ngIf="hasPermission('subscription:create')"
-              (click)="openAddModal()">
-              <i data-feather="plus" class="me-0 pe-0"></i>
-              <span class="d-none d-sm-inline-block ms-1">{{ 'COMMON.NEW' | translate }}</span>
+            <button class="btn btn-primary d-flex align-items-center rounded-pill"
+              *ngIf="hasPermission('subscription:create')" (click)="openAddModal()">
+              <i data-feather="plus" class="me-1"></i>
+              <span class="d-none d-sm-inline">{{ 'COMMON.ADD' | translate }}</span>
             </button>
           </div>
         </div>
@@ -70,27 +83,36 @@
 
             <!-- Name & Offer -->
             <h5 class="fw-bolder text-dark mb-0">{{ sub.clientInfo?.nom || 'Client #' + sub.clientId }}</h5>
-            <small class="text-muted">{{ sub.plan?.name || 'Plan ' }}</small>
-
-            <div class="my-2">
-              <h4 class="text-primary fw-bolder">{{ sub.price | currency }}</h4>
+            <div class="text-muted small">
+              <span *ngIf="sub.plans && sub.plans.length > 0">{{ sub.plans[0].name }}</span>
+              <span *ngIf="sub.plans && sub.plans.length > 1" class="ms-25 fw-bold text-primary">+{{ sub.plans.length -
+                1 }}</span>
+              <span *ngIf="!sub.plans || sub.plans.length === 0">{{ 'ABONNEMENTS.NO_PLAN' | translate }}</span>
             </div>
 
-            <div class="badge bg-light-primary text-primary rounded-pill px-3 py-1">
-              {{ sub.startDate | date }}
+            <div class="d-flex flex-column gap-20 mb-1 mt-1">
+              <div class="text-success rounded-pill px-0 py-0">
+                <i data-feather="calendar" class="me-25" style="width: 12px;"></i>
+                {{ sub.startDate | date:'dd/MM/yyyy' }}
+              </div>
+              <div class="text-danger rounded-pill px-0 py-0">
+                <i data-feather="calendar" class="me-25" style="width: 12px;"></i>
+                {{ sub.endDate | date:'dd/MM/yyyy' }}
+              </div>
             </div>
 
             <!-- Actions -->
-            <div class="d-flex flex-column gap-2 mt-3 w-100">
+            <div class="d-flex flex-column gap-2 mt-auto w-100">
               <div class="d-flex gap-2">
-                <button class="btn btn-outline-info rounded-pill flex-grow-1" (click)="openDetailsSubscription(sub)">{{
-                  'ABONNEMENTS.DETAILS' | translate }}</button>
+                <button class="btn btn-outline-info rounded-pill flex-grow-1" (click)="openDetailsSubscription(sub)">
+                  <i data-feather="eye" style="width: 14px;"></i>
+                </button>
                 <button class="btn btn-outline-primary rounded-pill flex-grow-1"
                   *ngIf="hasPermission('subscription:edit')" (click)="openEditModal(sub)">
                   <i data-feather="edit" style="width: 14px;"></i>
                 </button>
                 <button class="btn btn-outline-danger rounded-pill flex-grow-1"
-                  *ngIf="hasPermission('subscription:delete')" (click)="deleteSubscription(sub.id!)">
+                  *ngIf="hasPermission('subscription:delete')" (click)="confirmDelete(sub.id!)">
                   <i data-feather="trash-2" style="width: 14px;"></i>
                 </button>
               </div>
@@ -109,7 +131,6 @@
         <table class="table table-hover">
           <thead class="bg-light">
             <tr>
-              <th class="py-2 ps-4">{{ 'ABONNEMENTS.ID' | translate }}</th>
               <th class="py-2">{{ 'ABONNEMENTS.CLIENT' | translate }}</th>
               <th class="py-2">{{ 'ABONNEMENTS.PRICE' | translate }}</th>
               <th class="py-2">{{ 'ABONNEMENTS.START_DATE' | translate }}</th>
@@ -120,9 +141,6 @@
           </thead>
           <tbody>
             <tr *ngFor="let sub of filteredAbonnements; let i = index">
-              <td class="ps-4">
-                <span class="fw-bolder text-primary">#{{ sub.id }}</span>
-              </td>
               <td>
                 <div class="d-flex align-items-center">
                   <div class="avatar mr-1">
@@ -132,14 +150,12 @@
                   </div>
                   <div class="d-flex flex-column">
                     <span class="fw-bold text-dark">{{ sub.clientInfo?.nom || sub.clientInfo?.email }}</span>
-                    <small class="text-muted text-uppercase" style="font-size: 0.75rem;">{{ 'ABONNEMENTS.SUBSCRIBED' |
-                      translate }}</small>
                   </div>
                 </div>
               </td>
               <td>
                 <span class="badge rounded-pill bg-light-success text-success fw-bolder px-2">
-                  {{ sub.price | currency }}
+                  {{ sub.price }} DH
                 </span>
               </td>
               <td class="text-dark fw-bold">{{ sub.startDate | date }}</td>
@@ -147,15 +163,13 @@
 
               <td>
                 <div class="badge rounded-pill" [ngClass]="{
-                  'bg-light-success text-success': sub.status === 'ACTIVE',
-                  'bg-light-danger text-danger': sub.status === 'CANCELLED',
-                  'bg-light-warning text-warning': sub.status === 'EXPIRED',
-                  'bg-light-secondary text-secondary': sub.status === 'SUSPENDED'
+                  'bg-light-success text-success': getEffectiveSubscriptionStatus(sub) === 'ACTIVE',
+                  'bg-light-danger text-danger': getEffectiveSubscriptionStatus(sub) === 'CANCELLED',
+                  'bg-light-warning text-warning': getEffectiveSubscriptionStatus(sub) === 'EXPIRED',
                 }">
-                  {{ (sub.status === 'ACTIVE' ? 'ABONNEMENTS.ACTIVE' :
-                  sub.status === 'CANCELLED' ? 'ABONNEMENTS.CANCELLED' :
-                  sub.status === 'EXPIRED' ? 'ABONNEMENTS.EXPIRED' :
-                  sub.status === 'SUSPENDED' ? 'ABONNEMENTS.SUSPENDED' : sub.status) | translate }}
+                  {{ (getEffectiveSubscriptionStatus(sub) === 'ACTIVE' ? 'ABONNEMENTS.ACTIVE' :
+                  getEffectiveSubscriptionStatus(sub) === 'CANCELLED' ? 'ABONNEMENTS.CANCELLED' :
+                  getEffectiveSubscriptionStatus(sub) === 'EXPIRED' ? 'ABONNEMENTS.EXPIRED' : getEffectiveSubscriptionStatus(sub)) | translate }}
                 </div>
               </td>
               <td class="text-center">
@@ -164,14 +178,14 @@
                     (click)="openDetailsSubscription(sub)" [ngbTooltip]="'ABONNEMENTS.DETAILS' | translate">
                     <i data-feather="eye"></i>
                   </button>
-                
+
                   <button class="btn btn-sm btn-icon btn-flat-primary rounded-circle"
                     *ngIf="hasPermission('subscription:edit')" (click)="openEditModal(sub)"
                     [ngbTooltip]="'COMMON.EDIT' | translate">
-                    <i data-feather="edit"></i>
+                    <i data-feather="edit-2"></i>
                   </button>
                   <button class="btn btn-sm btn-icon btn-flat-danger rounded-circle"
-                    *ngIf="hasPermission('subscription:delete')" (click)="deleteSubscription(sub.id!)"
+                    *ngIf="hasPermission('subscription:delete')" (click)="confirmDelete(sub.id!)"
                     [ngbTooltip]="'COMMON.DELETE' | translate">
                     <i data-feather="trash-2"></i>
                   </button>
@@ -204,58 +218,49 @@
 </div>
 
 <!-- ================= MODAL ================= -->
-<div class="custom-modal" *ngIf="isModalOpen">
-  <div class="custom-modal-dialog">
-    <div class="custom-modal-content">
-      <div class="modal-header bg-primary text-white">
+<div class="modal fade modal-standard" [class.show]="isModalOpen" [style.display]="isModalOpen ? 'block' : 'none'"
+  tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header-standard">
         <h5 class="modal-title">
+          <i data-feather="check-square"></i>
           {{ isEditMode ? ('ABONNEMENTS.EDIT_TITLE' | translate) : ('ABONNEMENTS.ADD_TITLE' | translate) }}
         </h5>
-        <button class="btn-close btn-close-white" (click)="closeModal()"></button>
+        <button class="btn-close" (click)="closeModal()"></button>
       </div>
 
       <div class="modal-body">
-        <!-- Inline Form Message -->
-        <div *ngIf="formMessage" class="alert p-1 mb-2 d-flex align-items-center animate__animated animate__fadeIn"
-          [ngClass]="'alert-' + formMessage.type">
-          <i [data-feather]="formMessage.type === 'success' ? 'check-circle' : 'alert-circle'" class="me-1"></i>
-          <span>{{ formMessage.text }}</span>
-        </div>
-
         <form [formGroup]="subForm">
-          <!-- IDs (read-only) -->
-          <div class="row">
-            <div class="col-md-6 mb-2" *ngIf="currentSubscription?.id">
-              <label class="form-label">ID (DB)</label>
-              <input type="text" class="form-control" [value]="currentSubscription?.id" readonly />
-            </div>
-            <!-- Removed Plan ID DB display as it's now multiple -->
-          </div>
-
           <div class="mb-3" *ngIf="!isClient">
             <label class="form-label">{{ 'ABONNEMENTS.CLIENT_LABEL' | translate }}</label>
-            <select class="form-select" formControlName="clientId">
-              <option [ngValue]="null" disabled selected>{{ 'ABONNEMENTS.SELECT_CLIENT' | translate }}</option>
-              <option *ngFor="let client of clients" [ngValue]="client.id">
-                {{ client.nom }} ({{ client.email }})
-              </option>
-            </select>
+            <ng-select [items]="availableClients" bindLabel="nom" bindValue="id" formControlName="clientId"
+              [trackByFn]="trackByClient" [placeholder]="'ABONNEMENTS.SELECT_CLIENT' | translate" [clearable]="false"
+              class="ng-select-premium rounded-3">
+              <ng-template ng-option-tmp let-item="item">
+                <div class="d-flex flex-column">
+                  <span class="fw-bold">{{ item.nom }}</span>
+                  <small class="text-muted">{{ item.email }} (ID: {{ item.id }})</small>
+                </div>
+              </ng-template>
+            </ng-select>
           </div>
 
           <div class="mb-3">
             <label class="form-label d-block fw-bold mb-1">{{ 'ABONNEMENTS.PLANS_LABEL' | translate }}</label>
-            <div class="row row-cols-1 row-cols-sm-2 g-2">
-              <div class="col" *ngFor="let plan of latestPlans">
-                <div class="custom-control custom-checkbox custom-control-inline">
-                  <input type="checkbox" class="custom-control-input" [id]="'plan_' + plan.id"
-                    [checked]="isPlanSelected(plan.id!)" (change)="onPlanToggle(plan.id!)">
-                  <label class="custom-control-label" [for]="'plan_' + plan.id">
-                    <span class="ps-1">{{ plan.name }}</span>
-                    <small class="text-muted d-block ps-1">{{ plan.price | currency }}</small>
-                  </label>
+            <ng-select [items]="latestPlans" bindLabel="name" bindValue="id" formControlName="planIds"
+              [trackByFn]="trackByPlan" [placeholder]="'ABONNEMENTS.PLANS_LABEL' | translate" [multiple]="true"
+              [closeOnSelect]="false" [hideSelected]="false" [clearable]="true" class="ng-select-premium rounded-3">
+              <ng-template ng-option-tmp let-item="item">
+                <div class="d-flex justify-content-between align-items-center w-100">
+                  <span class="fw-bold">{{ item.name }}</span>
+                  <small class="text-muted">{{ item.price }} DH</small>
                 </div>
-              </div>
-            </div>
+              </ng-template>
+              <ng-template ng-label-tmp let-item="item">
+                <span>{{ item.name }}</span>
+              </ng-template>
+            </ng-select>
             <div
               *ngIf="subForm.get('planIds')?.invalid && (subForm.get('planIds')?.dirty || subForm.get('planIds')?.touched)"
               class="text-danger small mt-1">
@@ -270,33 +275,24 @@
 
           <div class="mb-3">
             <label class="form-label">{{ 'ABONNEMENTS.STATUS_LABEL' | translate }}</label>
-            <select class="form-select" formControlName="status">
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="CANCELLED">CANCELLED</option>
-              <option value="EXPIRED">EXPIRED</option>
-              <option value="SUSPENDED">SUSPENDED</option>
-            </select>
+            <ng-select [items]="statuses" bindLabel="id" bindValue="id" formControlName="status"
+              [placeholder]="'ABONNEMENTS.SELECT_STATUS' | translate" [clearable]="false"
+              class="ng-select-premium rounded-3">
+              <ng-template ng-option-tmp let-item="item">
+                {{ item.label | translate }}
+              </ng-template>
+              <ng-template ng-label-tmp let-item="item">
+                {{ item.label | translate }}
+              </ng-template>
+            </ng-select>
           </div>
 
-          <div class="row" *ngIf="currentSubscription">
-            <div class="col-md-6 mb-2">
-              <label class="form-label">{{ 'ABONNEMENTS.CREATED_AT' | translate }}</label>
-              <input type="text" class="form-control" [value]="currentSubscription.createdAt | date:'short'" readonly />
-            </div>
-            <div class="col-md-6 mb-2">
-              <label class="form-label">{{ 'ABONNEMENTS.UPDATED_AT' | translate }}</label>
-              <input type="text" class="form-control" [value]="currentSubscription.updatedAt | date:'short'" readonly />
-            </div>
-          </div>
         </form>
       </div>
 
-      <div class="modal-footer bg-light-50">
-        <button class="btn btn-outline-secondary rounded-pill px-3" (click)="closeModal()">
-          <i data-feather="x" class="me-25" style="width: 14px;"></i> {{ 'COMMON.CANCEL' | translate }}
-        </button>
-        <button class="btn btn-primary rounded-pill px-4 shadow-sm" [disabled]="subForm.invalid"
-          (click)="saveSubscription()">
+      <div class="modal-footer">
+        <button class="btn btn-standard-cancel" (click)="closeModal()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button class="btn btn-standard-save" [disabled]="subForm.invalid" (click)="saveSubscription()">
           <i data-feather="check" class="me-25" style="width: 14px;"></i>
           {{ isEditMode ? ('ABONNEMENTS.SAVE_CHANGES' | translate) : ('ABONNEMENTS.CREATE' | translate) }}
         </button>
@@ -306,15 +302,15 @@
 </div>
 
 <!-- ================= DETAILS MODAL ================= -->
-<div class="custom-modal" *ngIf="showDetailsModal">
-  <div class="custom-modal-dialog modal-lg">
-    <div class="custom-modal-content">
-      <div class="modal-header bg-info text-white">
-        <h5 class="modal-title text-white">
-          <i data-feather="info" class="me-1"></i> {{ 'ABONNEMENTS.DETAIL_TITLE' | translate }} #{{
-          selectedSubscription?.id }}
+<div class="modal fade modal-standard" [class.show]="showDetailsModal"
+  [style.display]="showDetailsModal ? 'block' : 'none'" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header-standard">
+        <h5 class="modal-title">
+          <i data-feather="info"></i> {{ 'ABONNEMENTS.DETAIL_TITLE' | translate }} 
         </h5>
-        <button class="btn-close btn-close-white" (click)="closeDetailsSubscription()"></button>
+        <button class="btn-close" (click)="closeDetailsSubscription()"></button>
       </div>
 
       <div class="modal-body p-4" *ngIf="selectedSubscription">
@@ -329,15 +325,22 @@
             </div>
             <h4 class="fw-bolder mb-1">{{ selectedSubscription.clientInfo?.nom || ('ABONNEMENTS.UNKNOWN_CLIENT' |
               translate) }}</h4>
-            <div class="badge bg-light-primary text-primary rounded-pill px-3 mb-2">{{ 'ABONNEMENTS.SUBSCRIBED' |
-              translate }}</div>
+            <div class="badge rounded-pill px-3 mb-2"
+              [class.bg-light-success]="getClientStatut(selectedSubscription.clientInfo)"
+              [class.bg-light-danger]="!getClientStatut(selectedSubscription.clientInfo)">
+              {{ (getClientStatut(selectedSubscription.clientInfo) ? 'CLIENTS.ACTIVE' : 'CLIENTS.INACTIVE') | translate
+              }}
+            </div>
 
             <div class="text-start mt-2 px-3">
-              <p class="mb-1"><i data-feather="mail" class="me-1 font-small-3"></i> <span class="font-small-3">{{
+              <p class="mb-1"><i data-feather="mail" class="me-2 font-small-3 text-primary"></i> <span
+                  class="font-small-3">{{
                   selectedSubscription.clientInfo?.email }}</span></p>
-              <p class="mb-1"><i data-feather="phone" class="me-1 font-small-3"></i> <span class="font-small-3">{{
+              <p class="mb-1"><i data-feather="phone" class="me-2 font-small-3 text-primary"></i> <span
+                  class="font-small-3">{{
                   selectedSubscription.clientInfo?.tel || ('COMMON.NA' | translate) }}</span></p>
-              <p class="mb-0"><i data-feather="briefcase" class="me-1 font-small-3"></i> <span class="font-small-3">{{
+              <p class="mb-0"><i data-feather="briefcase" class="me-2 font-small-3 text-primary"></i> <span
+                  class="font-small-3">{{
                   selectedSubscription.clientInfo?.secteur || ('COMMON.NA' | translate) }}</span></p>
             </div>
           </div>
@@ -358,30 +361,21 @@
             </div>
 
             <div class="row mb-4">
-              <div class="col-4">
+              <div class="col-6">
                 <small class="text-muted d-block">{{ 'ABONNEMENTS.STATUS' | translate }}</small>
                 <div class="badge rounded-pill mt-25" [ngClass]="{
-                  'bg-light-success text-success': selectedSubscription.status === 'ACTIVE',
-                  'bg-light-danger text-danger': selectedSubscription.status === 'CANCELLED',
-                  'bg-light-warning text-warning': selectedSubscription.status === 'EXPIRED',
-                  'bg-light-secondary text-secondary': selectedSubscription.status === 'SUSPENDED'
-                }">{{ (selectedSubscription.status === 'ACTIVE' ? 'ABONNEMENTS.ACTIVE' :
-                  selectedSubscription.status === 'CANCELLED' ? 'ABONNEMENTS.CANCELLED' :
-                  selectedSubscription.status === 'EXPIRED' ? 'ABONNEMENTS.EXPIRED' :
-                  selectedSubscription.status === 'SUSPENDED' ? 'ABONNEMENTS.SUSPENDED' : selectedSubscription.status) |
+                  'bg-light-success text-success': getEffectiveSubscriptionStatus(selectedSubscription) === 'ACTIVE',
+                  'bg-light-danger text-danger': getEffectiveSubscriptionStatus(selectedSubscription) === 'CANCELLED',
+                  'bg-light-warning text-warning': getEffectiveSubscriptionStatus(selectedSubscription) === 'EXPIRED'
+                }">{{ (getEffectiveSubscriptionStatus(selectedSubscription) === 'ACTIVE' ? 'ABONNEMENTS.ACTIVE' :
+                  getEffectiveSubscriptionStatus(selectedSubscription) === 'CANCELLED' ? 'ABONNEMENTS.CANCELLED' :
+                  getEffectiveSubscriptionStatus(selectedSubscription) === 'EXPIRED' ? 'ABONNEMENTS.EXPIRED' :
+                  getEffectiveSubscriptionStatus(selectedSubscription)) |
                   translate }}</div>
               </div>
-              <div class="col-4">
-                <small class="text-muted d-block">{{ 'ABONNEMENTS.RENEWAL' | translate }}</small>
-                <div class="badge rounded-pill mt-25"
-                  [class]="selectedSubscription.autoRenew ? 'bg-light-info text-info' : 'bg-light-secondary text-secondary'">
-                  {{ selectedSubscription.autoRenew ? ('ABONNEMENTS.YES' | translate) : ('ABONNEMENTS.NO' | translate)
-                  }}
-                </div>
-              </div>
-              <div class="col-4">
+              <div class="col-6">
                 <small class="text-muted d-block">{{ 'ABONNEMENTS.TOTAL' | translate }}</small>
-                <span class="fw-bolder text-primary d-block mt-25">{{ selectedSubscription.price | currency }}</span>
+                <span class="fw-bolder text-primary d-block mt-25">{{ selectedSubscription.price }} DH</span>
               </div>
             </div>
 
@@ -391,7 +385,7 @@
                 class="list-group-item d-flex flex-column align-items-stretch py-2 px-3">
                 <div class="d-flex justify-content-between align-items-center w-100 mb-1">
                   <span class="fw-bold text-primary">{{ p.name }}</span>
-                  <span class="fw-bolder text-dark">{{ p.price | currency }}</span>
+                  <span class="fw-bolder text-dark">{{ p.price }} DH</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center w-100">
                   <div class="small">
@@ -426,13 +420,40 @@
         </div>
 
         <div class="modal-footer bg-light-50">
-          <button class="btn btn-primary rounded-pill px-4" (click)="closeDetailsSubscription()">{{
+          <button class="btn btn-standard-save" (click)="closeDetailsSubscription()">{{
             'ABONNEMENTS.UNDERSTOOD' | translate }}</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Backdrop for Details Modal -->
-  <div class="modal-backdrop fade" [class.show]="showDetailsModal"
-    [ngStyle]="{'display': showDetailsModal ? 'block' : 'none'}"></div>
+  <!-- Delete Modal -->
+  <div class="modal fade modal-delete-standard" [class.show]="showDeleteModal" tabindex="-1" role="dialog"
+    [ngStyle]="{'display': showDeleteModal ? 'block' : 'none'}">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-body">
+          <div class="delete-icon-wrapper">
+            <i data-feather="trash-2"></i>
+          </div>
+          <h3 class="modal-title">{{ 'ABONNEMENTS.DELETE_CONFIRM' | translate }}</h3>
+          <p class="modal-text">Cette action est irréversible. Toutes les données liées à cet abonnement seront
+            supprimées.</p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-standard-cancel" (click)="cancelDelete()" [disabled]="isDeleting">
+              {{ 'COMMON.CANCEL' | translate }}
+            </button>
+            <button type="button" class="btn btn-standard-delete" (click)="deleteSubscriptionExec()"
+              [disabled]="isDeleting">
+              <span *ngIf="isDeleting" class="spinner-border spinner-border-sm me-1" role="status"></span>
+              {{ 'COMMON.CONFIRM' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop fade" [class.show]="isModalOpen || showDetailsModal || showDeleteModal"
+    *ngIf="isModalOpen || showDetailsModal || showDeleteModal"></div>

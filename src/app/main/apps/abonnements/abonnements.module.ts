@@ -8,6 +8,9 @@ import { CoreCommonModule } from '@core/common.module';
 
 import { AuthGuard } from 'app/auth/helpers/auth.guards';
 
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgSelectModule } from '@ng-select/ng-select';
+
 const routes: Routes = [
   {
     path: '',
@@ -24,6 +27,8 @@ const routes: Routes = [
     CoreCommonModule,
     FormsModule,
     ReactiveFormsModule,
+    NgbModule,
+    NgSelectModule,
     RouterModule.forChild(routes)
   ]
 })

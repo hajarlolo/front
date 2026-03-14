@@ -28,11 +28,11 @@ export const menu: CoreMenu[] = [
       },
       {
         id: 'technologies',
-        title: 'Technologies',
+        title: 'Services',
         type: 'item',
         icon: 'cpu',
         url: 'technologies',
-        translate: 'MENU.TECHNOLOGIES',
+        translate: 'MENU.SERVICES',
         permissions: ['technology:read']
       },
       {
@@ -67,15 +67,16 @@ export const menu: CoreMenu[] = [
             type: 'item',
             icon: 'list',
             url: 'historique',
-            translate: 'MENU.ALL_LOGS'
+            translate: 'MENU.ALL_LOGS',
+            exactMatch: true
           },
           {
             id: 'hist-tech',
-            title: 'Tech',
+            title: 'Services',
             type: 'item',
             icon: 'cpu',
             url: 'historique/techno',
-            translate: 'MENU.TECHNOLOGIES'
+            translate: 'MENU.SERVICES'
           },
           {
             id: 'hist-offres',

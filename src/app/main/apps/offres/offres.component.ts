@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, ViewChild } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { SubscriptionService } from 'app/services/subscription.service';
 import { TechnologyService } from 'app/services/technology.service';
 import { SubscriptionPlan, Technology } from 'app/models/app-models';
@@ -29,13 +29,23 @@ export class OffresComponent implements OnInit {
     public currentPlan: SubscriptionPlan | null = null;
 
     public planForm: FormGroup;
-    public activeFilter: 'GROUPED' | 'ALL' = 'GROUPED';
+    public activeFilter: 'ACTIVE' | 'ARCHIVED' = 'ACTIVE';
 
-    // History Modal
-    public isHistoryModalOpen: boolean = false;
-    public selectedGroupVersions: SubscriptionPlan[] = [];
-    public selectedGroupRootId: number | null = null;
+    // Detail Modal
+    public isDetailModalOpen: boolean = false;
+    public selectedOffer: SubscriptionPlan | null = null;
+
+    // Pagination
+    public currentPage: number = 1;
+    public pageSize: number = 8;
+    public totalPages: number = 1;
+
     public types: string[] = ['Fonctionnel', 'Test'];
+    public latestTechnologies: Technology[] = [];
+    public statusOptions = [
+        { value: true, label: 'OFFRES.ACTIVE' },
+        { value: false, label: 'OFFRES.ARCHIVED' }
+    ];
 
     @HostListener('window:resize', ['$event'])
     onResize(event: any) {
@@ -57,14 +67,12 @@ export class OffresComponent implements OnInit {
             description: ['', Validators.required],
             price: [0, [Validators.required, Validators.min(0)]],
             duration: [30, [Validators.required, Validators.min(1)]],
-            features: [''],
             active: [true],
-            version: [1],
             nbuser: [0],
             commercialStartDate: [null], // Optional
             commercialEndDate: [null],   // Optional
             type: ['', Validators.required],
-            technologyId: [[], Validators.required]
+            technologyId: [null, Validators.required]
         });
     }
 
@@ -82,6 +90,7 @@ export class OffresComponent implements OnInit {
         this.checkScreenSize();
         this.loadPlans();
         this.loadTechnologies();
+        this.planForm.get('technologyId')?.valueChanges.subscribe(() => this.updateLatestTechnologies());
     }
 
     private checkScreenSize() {
@@ -90,48 +99,20 @@ export class OffresComponent implements OnInit {
 
     loadTechnologies() {
         this.technologyService.getAll().subscribe({
-            next: (data) => this.technologies = data,
+            next: (data) => {
+                this.technologies = data;
+                this.updateLatestTechnologies();
+            },
             error: () => this.toastr.error(this.translateService.instant('TECHNOLOGIES.LOAD_ERROR'), this.translateService.instant('COMMON.ERROR'))
         });
     }
 
-    /**
-     * Filters technologies to show only one representative (Active or Latest) per technology group.
-     * Used in the selection list when creating/editing a plan.
-     */
-    get latestTechnologies(): Technology[] {
-        const groups = new Map<number, Technology[]>();
+    updateLatestTechnologies(): void {
+        const currentTechId = this.planForm.get('technologyId')?.value;
 
-        this.technologies.forEach(tech => {
-            const groupId = tech.rootId || tech.id!;
-            if (!groups.has(groupId)) {
-                groups.set(groupId, []);
-            }
-            groups.get(groupId)?.push(tech);
-        });
-
-        const representatives: Technology[] = [];
-
-        groups.forEach((techs) => {
-            // 1. Try to find the ACTIVE version
-            const active = techs.find(t => t.disponible);
-            if (active) {
-                representatives.push(active);
-            }
-            // 2. If no active version, pick the LATEST version
-            else {
-                techs.sort((a, b) => {
-                    const vA = parseInt((a.version || '0').toString().replace(/\D/g, ''), 10) || 0;
-                    const vB = parseInt((b.version || '0').toString().replace(/\D/g, ''), 10) || 0;
-                    return vB - vA;
-                });
-                if (techs.length > 0) {
-                    representatives.push(techs[0]);
-                }
-            }
-        });
-
-        return representatives.sort((a, b) => a.nom.localeCompare(b.nom));
+        this.latestTechnologies = this.technologies
+            .filter(t => t.disponible || (currentTechId && t.id == currentTechId))
+            .sort((a, b) => a.nom.localeCompare(b.nom));
     }
 
     loadPlans() {
@@ -139,6 +120,7 @@ export class OffresComponent implements OnInit {
         this.subscriptionService.getAllPlans().subscribe({
             next: (data) => {
                 this.offers = data;
+                this.updateTotalPages();
                 this.loading = false;
             },
             error: (error) => {
@@ -160,58 +142,50 @@ export class OffresComponent implements OnInit {
         return today > cEnd;
     }
 
-    /**
-     * Groups offers by rootId.
-     * Returns the 'Active' plan for each group. 
-     * If no active plan exists, returns the latest version.
-     */
-    get uniqueOfferGroups(): SubscriptionPlan[] {
-        const groups = new Map<number, SubscriptionPlan[]>();
+    get filteredOffers(): SubscriptionPlan[] {
+        let filtered = this.offers;
 
-        this.offers.forEach(offer => {
-            // Use root_id to group. If root_id is null (legacy), use id.
-            // Based on user data: 23, 24, 25 all have root_id = 23.
-            const groupId = offer.rootId || offer.id!;
+        // Status Filter
+        if (this.activeFilter === 'ACTIVE') {
+            filtered = filtered.filter(p => p.active && !this.isExpired(p));
+        } else {
+            filtered = filtered.filter(p => !p.active || this.isExpired(p));
+        }
 
-            if (!groups.has(groupId)) {
-                groups.set(groupId, []);
-            }
-            groups.get(groupId)?.push(offer);
-        });
+        // Search Filter
+        const search = this.searchTerm.toLowerCase();
+        if (search) {
+            filtered = filtered.filter(offer =>
+                (offer.name || '').toLowerCase().includes(search) ||
+                (offer.price || 0).toString().includes(search) ||
+                (offer.duration || 0).toString().includes(search) ||
+                (offer.technology?.nom || '').toLowerCase().includes(search)
+            );
+        }
 
-        const representatives: SubscriptionPlan[] = [];
+        this.totalPages = Math.ceil(filtered.length / this.pageSize);
 
-        groups.forEach((plans) => {
-            // 1. Try to find the ACTIVE plan (status = 1) that is NOT expired
-            const active = plans.find(p => p.active && !this.isExpired(p));
-            if (active) {
-                representatives.push(active);
-            }
-            // 2. If no active/valid plan, find the LATEST version (max version number)
-            else {
-                plans.sort((a, b) => {
-                    // Robust parsing of version string '1', '2', 'v1' etc.
-                    const vA = parseInt((a.version || '0').toString().replace(/\D/g, ''), 10) || 0;
-                    const vB = parseInt((b.version || '0').toString().replace(/\D/g, ''), 10) || 0;
-                    return vB - vA; // Descending
-                });
-                if (plans.length > 0) {
-                    representatives.push(plans[0]);
-                }
-            }
-        });
+        if (this.currentPage > this.totalPages) {
+            this.currentPage = this.totalPages || 1;
+        }
 
-        // Filter by search term
-        return representatives.filter(offer =>
-            (offer.name || '').toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-            (offer.description || '').toLowerCase().includes(this.searchTerm.toLowerCase())
-        );
+        const startIndex = (this.currentPage - 1) * this.pageSize;
+        const endIndex = startIndex + this.pageSize;
+        return filtered.slice(startIndex, endIndex);
     }
 
-    get filteredOffers() {
-        // Dashboard: Show only ONE representative card per offer group (Active or Latest)
-        // This matches the user's "Offre 1 - latest version only" requirement.
-        return this.uniqueOfferGroups;
+    updateTotalPages() {
+        this.totalPages = Math.ceil(this.offers.length / this.pageSize);
+    }
+
+    setPage(page: number) {
+        if (page >= 1 && page <= this.totalPages) {
+            this.currentPage = page;
+        }
+    }
+
+    get pagesArray() {
+        return Array(this.totalPages).fill(0).map((x, i) => i + 1);
     }
 
     openAddModal() {
@@ -222,15 +196,14 @@ export class OffresComponent implements OnInit {
             description: '',
             price: 0,
             duration: 30,
-            features: '',
             active: true,
-            version: 1,
             nbuser: 0,
             commercialStartDate: null,
             commercialEndDate: null,
             type: '',
-            technologyId: []
+            technologyId: null
         });
+        this.updateLatestTechnologies();
         this.isModalOpen = true;
     }
 
@@ -238,94 +211,29 @@ export class OffresComponent implements OnInit {
         this.isEditMode = true;
         this.currentPlan = plan;
 
-        // Parse features from JSON string
-        let featuresText = '';
-        if (plan.features) {
-            try {
-                const featuresArray = typeof plan.features === 'string' ? JSON.parse(plan.features) : plan.features;
-                featuresText = Array.isArray(featuresArray) ? featuresArray.join('\n') : '';
-            } catch (e) {
-                featuresText = Array.isArray(plan.features) ? plan.features.join('\n') : '';
-            }
-        }
-
-        // Map technologies to their IDs
-        const techIds = plan.technologies ? plan.technologies.map(t => t.id) : [];
-
-        // For editing, we increment version automatically
-        const versionStr = plan.version ? plan.version.toString() : '';
-        let currentVerNum = 1;
-        if (versionStr) {
-            const matches = versionStr.match(/\d+/);
-            if (matches) currentVerNum = parseInt(matches[0], 10);
-        }
-        const nextVersion = currentVerNum + 1;
+        // Map technology to its ID
+        const techId = plan.technology ? plan.technology.id : null;
 
         this.planForm.patchValue({
             name: plan.name,
             description: plan.description,
             price: plan.price,
             duration: plan.duration,
-            features: featuresText,
             active: plan.active,
-            version: nextVersion,
             nbuser: plan.nbuser,
             type: plan.type,
             commercialStartDate: plan.commercialStartDate ? (plan.commercialStartDate as any).toString().substring(0, 10) : null,
             commercialEndDate: plan.commercialEndDate ? (plan.commercialEndDate as any).toString().substring(0, 10) : null,
-            technologyId: techIds
+            technologyId: techId
         });
+        this.updateLatestTechnologies();
         this.isModalOpen = true;
     }
-
-
 
     closeModal() {
         this.isModalOpen = false;
         this.planForm.reset();
     }
-
-    // History & Versioning
-    openHistoryModal(offer: SubscriptionPlan) {
-        const targetRootId = offer.rootId || offer.id!;
-        const targetName = offer.name.trim().toLowerCase();
-
-        this.selectedGroupRootId = targetRootId;
-
-        this.selectedGroupVersions = this.offers.filter(p => {
-            // 1. Strict Root ID Check (Primary)
-            const pRoot = p.rootId || p.id!;
-            const rootMatch = (pRoot == targetRootId);
-
-            // 2. Name Check (Safety fallback if rootId is missing/null in response)
-            const nameMatch = (p.name.trim().toLowerCase() === targetName);
-
-            const match = rootMatch || nameMatch;
-            return match;
-        }).sort((a, b) => {
-            const vA = parseInt((a.version || '0').toString().replace(/\D/g, ''), 10) || 0;
-            const vB = parseInt((b.version || '0').toString().replace(/\D/g, ''), 10) || 0;
-            return vB - vA;
-        });
-
-        this.isHistoryModalOpen = true;
-    }
-
-    closeHistoryModal() {
-        this.isHistoryModalOpen = false;
-        this.selectedGroupVersions = [];
-        this.selectedGroupRootId = null;
-    }
-
-    prepareNewVersion() {
-        // Use the latest version from the selected group to pre-fill
-        if (this.selectedGroupVersions.length > 0) {
-            const latest = this.selectedGroupVersions[0]; // Already sorted desc
-            this.openEditModal(latest);
-            this.closeHistoryModal(); // Close history to focus on editing workflow
-        }
-    }
-
     savePlan() {
         if (this.planForm.invalid) {
             this.toastr.warning(this.translateService.instant('OFFRES.REQUIRED_FIELDS'), this.translateService.instant('COMMON.WARNING'));
@@ -334,30 +242,21 @@ export class OffresComponent implements OnInit {
 
         const formValue = this.planForm.value;
 
-        // Transform features array to JSON string for backend
-        const featuresArray = formValue.features ? formValue.features.split('\n').filter((f: string) => f.trim()) : [];
-
-        // Find selected technologies based on IDs array
-        // Input might be single ID or array depending on select component, ensure array
-        const selectedIds = Array.isArray(formValue.technologyId)
-            ? formValue.technologyId
-            : [formValue.technologyId];
-
-        const selectedTechs = this.technologies.filter(t => selectedIds.includes(t.id));
+        // One tech only as per new requirements
+        const techId = formValue.technologyId ? Number(formValue.technologyId) : null;
+        const selectedTech = this.technologies.find(t => t.id == techId);
 
         const planData: any = {
             name: formValue.name,
             description: formValue.description,
             price: formValue.price,
             duration: formValue.duration,
-            features: JSON.stringify(featuresArray), // Backend expects JSON string
             active: formValue.active,
-            version: formValue.version,
             nbuser: formValue.nbuser,
             commercialStartDate: formValue.commercialStartDate || null,
             commercialEndDate: formValue.commercialEndDate || null,
             type: formValue.type,
-            technologies: selectedTechs // Send list of technology objects
+            technology: { id: techId } // Send only ID to the backend to avoid serialization issues
         };
 
         if (this.isEditMode && this.currentPlan) {
@@ -366,129 +265,102 @@ export class OffresComponent implements OnInit {
                     Swal.fire({
                         icon: 'success',
                         title: this.translateService.instant('OFFRES.MODIFY_SUCCESS'),
-                        customClass: { confirmButton: 'btn btn-success' }
+                        customClass: { confirmButton: 'btn-standard-save' },
+                        buttonsStyling: false
                     });
                     this.loadPlans();
                     this.closeModal();
                 },
                 error: (err) => {
-                    console.error('Error updating plan:', err);
-                    this.toastr.error(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('COMMON.ERROR'));
+                    this.toastr.error(err.error?.message || this.translateService.instant('COMMON.ERROR'), this.translateService.instant('COMMON.ERROR'));
                 }
             });
-            return;
         } else {
             this.subscriptionService.createPlan(planData).subscribe({
                 next: () => {
                     Swal.fire({
                         icon: 'success',
                         title: this.translateService.instant('OFFRES.CREATE_SUCCESS'),
-                        customClass: { confirmButton: 'btn btn-success' }
+                        customClass: { confirmButton: 'btn-standard-save' },
+                        buttonsStyling: false
                     });
                     this.loadPlans();
                     this.closeModal();
                 },
                 error: (err) => {
-                    console.error('Error creating plan:', err);
-                    this.toastr.error(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('COMMON.ERROR'));
+                    this.toastr.error(err.error?.message || this.translateService.instant('COMMON.ERROR'), this.translateService.instant('COMMON.ERROR'));
                 }
             });
         }
     }
 
-    deletePlan(id: number) {
+    archivePlan(id: number) {
         Swal.fire({
-            title: this.translateService.instant('OFFRES.DELETE_TITLE'),
-            text: this.translateService.instant('OFFRES.DELETE_TEXT'),
+            title: this.translateService.instant('OFFRES.ARCHIVE_TITLE'),
+            text: this.translateService.instant('OFFRES.ARCHIVE_TEXT'),
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: this.translateService.instant('OFFRES.DELETE_CONFIRM_BTN'),
             cancelButtonText: this.translateService.instant('OFFRES.DELETE_CANCEL'),
             customClass: {
-                confirmButton: 'btn btn-danger',
-                cancelButton: 'btn btn-secondary'
-            }
+                confirmButton: 'btn-standard-delete',
+                cancelButton: 'btn-standard-cancel'
+            },
+            buttonsStyling: false
         }).then((result) => {
             if (result.isConfirmed) {
                 this.subscriptionService.deletePlan(id).subscribe({
-                    next: () => {
-                        this.toastr.success(this.translateService.instant('OFFRES.DELETE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
-                        this.loadPlans();
-                        // If we are in the history modal, verify if we need to close it or refresh it
-                        if (this.isHistoryModalOpen) {
-                            if (this.selectedGroupRootId) {
-                                this.selectedGroupVersions = this.selectedGroupVersions.filter(v => v.id !== id);
-                                if (this.selectedGroupVersions.length === 0) {
-                                    this.closeHistoryModal();
-                                }
-                            }
+                    next: (res) => {
+                        if (res && res.status === 'ARCHIVED_LINKED') {
+                            this.toastr.info(this.translateService.instant('OFFRES.DELETE_LINKED'), this.translateService.instant('COMMON.INFO'));
+                        } else {
+                            this.toastr.success(this.translateService.instant('OFFRES.DELETE_SUCCESS'), this.translateService.instant('COMMON.SUCCESS'));
                         }
+                        this.loadPlans();
                     },
                     error: (err) => {
-                        const message = err.error?.error || err.message || this.translateService.instant('COMMON.ERROR');
-                        // Check if message implies relation constraint
-                        if (message.toLowerCase().includes('abonnements') || message.toLowerCase().includes('associée')) {
-                            Swal.fire({
-                                icon: 'error',
-                                title: this.translateService.instant('TECHNOLOGIES.DELETE_IMPOSSIBLE'),
-                                text: this.translateService.instant('OFFRES.DELETE_LINKED'),
-                                customClass: { confirmButton: 'btn btn-primary' }
-                            });
-                        } else {
-                            this.toastr.error(message, this.translateService.instant('COMMON.ERROR'));
-                        }
+                        const message = err.error?.message || err.error?.error || err.message || this.translateService.instant('COMMON.ERROR');
+                        this.toastr.error(message, this.translateService.instant('COMMON.ERROR'));
                     }
                 });
             }
         });
     }
 
-    openLearnMoreModal(plan: SubscriptionPlan) {
-        // Removed modal functionality as per the updated requirement
-    }
+    togglePlanStatus(plan: SubscriptionPlan) {
+        if (!plan.id) return;
 
-    getFeatures(features: string | string[] | null | undefined): string[] {
-        if (!features) {
-            return [];
-        }
-        if (typeof features === 'string') {
-            try {
-                const parsed = JSON.parse(features);
-                return Array.isArray(parsed) ? parsed : [];
-            } catch {
-                return [];
+        const newStatus = !plan.active;
+        this.subscriptionService.togglePlanStatus(plan.id, newStatus).subscribe({
+            next: (updated) => {
+                plan.active = updated.active;
+                this.toastr.success(
+                    this.translateService.instant('OFFRES.STATUS_SUCCESS'),
+                    this.translateService.instant('COMMON.SUCCESS')
+                );
+                this.loadPlans();
+            },
+            error: (err) => {
+                this.toastr.error(err.error?.message || this.translateService.instant('COMMON.ERROR'), this.translateService.instant('COMMON.ERROR'));
             }
-        }
-        return Array.isArray(features) ? features : [];
+        });
     }
 
-    // Checkbox helpers for Technologies
-    isTechSelected(techId: number): boolean {
-        const selectedIds = this.planForm.get('technologyId')?.value || [];
-        return Array.isArray(selectedIds) ? selectedIds.includes(techId) : selectedIds === techId;
+    openDetailModal(offer: SubscriptionPlan) {
+        this.selectedOffer = offer;
+        this.isDetailModalOpen = true;
     }
 
-    onTechToggle(techId: number): void {
-        const techControl = this.planForm.get('technologyId');
-        let currentIds = techControl?.value;
-
-        // Ensure it's an array
-        if (!Array.isArray(currentIds)) {
-            currentIds = currentIds ? [currentIds] : [];
-        }
-
-        if (currentIds.includes(techId)) {
-            currentIds = currentIds.filter((id: number) => id !== techId);
-        } else {
-            currentIds.push(techId);
-        }
-
-        techControl?.setValue(currentIds);
-        techControl?.markAsDirty();
+    closeDetailModal() {
+        this.isDetailModalOpen = false;
+        this.selectedOffer = null;
     }
 
-    getTechNames(offer: SubscriptionPlan): string {
-        if (!offer.technologies) return '';
-        return offer.technologies.map(t => t.nom).join(', ');
+    getTechName(offer: SubscriptionPlan): string {
+        return offer.technology ? offer.technology.nom : '';
+    }
+
+    trackByTech(item: Technology): number | string {
+        return item?.id ?? item?.nom;
     }
 }

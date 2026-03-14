@@ -120,6 +120,8 @@
     flex-basis: 100%;
     transition: 300ms ease all;
     margin-left: 0;
+    justify-content: flex-start;
+    align-items: flex-start;
 
     // Navbar bookmark primary color on hover
     .bookmark-wrapper {
@@ -383,6 +385,11 @@
       }
     }
   }
+}
+
+// Adjust Angular app navbar vertical alignment
+app-navbar.header-navbar.navbar {
+  align-items: flex-start;
 }
 
 // Navbar shadow on scroll

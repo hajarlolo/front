@@ -1,11 +1,30 @@
 export const locale = {
   lang: 'ar',
   data: {
+    COMMON: {
+      MODIFY: "تعديل",
+      SEARCH: "بحث",
+      ADD: "إضافة",
+      ACTIONS: "إجراءات",
+      DETAILS: "تفاصيل",
+      CANCEL: "إلغاء",
+      SAVE: "حفظ",
+      ERROR: "خطأ",
+      WARNING: "تحذير"
+    },
+    CLIENTS: {
+      PHOTO_TYPE: "نوع الصورة",
+      URL: "رابط",
+      IMPORT: "استيراد",
+      PHOTO_URL: "رابط الصورة"
+    },
     MENU: {
       DASHBOARD: "لوحة القيادة",
       CLIENTS: "العملاء",
-      TECHNOLOGIES: "التقنيات",
+      SERVICES: "الخدمات",
+      SERVICE: "الخدمة",
       OFFRES: "العروض",
+      OFFER: "العروض",
       ABONNEMENTS: "الاشتراكات",
       AUDIT: "سجل التدقيق",
       ALL_LOGS: "جميع السجلات",
@@ -13,6 +32,52 @@ export const locale = {
       CONFIGURATION: "إدارة الاشتراكات",
       USERS: "المستخدمون",
       STATUS: "الحالات"
+    },
+    OFFRES: {
+      TITLE: "إدارة العروض",
+      SEARCH: "البحث عن عرض...",
+      ACTIVE: "نشطة",
+      ARCHIVED: "مؤرشفة"
+    },
+    SERVICES: {
+      TITLE: "إدارة الخدمات",
+      EDIT_TITLE: "تعديل الخدمة",
+      ADD_TITLE: "إضافة خدمة",
+      NAME_LABEL: "اسم الخدمة",
+      CATEGORY_LABEL: "فئة الخدمة",
+      API_URL_LABEL: "رابط API",
+      STATUS: "الحالة",
+      AVAILABLE_TEXT: "متاح",
+      NOT_AVAILABLE: "غير متاح",
+      SERVICE: "الخدمة",
+      CATEGORY: "الفئة",
+      API_URL: "رابط API",
+      DESCRIPTION: "الوصف",
+      OFFICIAL_NAME: "الاسم الرسمي",
+      AVAILABILITY: "التوفر",
+      API_ENDPOINT: "نقطة نهاية API",
+      NOT_CONFIGURED: "غير مهيأ",
+      DETAILED_DESC: "وصف مفصل",
+      NO_DESC: "لا يوجد وصف",
+      DESC_LABEL: "الوصف",
+      DESC_PLACEHOLDER: "صف الخدمة...",
+      LOAD_ERROR: "خطأ في تحميل الخدمات",
+      REQUIRED_FIELDS: "يرجى ملء جميع الحقول المطلوبة",
+      EDIT_SUCCESS: "تم تعديل الخدمة بنجاح",
+      EDIT_ERROR: "خطأ في تعديل الخدمة",
+      CREATE_SUCCESS: "تم إنشاء الخدمة بنجاح",
+      CREATE_ERROR: "خطأ في إنشاء الخدمة",
+      NO_TECH: "لم يتم العثور على خدمات",
+      DELETE_TITLE: "إدارة حذف الخدمة",
+      DELETE_TEXT: "هل تريد المتابعة؟",
+      DELETE_TEXT_NO_OFFERS: "هذه الخدمة غير مرتبطة بأي عروض. سيتم حذفها نهائياً.",
+      DELETE_TEXT_WITH_OFFERS: "هذه الخدمة مرتبطة بعروض بدون اشتراكات. سيتم حذف الخدمة والعروض المرتبطة بها.",
+      DELETE_TEXT_WITH_SUBSCRIPTIONS: "هذه الخدمة مرتبطة بعروض لها اشتراكات. سيتم أرشفة الخدمة والعروض، ثم حذفها تلقائياً بعد انتهاء الاشتراكات.",
+      DELETE_CONFIRM_BTN: "تأكيد",
+      DELETE_CANCEL: "إلغاء",
+      DELETE_SUCCESS: "تم حذف الخدمة بنجاح",
+      DELETE_LINKED: "تمت أرشفة الخدمة والعروض المرتبطة بها. وسيتم حذفها تلقائياً بعد انتهاء الاشتراكات.",
+      STATUS_SUCCESS: "تم تحديث حالة التوفر"
     }
   }
 }

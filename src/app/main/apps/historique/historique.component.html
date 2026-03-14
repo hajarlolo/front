@@ -13,16 +13,20 @@
                 <div class="card shadow-sm rounded-4 border-0 mb-4 animate__animated animate__fadeInDown">
                     <div class="card-body">
                         <div class="row g-2 align-items-end">
+
                             <!-- Action Filter -->
                             <div class="col-md-2">
                                 <label class="form-label fw-bold">{{ 'AUDIT.FILTER_ACTION' | translate }}</label>
-                                <select class="form-select rounded-pill" [(ngModel)]="selectedAction"
+                                <ng-select [items]="actions" bindLabel="id" bindValue="id" [(ngModel)]="selectedAction"
+                                    [clearable]="false" class="ng-select-premium rounded-pill" appendTo="body"
                                     (change)="applyFilters()">
-                                    <option value="all">{{ 'AUDIT.ALL_ACTIONS' | translate }}</option>
-                                    <option value="INSERT">{{ 'AUDIT.CREATION' | translate }}</option>
-                                    <option value="UPDATE">{{ 'AUDIT.MODIFICATION' | translate }}</option>
-                                    <option value="DELETE">{{ 'AUDIT.DELETION' | translate }}</option>
-                                </select>
+                                    <ng-template ng-option-tmp let-item="item">
+                                        {{ item.label | translate }}
+                                    </ng-template>
+                                    <ng-template ng-label-tmp let-item="item">
+                                        {{ item.label | translate }}
+                                    </ng-template>
+                                </ng-select>
                             </div>
 
                             <!-- Search -->
@@ -59,6 +63,26 @@
                                     <i data-feather="rotate-ccw"></i>
                                 </button>
                             </div>
+
+                            <div class="col-md-2">
+                                <div ngbDropdown class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary rounded-pill" [disabled]="isExporting || !canExportByEntity"
+                                        ngbDropdownToggle>
+                                        <i data-feather="download" class="me-50"></i>
+                                        {{ 'AUDIT.EXPORT_BUTTON' | translate }}
+                                    </button>
+                                    <div ngbDropdownMenu class="dropdown-menu-end">
+                                        <button ngbDropdownItem (click)="exportLogs('pdf')" class="d-flex align-items-center ps-3 pe-3">
+                                            <i data-feather="file-text" class="me-2" style="width: 16px; height: 16px;"></i>
+                                            {{ 'AUDIT.EXPORT_PDF' | translate }}
+                                        </button>
+                                        <button ngbDropdownItem (click)="exportLogs('excel')" class="d-flex align-items-center ps-3 pe-3">
+                                            <i data-feather="file" class="me-2" style="width: 16px; height: 16px;"></i>
+                                            {{ 'AUDIT.EXPORT_EXCEL' | translate }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -88,7 +112,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let log of filteredLogs">
+                        <tr *ngFor="let log of paginatedLogs">
                             <td class="ps-4">
                                 <span class="badge rounded-pill" [ngClass]="{
                                     'bg-light-success text-success': log.action === 'INSERT',
@@ -137,6 +161,23 @@
             </div>
         </div>
 
+        <!-- Pagination Controls -->
+        <div class="d-flex justify-content-center mt-3" *ngIf="!loading && totalPages > 1">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li class="page-item prev-item" [class.disabled]="currentPage === 1">
+                        <a class="page-link" (click)="setPage(currentPage - 1)"></a>
+                    </li>
+                    <li class="page-item" *ngFor="let page of pagesArray" [class.active]="currentPage === page">
+                        <a class="page-link" (click)="setPage(page)">{{ page }}</a>
+                    </li>
+                    <li class="page-item next-item" [class.disabled]="currentPage === totalPages">
+                        <a class="page-link" (click)="setPage(currentPage + 1)"></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
         <!-- Empty State -->
         <div class="text-center py-5" *ngIf="!loading && filteredLogs.length === 0">
             <div class="empty-animation mb-2">
@@ -149,33 +190,35 @@
 </div>
 
 <!-- ================= DETAILS MODAL ================= -->
-<div class="modal fade" [class.show]="isDetailsModalOpen" [style.display]="isDetailsModalOpen ? 'block' : 'none'"
-    tabindex="-1">
+<div class="modal fade modal-standard journal-details-modal" [class.show]="isDetailsModalOpen"
+    [style.display]="isDetailsModalOpen ? 'block' : 'none'" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow-lg mb-0">
-            <div class="modal-header" [ngClass]="{
-                'bg-success': selectedLog?.action === 'INSERT',
-                'bg-warning': selectedLog?.action === 'UPDATE',
-                'bg-danger': selectedLog?.action === 'DELETE'
-            }">
-                <h5 class="modal-title text-white fw-bolder">
-                    <i data-feather="activity" class="me-50 text-white"></i>
-                    {{ 'AUDIT.DETAILS_TITLE' | translate }} : {{ selectedLog?.action }}
+        <div class="modal-content mb-0">
+            <div class="modal-header-standard">
+                <h5 class="modal-title">
+                    <i data-feather="activity"></i>
+                    {{ 'AUDIT.DETAILS_TITLE' | translate }} _ &nbsp;
+                    <span [ngClass]="{
+                        'text-success': selectedLog?.action === 'INSERT',
+                        'text-warning': selectedLog?.action === 'UPDATE',
+                        'text-danger': selectedLog?.action === 'DELETE'
+                    }">{{ getActionLabel(selectedLog?.action) }}</span>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" (click)="closeDetails()"></button>
+                
+                <button type="button" class="btn-close" (click)="closeDetails()"></button>
             </div>
 
-            <div class="modal-body p-4 bg-light">
-                <div class="card shadow-none border-0 mb-1">
-                    <div class="card-body bg-white rounded-4 p-1 mb-1">
+            <div class="modal-body">
+                <div class="card shadow-none border-0">
+                    <div class="card-body bg-white rounded-4 p-1">
                         <div class="row text-center text-sm-start">
-                            <div class="col-sm-4 border-sm-end mb-2 mb-sm-0">
+                            <div class="col-sm-4 border-sm-end">
                                 <small class="text-muted d-block text-uppercase fw-bold">{{ 'AUDIT.ENTITY' | translate
                                     }}</small>
                                 <span class="fw-bolder text-primary fs-5">{{ getEntityLabel(selectedLog?.entityType)
                                     }}</span>
                             </div>
-                            <div class="col-sm-4 border-sm-end mb-2 mb-sm-0">
+                            <div class="col-sm-4 border-sm-end">
                                 <small class="text-muted d-block text-uppercase fw-bold">{{ 'AUDIT.ENTITY_ID' |
                                     translate }}</small>
                                 <span class="fw-bolder fs-5">#{{ selectedLog?.entityId }}</span>
@@ -190,12 +233,12 @@
                 </div>
 
                 <div class="card shadow-none border-0 overflow-hidden rounded-4">
-                    <div class="card-header bg-white pb-1">
+                    <div class="card-header bg-white">
                         <h6 class="fw-bolder mb-0">{{ 'AUDIT.AUDITED_DATA' | translate }}</h6>
                     </div>
                     <div class="card-body bg-white p-0">
                         <!-- UPDATE TABLE -->
-                        <div class="table-responsive" *ngIf="selectedLog?.action === 'UPDATE' && auditDetails">
+                        <div class="table-responsive" *ngIf="selectedLog?.action === 'UPDATE' && auditDiffMap">
                             <table class="table table-hover mb-0">
                                 <thead class="bg-light">
                                     <tr>
@@ -205,27 +248,26 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr *ngFor="let key of getObjectKeys(auditDetails)">
+                                    <tr *ngFor="let key of getObjectKeys(auditDiffMap)">
                                         <td class="ps-3 fw-bolder text-muted small">{{ key }}</td>
                                         <td>
                                             <!-- Old Value -->
-                                            <div *ngIf="isImageKey(key) && auditDetails[key]?.old" class="mb-1">
-                                                <img [src]="auditDetails[key].old" class="img-thumbnail"
-                                                    style="max-height: 100px; border-radius: 8px;">
+                                            <div *ngIf="isImageKey(key)" class="text-muted small">
+                                                -
                                             </div>
                                             <div *ngIf="!isImageKey(key)"
                                                 class="text-danger opacity-75 text-decoration-line-through small">
-                                                {{ formatValue(auditDetails[key]?.old) }}
+                                                {{ formatValue(auditDiffMap[key]?.old) }}
                                             </div>
                                         </td>
                                         <td>
                                             <!-- New Value -->
-                                            <div *ngIf="isImageKey(key) && auditDetails[key]?.new" class="mb-1">
-                                                <img [src]="auditDetails[key].new" class="img-thumbnail shadow-sm"
+                                            <div *ngIf="isImageKey(key) && (auditDiffMap[key]?.new || auditDiffMap[key]?.old)" class="mb-1">
+                                                <img [src]="auditDiffMap[key]?.new || auditDiffMap[key]?.old" class="img-thumbnail shadow-sm"
                                                     style="max-height: 100px; border-radius: 8px; border: 2px solid #28c76f;">
                                             </div>
                                             <div *ngIf="!isImageKey(key)" class="text-success fw-bolder small">
-                                                {{ formatValue(auditDetails[key]?.new) }}
+                                                {{ formatValue(auditDiffMap[key]?.new) }}
                                             </div>
                                         </td>
                                     </tr>
@@ -235,25 +277,25 @@
 
                         <!-- INSERT / DELETE FORM-LIKE VIEW -->
                         <div class="p-2"
-                            *ngIf="(selectedLog?.action === 'INSERT' || selectedLog?.action === 'DELETE') && auditDetails">
+                            *ngIf="((selectedLog?.action === 'INSERT' || selectedLog?.action === 'DELETE') || (selectedLog?.action === 'UPDATE' && !auditDiffMap)) && auditPayload">
                             <div class="row row-cols-1 row-cols-md-2 g-3">
                                 <div class="col"
-                                    *ngFor="let key of getObjectKeys(auditDetails.new || auditDetails.old)">
+                                    *ngFor="let key of getObjectKeys(auditPayload)">
                                     <div class="p-2 border rounded-3 bg-light-50 h-100">
                                         <small class="text-muted d-block fw-bold text-uppercase mb-50"
                                             style="font-size: 0.7rem;">{{ key }}</small>
 
                                         <!-- Photo check -->
                                         <div
-                                            *ngIf="isImageKey(key) && (auditDetails.new?.[key] || auditDetails.old?.[key])">
-                                            <img [src]="auditDetails.new?.[key] || auditDetails.old?.[key]"
+                                            *ngIf="isImageKey(key) && auditPayload?.[key]">
+                                            <img [src]="auditPayload?.[key]"
                                                 class="img-fluid rounded shadow-sm border"
                                                 style="max-height: 150px; object-fit: contain;">
                                         </div>
 
                                         <!-- Value -->
                                         <div *ngIf="!isImageKey(key)" class="fw-bolder text-dark">
-                                            {{ formatValue(auditDetails.new?.[key] || auditDetails.old?.[key]) }}
+                                            {{ formatValue(auditPayload?.[key]) }}
                                         </div>
                                     </div>
                                 </div>
@@ -263,8 +305,8 @@
                 </div>
             </div>
 
-            <div class="modal-footer bg-white">
-                <button type="button" class="btn btn-secondary rounded-pill px-4" (click)="closeDetails()">{{
+            <div class="modal-footer">
+                <button type="button" class="btn btn-standard-cancel" (click)="closeDetails()">{{
                     'COMMON.CLOSE' | translate }}</button>
             </div>
         </div>

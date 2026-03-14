@@ -22,30 +22,32 @@ export class FeatherIconDirective implements OnChanges {
   constructor(
     @Inject(ElementRef) private _elementRef: ElementRef,
     @Inject(ChangeDetectorRef) private _changeDetector: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnChanges(changes: SimpleChanges) {
     // Get the native element
     this._nativeElement = this._elementRef.nativeElement;
 
-    // SVG parameter
-    this.name = changes.name ? changes.name.currentValue : '';
-    this.size = changes.size ? changes.size.currentValue : '14'; // Set default size 14
-    this.class = changes.class ? changes.class.currentValue : '';
+    // SVG parameters with fallback to existing values
+    const name = changes.name ? changes.name.currentValue : this.name;
+    const size = changes.size ? changes.size.currentValue : (this.size || '14');
+    const className = changes.class ? changes.class.currentValue : (this.class || '');
+
+    if (!name || !Feather.icons[name]) {
+      return;
+    }
 
     // Create SVG
-    const svg = Feather.icons[this.name].toSvg({
-      class: this.class,
-      width: this.size,
-      height: this.size
+    const svg = Feather.icons[name].toSvg({
+      class: className,
+      width: size,
+      height: size
     });
 
     // Set SVG
-    if (this.inner) {
-      this._nativeElement.innerHTML = svg;
-    } else {
-      this._nativeElement.outerHTML = svg;
-    }
+    // Using innerHTML is much safer as it doesn't destroy the host element which holds the directive
+    this._nativeElement.innerHTML = svg;
+
     this._changeDetector.markForCheck();
   }
 }

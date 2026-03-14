@@ -1,48 +1,88 @@
-<div class="modal fade" [class.show]="show" tabindex="-1" role="dialog"
+<div class="modal fade tech-detail-modal" [class.show]="show" tabindex="-1" role="dialog"
   [ngStyle]="{'display': show ? 'block' : 'none'}">
-  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">{{ 'OFFRES.DETAILS_TITLE' | translate }}: {{ offer?.name }}</h5>
-        <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content animate-fade-in" *ngIf="offer">
+      <div class="modal-header-premium">
+        <button type="button" class="close-btn" (click)="onClose()">
+          X
+        </button>
+        <div class="package-icon-container mb-1 shadow">
+          <svg class="package-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: white;">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.29 7 12 12 20.71 7"></polyline>
+            <line x1="12" y1="22" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <h2 class="modal-title">{{ offer.name }}</h2>
+        <div class="d-flex gap-50 mt-1">
+          <span class="badge rounded-pill px-1" [class.bg-success]="offer.active" [class.bg-secondary]="!offer.active">
+            {{ offer.active ? ('OFFRES.ACTIVE' | translate) : ('OFFRES.ARCHIVED' | translate) }}
+          </span>
+        </div>
       </div>
+
       <div class="modal-body">
-        <div class="row mb-4">
-          <div class="col-md-6">
-            <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">{{ 'OFFRES.GENERAL_INFO' | translate }}</h6>
-            <div class="mb-1">
-              <span class="fw-bolder">{{ 'OFFRES.STATUS' | translate }} : </span>
-              <span class="badge rounded-pill ms-50"
-                [ngClass]="offer?.active ? 'bg-light-success text-success' : 'bg-light-danger text-danger'">
-                {{ (offer?.active ? 'OFFRES.ACTIVE' : 'OFFRES.INACTIVE') | translate }}</span>
-              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-              <span class="fw-bolder">{{ 'OFFRES.PRICE' | translate }} : </span>
-              <span class="ms-50 fw-bold text-success">{{ offer?.price | currency }} / {{ 'OFFRES.MONTH' | translate
-                }}</span>
-              <span class="fw-bolder">{{ 'OFFRES.DURATION' | translate }} : </span>
-              <span class="ms-50">{{ offer?.duration }} {{ 'OFFRES.DAYS' | translate }}</span>
+        <div class="info-section">
+          <!-- Price & Duration -->
+          <div class="info-card">
+            <div class="info-label">{{ 'OFFRES.PRICE' | translate }} & {{ 'OFFRES.DURATION' | translate }}</div>
+            <div class="info-value d-flex align-items-baseline">
+              <span class="text-primary fw-bolder">{{ offer.price }} DH</span>
+              <span class="text-muted small ms-50">/ {{ offer.duration }} {{ offer.type === 'Test' ?
+                ('OFFRES.DAYS' | translate) : ('OFFRES.YEARS' | translate) }}</span>
+            </div>
+          </div>
+
+          <!-- Type -->
+          <div class="info-card">
+            <div class="info-label">{{ 'OFFRES.TYPE_LABEL' | translate }}</div>
+            <div class="info-value">
+              <span class="badge bg-light-info text-info me-50">{{ offer.type }}</span>
+            </div>
+          </div>
+
+          <!-- Commercial Start -->
+          <div class="info-card">
+            <div class="info-label">{{ 'OFFRES.COMMERCIAL_START' | translate }}</div>
+            <div class="info-value">
+              <i data-feather="calendar" class="me-25 text-primary" style="width: 14px;"></i>
+              {{ (offer.commercialStartDate | date:'dd/MM/yyyy') || '—' }}
+            </div>
+          </div>
+
+          <!-- Commercial End -->
+          <div class="info-card">
+            <div class="info-label">{{ 'OFFRES.COMMERCIAL_END' | translate }}</div>
+            <div class="info-value">
+              <i data-feather="calendar" class="me-25 text-primary" style="width: 14px;"></i>
+              {{ (offer.commercialEndDate | date:'dd/MM/yyyy') || '—' }}
+            </div>
+          </div>
+
+          <!-- Users -->
+          <div class="info-card">
+            <div class="info-label"> {{ 'OFFRES.USERS' | translate }}</div>
+            <div class="info-value">
+              <span class="fw-bold">{{ offer.nbuser || 0 }} {{ 'OFFRES.USERS' | translate }}</span>
+            </div>
+          </div>
+
+          <!-- Technologies -->
+          <div class="info-card" *ngIf="offer.technology">
+            <div class="info-label">{{ 'OFFRES.TECH' | translate }}</div>
+            <div class="info-value">
+              <span class="badge bg-light-primary text-primary">
+                {{ offer.technology.nom }}
+              </span>
             </div>
           </div>
         </div>
-        <div class="mb-3">
-          <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">{{ 'OFFRES.DESCRIPTION' | translate }}</h6>
-          <p class="card-text">{{ offer?.description || ('OFFRES.NO_DESCRIPTION' | translate) }}</p>
-        </div>
 
-        <div>
-          <h6 class="text-uppercase text-muted font-small-3 fw-bold mb-1">{{ 'OFFRES.INCLUDED_FEATURES' | translate }}
-          </h6>
-          <ul class="list-group list-group-flush list-group-circle" *ngIf="offer?.features">
-            <li class="list-group-item" *ngFor="let feat of offer.features">
-              <i data-feather="check" class="me-1 text-success" style="width: 16px;"></i>
-              {{ feat }}
-            </li>
-          </ul>
+        <div class="description-section mt-2">
+          <div class="info-label mb-50">{{ 'OFFRES.DESCRIPTION' | translate }}</div>
+          <p class="text-muted small mb-0">{{ offer.description }}</p>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" (click)="onClose()">{{ 'COMMON.CLOSE' | translate
-          }}</button>
       </div>
     </div>
   </div>

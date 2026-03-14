@@ -1,11 +1,31 @@
 export const locale = {
     lang: 'en',
     data: {
+        COMMON: {
+            MODIFY: "Edit",
+            SEARCH: "Search",
+            ADD: "Add",
+            ACTIONS: "Actions",
+            DETAILS: "Details",
+            CANCEL: "Cancel",
+            SAVE: "Save",
+            ERROR: "Error",
+            WARNING: "Warning"
+        },
+        CLIENTS: {
+            PHOTO_TYPE: "Photo Type",
+            URL: "URL",
+            IMPORT: "Import",
+            PHOTO_URL: "Photo URL"
+        },
         MENU: {
             DASHBOARD: "Dashboard",
             CLIENTS: "Clients",
-            TECHNOLOGIES: "Technologies",
+            CLIENT: "Clients",
+            SERVICES: "Services",
+            SERVICE: "Service",
             OFFRES: "Offers",
+            OFFER: "Offers",
             ABONNEMENTS: "Subscriptions",
             AUDIT: "Audit Journal",
             ALL_LOGS: "All Logs",
@@ -13,6 +33,52 @@ export const locale = {
             CONFIGURATION: "Subscription Management",
             USERS: "Users",
             STATUS: "Statuses"
+        },
+        OFFRES: {
+            TITLE: "Offers Management",
+            SEARCH: "Search an offer...",
+            ACTIVE: "Active",
+            ARCHIVED: "Archived"
+        },
+        SERVICES: {
+            TITLE: "Services Management",
+            EDIT_TITLE: "Edit Service",
+            ADD_TITLE: "Add Service",
+            NAME_LABEL: "Service Name",
+            CATEGORY_LABEL: "Service Category",
+            API_URL_LABEL: "API URL",
+            STATUS: "Status",
+            AVAILABLE_TEXT: "Available",
+            NOT_AVAILABLE: "Not Available",
+            SERVICE: "Service",
+            CATEGORY: "Category",
+            API_URL: "API URL",
+            DESCRIPTION: "Description",
+            OFFICIAL_NAME: "Official Name",
+            AVAILABILITY: "Availability",
+            API_ENDPOINT: "API Endpoint",
+            NOT_CONFIGURED: "Not Configured",
+            DETAILED_DESC: "Detailed Description",
+            NO_DESC: "No Description",
+            DESC_LABEL: "Description",
+            DESC_PLACEHOLDER: "Describe the service...",
+            LOAD_ERROR: "Error loading services",
+            REQUIRED_FIELDS: "Please fill all required fields",
+            EDIT_SUCCESS: "Service updated successfully",
+            EDIT_ERROR: "Error updating service",
+            CREATE_SUCCESS: "Service created successfully",
+            CREATE_ERROR: "Error creating service",
+            NO_TECH: "No services found",
+            DELETE_TITLE: "Service Deletion Management",
+            DELETE_TEXT: "Do you want to continue?",
+            DELETE_TEXT_NO_OFFERS: "This service is not linked to any offers. It will be permanently deleted.",
+            DELETE_TEXT_WITH_OFFERS: "This service is linked to offers without subscriptions. The service and its offers will be deleted.",
+            DELETE_TEXT_WITH_SUBSCRIPTIONS: "This service is linked to offers with subscriptions. The service and its offers will be archived, then automatically deleted after subscriptions expire.",
+            DELETE_CONFIRM_BTN: "Confirm",
+            DELETE_CANCEL: "Cancel",
+            DELETE_SUCCESS: "Service deleted successfully",
+            DELETE_LINKED: "The service and its linked offers were archived. They will be deleted automatically after subscriptions expire.",
+            STATUS_SUCCESS: "Availability status updated"
         }
     }
 }

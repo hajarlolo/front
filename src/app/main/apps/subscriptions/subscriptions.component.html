@@ -4,8 +4,7 @@
       <div class="card-body p-0">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h2 class="content-header-title mb-0">Gestion des Abonnements</h2>
-          <button class="btn btn-primary rounded-pill shadow-sm px-3 d-flex align-items-center gap-50"
-            (click)="openAddModal()">
+          <button class="btn btn-primary d-flex align-items-center rounded-pill" (click)="openAddModal()">
             <i data-feather="plus" style="width: 18px; height: 18px;"></i>
             <span>Ajouter</span>
           </button>
@@ -30,25 +29,28 @@
       </div>
     </div>
 
-    <div class="modal fade" [ngClass]="{'show': isModalOpen}" [style.display]="isModalOpen ? 'block' : 'none'"
-      tabindex="-1" role="dialog">
+    <div class="modal fade modal-standard" [ngClass]="{'show': isModalOpen}"
+      [style.display]="isModalOpen ? 'block' : 'none'" tabindex="-1" role="dialog">
       <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
-          <div class="modal-header bg-primary">
-            <h5 class="modal-title text-white">{{ isEditMode ? 'Modifier l\'Abonnement' : 'Nouvel Abonnement' }}</h5>
-            <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+          <div class="modal-header-standard">
+            <h5 class="modal-title">
+              <i data-feather="package"></i>
+              {{ isEditMode ? 'Modifier l\'Abonnement' : 'Nouvel Abonnement' }}
+            </h5>
+            <button type="button" class="btn-close" (click)="closeModal()"></button>
           </div>
           <div class="modal-body">
             <form [formGroup]="planForm">
               <div class="mb-3">
                 <label class="form-label">Plan ID *</label>
-                <input type="number" class="form-control" formControlName="planId" placeholder="Plan ID">
+                <input type="number" class="form-control rounded-3" formControlName="planId" placeholder="Plan ID">
               </div>
             </form>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary rounded-pill" (click)="closeModal()">Annuler</button>
-            <button type="button" class="btn btn-primary rounded-pill" (click)="saveSubscription()"
+            <button type="button" class="btn btn-standard-cancel" (click)="closeModal()">Annuler</button>
+            <button type="button" class="btn btn-standard-save" (click)="saveSubscription()"
               [disabled]="planForm.invalid">
               {{ isEditMode ? 'Modifier' : 'Créer' }}
             </button>
@@ -57,5 +59,6 @@
       </div>
     </div>
     <div class="modal-backdrop fade" [class.show]="isModalOpen" *ngIf="isModalOpen"></div>
+
   </div>
 </div>

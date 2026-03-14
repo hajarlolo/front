@@ -4,8 +4,11 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
 import { OffresComponent } from './offres.component';
 import { CoreCommonModule } from '@core/common.module';
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { AuthGuard } from 'app/auth/helpers/auth.guards';
+
+import { NgSelectModule } from '@ng-select/ng-select';
 
 const routes: Routes = [
   {
@@ -23,6 +26,8 @@ const routes: Routes = [
     CoreCommonModule,
     FormsModule,
     ReactiveFormsModule,
+    NgbModule,
+    NgSelectModule,
     RouterModule.forChild(routes)
   ]
 })

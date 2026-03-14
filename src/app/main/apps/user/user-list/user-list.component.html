@@ -200,65 +200,70 @@
 
     <!-- Add User Modal -->
     <ng-template #modalForm let-modal>
-      <div class="modal-header">
-        <h4 class="modal-title" id="myModalLabel1">{{'MENU.ADDUSER' | translate}}</h4>
-        <button type="button" class="btn-close" (click)="renitialiser(); modal.dismiss('Cross click')"
-          aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form [formGroup]="addform" (ngSubmit)="addUser()">
-          <div class="row gy-2">
-            <div class="col-12 col-md-6">
-              <label class="form-label">{{'MENU.FIRSTNAME' | translate}}</label>
-              <input type="text" class="form-control" formControlName="firstname"
-                [class.is-invalid]="addform.get('firstname')?.touched && addform.get('firstname')?.invalid" />
-            </div>
+      <div class="modal-standard">
+        <div class="modal-header-standard">
+          <h5 class="modal-title">
+            <i data-feather="user-plus"></i>
+            {{'MENU.ADDUSER' | translate}}
+          </h5>
+          <button type="button" class="btn-close" (click)="renitialiser(); modal.dismiss('Cross click')"></button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="addform" (ngSubmit)="addUser()">
+            <div class="row gy-2">
+              <div class="col-12 col-md-6">
+                <label class="form-label">{{'MENU.FIRSTNAME' | translate}}</label>
+                <input type="text" class="form-control rounded-3" formControlName="firstname"
+                  [class.is-invalid]="addform.get('firstname')?.touched && addform.get('firstname')?.invalid" />
+              </div>
 
-            <div class="col-12 col-md-6">
-              <label class="form-label">{{'MENU.LASTNAME' | translate}}</label>
-              <input type="text" class="form-control" formControlName="lastname"
-                [class.is-invalid]="addform.get('lastname')?.touched && addform.get('lastname')?.invalid" />
-            </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">{{'MENU.LASTNAME' | translate}}</label>
+                <input type="text" class="form-control rounded-3" formControlName="lastname"
+                  [class.is-invalid]="addform.get('lastname')?.touched && addform.get('lastname')?.invalid" />
+              </div>
 
-            <div class="col-12">
-              <label class="form-label">{{'MENU.EMAIL' | translate}}</label>
-              <input type="email" class="form-control" formControlName="email"
-                [class.is-invalid]="addform.get('email')?.touched && addform.get('email')?.invalid" />
-            </div>
+              <div class="col-12">
+                <label class="form-label">{{'MENU.EMAIL' | translate}}</label>
+                <input type="email" class="form-control rounded-3" formControlName="email"
+                  [class.is-invalid]="addform.get('email')?.touched && addform.get('email')?.invalid" />
+              </div>
 
-            <div class="col-12 col-md-6">
-              <label class="form-label">{{'MENU.PHONE' | translate}}</label>
-              <input type="text" class="form-control" formControlName="phone" />
-            </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">{{'MENU.PHONE' | translate}}</label>
+                <input type="text" class="form-control rounded-3" formControlName="phone" />
+              </div>
 
-            <div class="col-12 col-md-6">
-              <label class="form-label">{{'MENU.ROLE' | translate}}</label>
-              <select class="form-control" formControlName="roleId"
-                [class.is-invalid]="addform.get('roleId')?.touched && addform.get('roleId')?.invalid">
-                <option [ngValue]="null" disabled selected>Choisir un rôle</option>
-                <option *ngFor="let role of roles" [ngValue]="role.id">{{ role.name }}</option>
-              </select>
-            </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">{{'MENU.ROLE' | translate}}</label>
+                <select class="form-control rounded-3" formControlName="roleId"
+                  [class.is-invalid]="addform.get('roleId')?.touched && addform.get('roleId')?.invalid">
+                  <option [ngValue]="null" disabled selected>Choisir un rôle</option>
+                  <option *ngFor="let role of roles" [ngValue]="role.id">{{ role.name }}</option>
+                </select>
+              </div>
 
-            <div class="col-12">
-              <label class="form-label">{{'MENU.PASSWORD' | translate}} (min 6)</label>
-              <input type="password" class="form-control" formControlName="password"
-                [class.is-invalid]="addform.get('password')?.touched && addform.get('password')?.invalid" />
-              <small class="text-danger" *ngIf="addform.get('password')?.errors?.['minlength']">
-                Le mot de passe doit contenir au moins 6 caractères.
-              </small>
-            </div>
+              <div class="col-12">
+                <label class="form-label">{{'MENU.PASSWORD' | translate}} (min 6)</label>
+                <input type="password" class="form-control rounded-3" formControlName="password"
+                  [class.is-invalid]="addform.get('password')?.touched && addform.get('password')?.invalid" />
+                <small class="text-danger" *ngIf="addform.get('password')?.errors?.['minlength']">
+                  Le mot de passe doit contenir au moins 6 caractères.
+                </small>
+              </div>
 
-            <div class="col-12 d-flex justify-content-end gap-1 mt-3">
-              <button type="button" class="btn btn-outline-secondary rounded-pill"
-                (click)="renitialiser()">{{'MENU.RESET' | translate}}</button>
-              <button type="submit" class="btn btn-primary rounded-pill px-3"
-                [disabled]="addform.invalid">{{'MENU.ADDUSER' | translate}}</button>
+              <div class="d-flex justify-content-end gap-1 mt-3">
+                <button type="button" class="btn btn-standard-cancel" (click)="renitialiser()">{{'MENU.RESET' |
+                  translate}}</button>
+                <button type="submit" class="btn btn-standard-save" [disabled]="addform.invalid">{{'MENU.ADDUSER' |
+                  translate}}</button>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </ng-template>
+
 
   </div>
 </div>

@@ -1,24 +1,188 @@
 @import '@core/scss/core.scss';
 @import './assets/scss/styles';
 @import '~@circlon/angular-tree-component/css/angular-tree-component.css';
+@import '~@ng-select/ng-select/themes/default.theme.css';
 
+
+.navbar-floating.header-navbar,
+.header-navbar.container-xxl {
+  /* Make navbar span full width without global container padding */
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  max-width: 100% !important;
+}
+
+.navbar-floating .header-navbar .navbar-container:not(.main-menu-content),
+.header-navbar .navbar-container:not(.main-menu-content) {
+  /* Remove internal left padding so left icons touch the edge */
+  padding-left: 0 !important;
+}
+
+.header-navbar .navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 0 !important;
+}
 
 .custom-timePicker {
   width: max-content;
   right: 0px !important;
 }
 
+/* Main routed content horizontal margins (match browser preview) */
+.vertical-layout.vertical-menu-modern app-root .app-content > content {
+  margin-left: 50px;
+  margin-right: 50px;
+}
+
+/* Fixed width for main dashboard content instance (from browser preview change) */
+.vertical-layout.vertical-menu-modern app-root .app-content > content.ng-tns-c37-1 {
+  width: 1600px;
+}
+
+/* RTL Base Styles */
+[dir=rtl] {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir=rtl] body {
+  direction: rtl;
+  unicode-bidi: embed;
+}
+
+/* Fix Bootstrap Grid for RTL */
+[dir=rtl] .row {
+  flex-direction: row-reverse;
+}
+
+[dir=rtl] .col,
+[dir=rtl] [class*="col-"] {
+  float: right;
+}
+
+/* Fix Form Elements */
+[dir=rtl] .form-control {
+  text-align: right;
+}
+
+[dir=rtl] .input-group {
+  flex-direction: row-reverse;
+}
+
+/* Fix Dropdown Menus */
+[dir=rtl] .dropdown-menu {
+  text-align: right;
+  left: auto;
+  right: 0;
+}
+
+/* Fix Modal Headers */
+[dir=rtl] .modal-header .close {
+  margin: -1rem auto -1rem -1rem;
+}
+
+/* Fix Pagination */
+[dir=rtl] .pagination {
+  padding-right: 0;
+}
+
+[dir=rtl] {
+  font-family: 'Cairo', 'Tajawal', 'Montserrat', Helvetica, Arial, serif !important;
+  line-height: 1.6 !important;
+}
+
 [dir=rtl] .custom-timePicker {
   right: 0px !important;
 }
 
-[dir=rtl] .content {
-  margin-left: 0px !important;
-  margin-right: 263px !important;
+/* Base Content RTL flush */
+[dir=rtl] .content,
+[dir=rtl] .app-content {
+  margin-left: 0 !important;
+  margin-right: 260px !important;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+  direction: rtl;
+  text-align: right;
+}
+
+/* Collapsed menu state - adjust margin-right */
+[dir=rtl] app-root.menu-collapsed .content,
+[dir=rtl] app-root.menu-collapsed .app-content {
+  margin-right: 80px !important;
+  margin-left: 0 !important;
+}
+
+/* Hidden menu state */
+[dir=rtl] app-root.menu-hide .content,
+[dir=rtl] app-root.menu-hide .app-content {
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+}
+
+/* Fix dashboard content distance from menu - ensure container sticks right */
+[dir=rtl] .content-wrapper.container-xxl,
+[dir=rtl] .container-xxl,
+[dir=rtl] .content-header {
+  /* Laisser le système de layout gérer la largeur,
+     on gère surtout l'offset via .app-content et le padding interne. */
+  margin-right: 0 !important;
+  margin-left: auto !important;
+  max-width: 100% !important;
+}
+
+/* Recréer le même padding interne que le dashboard FR/EN
+   pour éviter que le contenu soit collé à la sidebar en arabe */
+[dir=rtl] .app-content .content-wrapper,
+[dir=rtl] .content-wrapper {
+  padding-right: 2.5rem !important;
+  padding-left: 2.5rem !important;
 }
 
 [dir=rtl] .blank-page .content {
   margin-right: 0px !important;
+}
+
+/* RTL Utility Spacing Overrides */
+[dir=rtl] {
+
+  .me-1,
+  .me-50,
+  .me-25 {
+    margin-right: 0 !important;
+  }
+
+  .me-1 {
+    margin-left: 1rem !important;
+  }
+
+  .me-50 {
+    margin-left: 0.5rem !important;
+  }
+
+  .me-25 {
+    margin-left: 0.25rem !important;
+  }
+
+  .ms-1,
+  .ms-50,
+  .ms-25 {
+    margin-left: 0 !important;
+  }
+
+  .ms-1 {
+    margin-right: 1rem !important;
+  }
+
+  .ms-50 {
+    margin-right: 0.5rem !important;
+  }
+
+  .ms-25 {
+    margin-right: 0.25rem !important;
+  }
 }
 
 [dir=rtl] .user-nav {
@@ -81,8 +245,58 @@
 }
 
 [dir=rtl] .header-navbar.floating-nav {
-  left: 0 !important;
-  margin-left: 2.5rem !important
+  /* Décaler la navbar un peu PLUS loin que la sidebar
+     pour ne pas qu'elle paraisse collée */
+  margin-right: calc(260px + 1.5rem) !important;
+  margin-left: 1.5rem !important;
+}
+
+/* RTL navbar layout */
+[dir="rtl"] .header-navbar .navbar-container {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start; /* pack everything at the left edge in RTL */
+}
+
+/* RTL: keep bookmark/menu group inline without pushing layout */
+[dir="rtl"] .header-navbar .bookmark-wrapper {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* RTL: move username + language block to the left edge */
+[dir="rtl"] .header-navbar .nav.navbar-nav.align-items-center.ml-auto {
+  margin-left: 0 !important;   /* cancel Bootstrap ml-auto in RTL */
+  margin-right: auto !important; /* push this block to the far left */
+}
+
+/* Remove any left padding so the left icons touch the navbar edge in RTL */
+[dir="rtl"] .header-navbar,
+[dir="rtl"] .header-navbar .navbar-container,
+[dir="rtl"] .header-navbar .container,
+[dir="rtl"] .header-navbar .container-fluid {
+  padding-left: 0 !important;
+}
+
+/* RTL vertical menu header: keep logo and toggle tidy */
+[dir=rtl] .vertical-layout.vertical-menu-modern .main-menu .navbar-header .nav.navbar-nav.flex-row {
+  flex-direction: row-reverse;
+}
+
+[dir=rtl] .vertical-layout.vertical-menu-modern .main-menu .navbar-header .nav-item.mr-auto {
+  margin-right: 0 !important;
+  margin-left: auto !important;
+}
+
+[dir=rtl] app-root.menu-collapsed .header-navbar.floating-nav {
+  /* Menu réduit : garder un petit espace à droite du menu */
+  margin-right: calc(80px + 1.5rem) !important;
+}
+
+[dir=rtl] app-root.menu-hide .header-navbar.floating-nav {
+  /* Menu caché : garder une marge classique côté droit */
+  margin-right: 1.5rem !important;
 }
 
 .rtl .custom-control-label::after,
@@ -132,6 +346,20 @@
 
 [dir=rtl] .dropdown-toggle {
   justify-content: flex-start !important;
+}
+
+/* RTL caret placement (Bootstrap dropdown) */
+[dir=rtl] .dropdown-toggle::after {
+  margin-left: 0 !important;
+  margin-right: 0.5rem !important;
+}
+
+/* Mirror common directional feather icons in RTL */
+[dir=rtl] svg.feather.feather-chevron-right,
+[dir=rtl] svg.feather.feather-chevron-left,
+[dir=rtl] svg.feather.feather-arrow-right,
+[dir=rtl] svg.feather.feather-arrow-left {
+  transform: scaleX(-1);
 }
 
 [dir=rtl] .feather-info {
@@ -185,9 +413,17 @@
 }
 
 @media only screen and (max-width: 1198px) {
-  [dir=rtl] .content {
+  [dir=rtl] .content,
+  [dir=rtl] .app-content {
     margin-left: 0px !important;
     margin-right: 0px !important;
+  }
+
+  /* Let the navbar span full width on small screens in Arabic,
+     matching the responsive behavior of FR/EN dashboards */
+  [dir=rtl] .header-navbar.floating-nav {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
   }
 
   [dir=rtl] .vertical-overlay-menu .main-menu .navigation li.has-sub>a:after {
@@ -239,10 +475,25 @@
 
 
 /* ================= Premium Toastr Customization ================= */
-.toast-top-center {
+.toast-top-right {
   top: 20px;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+  right: 20px;
+}
+
+#toast-container {
+  position: fixed !important;
+  top: 10px !important;
+  right: 10px !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: 20000 !important;
+}
+
+#toast-container.toast-top-right {
+  top: 10px !important;
+  right: 10px !important;
+  left: auto !important;
+  bottom: auto !important;
 }
 
 #toast-container>.ngx-toastr {
@@ -282,14 +533,15 @@
   color: #ffffff !important;
 
   &::before {
-    content: '\f26b';
-    /* Feather check-circle icon code or similar */
-    font-family: 'feather' !important;
+    content: '\2713';
+    font-family: inherit !important;
+    font-weight: 800;
     position: absolute;
     left: 20px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 28px;
+    font-size: 26px;
+    line-height: 1;
     background: rgba(255, 255, 255, 0.2);
     width: 45px;
     height: 45px;
@@ -306,14 +558,15 @@
   color: #ffffff !important;
 
   &::before {
-    content: '\f107';
-    /* Feather alert-circle icon */
-    font-family: 'feather' !important;
+    content: '!';
+    font-family: inherit !important;
+    font-weight: 800;
     position: absolute;
     left: 20px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 28px;
+    font-size: 30px;
+    line-height: 1;
     background: rgba(255, 255, 255, 0.2);
     width: 45px;
     height: 45px;
@@ -350,6 +603,11 @@
   animation: toast-slide-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
+[dir=rtl] #toast-container.toast-top-right {
+  right: 20px !important;
+  left: auto !important;
+}
+
 /* ================= Global Modal Scrolling Fix ================= */
 /* Ensures all modals (Bootstrap & Custom) are scrollable if content is long */
 
@@ -360,6 +618,20 @@
   &.show {
     display: block;
   }
+}
+
+/* Allow ng-select dropdowns to extend outside modal */
+.modal-body {
+  overflow: visible !important;
+}
+
+.modal-content {
+  overflow: visible !important;
+}
+
+/* Ensure modal backdrops don't block ng-select dropdowns (z-index: 1200) */
+.modal-backdrop {
+  pointer-events: none !important;
 }
 
 .modal-dialog-centered {
@@ -380,13 +652,27 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
   z-index: 1050;
   display: block !important;
   overflow-x: hidden;
   overflow-y: auto !important;
   padding: 1.5rem 1rem;
-  backdrop-filter: blur(4px);
+  /* Allow clicks to pass through to higher z-index elements like ng-dropdown-panel (z-index:1200) */
+  pointer-events: none !important;
+
+  /* Backdrop visual effect - doesn't block clicks */
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: -1;
+    pointer-events: none;
+  }
 }
 
 .custom-modal-dialog {
@@ -412,9 +698,522 @@
     background-clip: padding-box;
     border-radius: 1rem;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    overflow: visible !important;
   }
 }
 
 .modal-open {
   overflow: hidden !important;
+}
+
+/* ================= Premium ng-select Styling ================= */
+.ng-select.ng-select-premium {
+  &.ng-select-opened {
+    .ng-select-container {
+      z-index: 1060;
+    }
+  }
+
+  .ng-select-container {
+    border-radius: 12px !important;
+    border: 1px solid #d8d6de !important;
+    min-height: 40px !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02) !important;
+    transition: all 0.2s ease-in-out !important;
+    background-color: #fff !important;
+    padding-left: 8px !important;
+
+    &:hover {
+      border-color: #7367f0 !important;
+      box-shadow: 0 4px 8px rgba(115, 103, 240, 0.1) !important;
+    }
+
+    .ng-value-container {
+      padding-left: 8px !important;
+    }
+  }
+
+  &.ng-select-focused {
+    .ng-select-container {
+      border-color: #7367f0 !important;
+      box-shadow: 0 4px 12px rgba(115, 103, 240, 0.15) !important;
+    }
+  }
+
+  &.rounded-pill .ng-select-container {
+    border-radius: 50rem !important;
+    padding-left: 15px !important;
+  }
+
+  &.rounded-3 .ng-select-container {
+    border-radius: 0.5rem !important;
+  }
+
+  .ng-dropdown-panel {
+    border-radius: 12px !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+    overflow: visible !important;
+    margin-top: 5px !important;
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(10px) !important;
+    pointer-events: auto !important;
+    z-index: 9999 !important;
+
+    .ng-dropdown-panel-items {
+      max-height: 200px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      pointer-events: auto !important;
+
+      .ng-option {
+        padding: 10px 15px !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.03) !important;
+        transition: all 0.2s !important;
+        cursor: pointer !important;
+        pointer-events: auto !important;
+
+        &:last-child {
+          border-bottom: none !important;
+        }
+
+        &.ng-option-selected {
+          background-color: rgba(115, 103, 240, 0.1) !important;
+          color: #7367f0 !important;
+          font-weight: 600 !important;
+        }
+
+        &.ng-option-marked {
+          background-color: rgba(115, 103, 240, 0.05) !important;
+          color: #7367f0 !important;
+        }
+
+        &:hover {
+          background-color: rgba(115, 103, 240, 0.08) !important;
+        }
+      }
+    }
+  }
+}
+
+/* Force high z-index for modals */
+.modal-open .ng-dropdown-panel {
+  z-index: 1055 !important;
+  pointer-events: auto !important;
+}
+
+/* Global ng-select dropdown rules - ensure clickability */
+.ng-dropdown-panel {
+  pointer-events: auto !important;
+  z-index: 9999 !important;
+}
+
+.ng-dropdown-panel .ng-dropdown-panel-items {
+  pointer-events: auto !important;
+  max-height: 200px !important;
+  overflow-y: auto !important;
+}
+
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  user-select: none !important;
+}
+
+/* ================= Premium Global Modal System ================= */
+.modal-standard {
+  .modal-content {
+    border: none;
+    border-radius: 1.5rem !important;
+    overflow: hidden !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2) !important;
+    background-color: #fff;
+  }
+
+  .modal-header-standard {
+    position: relative;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, #1176AA 0%, #0a5276 100%);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: white;
+
+    .modal-title {
+      color: white !important;
+      font-weight: 700;
+      font-size: 1.4rem;
+      margin-bottom: 0;
+      display: flex;
+      align-items: center;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+      i,
+      svg {
+        margin-right: 0.85rem;
+        width: 24px;
+        height: 24px;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+      }
+    }
+
+    .btn-close {
+      background-color: rgba(255, 255, 255, 0.2);
+      background-image: none;
+      border: none;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      opacity: 1;
+      padding: 0;
+      font-size: 14px;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+
+      &::before {
+        content: '\2715';
+        /* Multiplication X */
+        font-weight: bold;
+        font-family: inherit;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: rotate(90deg);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+      }
+    }
+  }
+
+  .modal-body {
+    padding: 2.25rem !important;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+  }
+
+  .modal-footer {
+    padding: 1.25rem 2rem;
+    background-color: #fcfcfc;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    border-bottom-left-radius: 1.5rem;
+    border-bottom-right-radius: 1.5rem;
+  }
+
+  /* Premium Detail Header */
+  .modal-header-premium {
+    position: relative;
+    padding: 3rem 2rem 2.5rem;
+    background: linear-gradient(135deg, #1176AA 0%, #0a5276 100%);
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: white;
+    text-align: center;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.5rem;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 10;
+      font-weight: bold;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.35);
+        transform: rotate(90deg) scale(1.1);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+      }
+    }
+
+    .package-icon-container {
+      width: 90px;
+      height: 90px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      transition: transform 0.5s ease;
+
+      &:hover {
+        transform: scale(1.05) rotate(5deg);
+      }
+
+      i,
+      svg,
+      img {
+        width: 45px;
+        height: 45px;
+        color: white;
+        object-fit: contain;
+      }
+    }
+
+    .modal-title {
+      color: white !important;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      letter-spacing: -0.02em;
+    }
+  }
+
+  /* Info Grid for Details */
+  .info-section {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    padding: 0.5rem 0;
+
+    .info-card {
+      background: #fcfcfc;
+      padding: 1.25rem;
+      border-radius: 1.25rem;
+      border: 1px solid #f0f0f0;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+
+      &:hover {
+        background: #fff;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        transform: translateY(-4px);
+        border-color: #1176AA;
+      }
+
+      .info-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #a0a0a0;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+
+        i,
+        svg {
+          width: 16px;
+          height: 16px;
+          color: #1176AA;
+          opacity: 0.8;
+        }
+      }
+
+      .info-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #2c3e50;
+        line-height: 1.4;
+      }
+
+      &.full-width {
+        grid-column: span 2;
+      }
+    }
+  }
+}
+
+/* Modal Buttons Styling */
+.btn-standard-save {
+  background: linear-gradient(135deg, #1176AA 0%, #0a5276 100%) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 50rem !important;
+  padding: 0.7rem 2rem !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(17, 118, 170, 0.3) !important;
+  transition: all 0.3s ease !important;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 18px rgba(17, 118, 170, 0.4) !important;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-standard-cancel {
+  background: #f8f9fa !important;
+  color: #6e6b7b !important;
+  border: 1px solid #ebe9f1 !important;
+  border-radius: 50rem !important;
+  padding: 0.7rem 2rem !important;
+  font-weight: 600 !important;
+  transition: all 0.3s ease !important;
+
+  &:hover {
+    background: #ebe9f1 !important;
+    transform: translateY(-2px) !important;
+  }
+}
+
+
+/* Delete Confirmation Modal Styling */
+.modal-delete-standard {
+  .modal-content {
+    border: none;
+    border-radius: 1.5rem !important;
+  }
+
+  .modal-body {
+    padding: 3.5rem 2.5rem !important;
+    text-align: center;
+  }
+
+  .delete-icon-wrapper {
+    width: 80px;
+    height: 80px;
+    background: rgba(234, 84, 85, 0.12);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    color: #ea5455;
+
+    i,
+    svg {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  .modal-title {
+    font-weight: 800;
+    font-size: 1.75rem;
+    margin-bottom: 0.75rem;
+    color: #3d3b4b;
+  }
+
+  .modal-text {
+    color: #6e6b7b;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+}
+
+/* Premium Button Helpers for Modals */
+.btn-pill {
+  border-radius: 50rem !important;
+  padding: 0.6rem 2rem !important;
+  font-weight: 600 !important;
+  transition: all 0.3s ease !important;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.btn-standard-save {
+  @extend .btn-pill;
+  background-color: #1176AA !important;
+  border-color: #1176AA !important;
+  color: white !important;
+
+  &:hover {
+    background-color: darken(#1176AA, 5%) !important;
+    box-shadow: 0 4px 15px rgba(17, 118, 170, 0.4) !important;
+  }
+}
+
+.btn-standard-cancel {
+  @extend .btn-pill;
+  background-color: transparent !important;
+  border: 1.5px solid #ebe9f1 !important;
+  color: #6e6b7b !important;
+
+  &:hover {
+    background-color: #ebe9f1 !important;
+    color: #3d3b4b !important;
+  }
+}
+
+.btn-standard-delete {
+  @extend .btn-pill;
+  background-color: #ea5455 !important;
+  border-color: #ea5455 !important;
+  color: white !important;
+
+  &:hover {
+    background-color: darken(#ea5455, 5%) !important;
+    box-shadow: 0 4px 15px rgba(234, 84, 85, 0.4) !important;
+  }
+}
+
+/* ================= Global Dropdown Item Fix ================= */
+::ng-deep {
+  button[ngbDropdownItem] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    width: 100% !important;
+    gap: 0.5rem !important;
+
+    i,
+    svg {
+      flex-shrink: 0 !important;
+    }
+
+    span {
+      flex: 1 !important;
+      text-align: left !important;
+    }
+  }
 }

@@ -4,7 +4,7 @@
     <div class="card shadow-none bg-transparent border-0 mb-2">
       <div class="card-body p-0">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h2 class="content-header-title mb-0" [class.fs-4]="isMobile">{{ 'TECHNOLOGIES.TITLE' | translate }}</h2>
+          <h2 class="content-header-title mb-0" [class.fs-4]="isMobile">{{ 'SERVICES.TITLE' | translate }}</h2>
           <div
             class="d-flex align-items-center flex-grow-1 flex-sm-grow-0 gap-2 w-100 w-sm-auto justify-content-between justify-content-sm-end"
             [class.mt-1]="isMobile">
@@ -19,13 +19,20 @@
                 [attr.aria-label]="'COMMON.SEARCH' | translate">
             </div>
 
-            <!-- Add Button -->
-            <button class="btn btn-primary rounded-pill shadow-sm px-3 d-flex align-items-center gap-50"
-              *ngIf="hasPermission('technology:create')" (click)="openAddModal()">
-              <i data-feather="plus" style="width: 18px; height: 18px;"></i>
-              <span class="d-none d-sm-inline">{{ 'COMMON.ADD' | translate }}</span>
-            </button>
+            <!-- Status Filter Tabs -->
 
+            <div class="btn-group btn-group-sm mb-1 mb-sm-0 shadow-sm rounded-pill p-25 bg-white border">
+              <button class="btn btn-sm rounded-pill px-2" [class.btn-primary]="activeFilter === 'ACTIVE'"
+                [class.bg-transparent]="activeFilter !== 'ACTIVE'" [class.text-muted]="activeFilter !== 'ACTIVE'"
+                (click)="activeFilter = 'ACTIVE'">
+                {{ 'OFFRES.ACTIVE' | translate }}
+              </button>
+              <button class="btn btn-sm rounded-pill px-2" [class.btn-primary]="activeFilter === 'ARCHIVED'"
+                [class.bg-transparent]="activeFilter !== 'ARCHIVED'" [class.text-muted]="activeFilter !== 'ARCHIVED'"
+                (click)="activeFilter = 'ARCHIVED'">
+                {{ 'OFFRES.ARCHIVED' | translate }}
+              </button>
+            </div>
             <!-- View Toggles -->
             <div class="p-1 d-none d-lg-flex" role="group">
               <button type="button" class="btn btn-icon rounded-circle btn-sm transition-colors"
@@ -39,6 +46,12 @@
                 <i data-feather="list"></i>
               </button>
             </div>
+            <!-- Add Button -->
+            <button class="btn btn-primary d-flex align-items-center rounded-pill"
+              *ngIf="hasPermission('technology:create')" (click)="openAddModal()">
+              <i data-feather="plus" style="width: 18px; height: 18px;"></i>
+              <span class="d-none d-sm-inline">{{ 'COMMON.ADD' | translate }}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -58,16 +71,13 @@
           <!-- Card Header Title -->
           <h1 class="tech-title">{{ tech.nom }}</h1>
 
-          <div class="d-flex justify-content-center gap-1 mb-2">
-            <span class="badge bg-light-primary text-primary">{{ tech.version }}</span>
-          </div>
-
           <!-- Separator Line -->
           <div class="separator"></div>
 
           <!-- Logo Content -->
           <div class="tech-logo-container">
-            <img [src]="tech.photo" [alt]="tech.nom" onerror="this.src='assets/images/logo/logo.png'">
+            <img [src]="tech.photo || 'assets/images/logo/logo.png'" [alt]="tech.nom"
+              onerror="this.src='assets/images/logo/logo.png'">
           </div>
 
           <!-- Footer Actions -->
@@ -78,16 +88,12 @@
                 <i data-feather="edit-2" style="width: 14px;"></i>
               </button>
               <button class="btn btn-outline-danger rounded-pill flex-grow-1" *ngIf="hasPermission('technology:delete')"
-                (click)="deleteTechnology(tech.id!)">
+                (click)="archiveTechnology(tech)">
                 <i data-feather="trash-2" style="width: 14px;"></i>
               </button>
               <button class="btn btn-outline-primary rounded-pill flex-grow-1" *ngIf="hasPermission('technology:read')"
                 (click)="openDetailModal(tech)">
                 <i data-feather="eye" style="width: 14px;"></i>
-              </button>
-              <button class="btn btn-outline-secondary rounded-pill flex-grow-1" *ngIf="hasPermission('history:read')"
-                (click)="openHistoryModal(tech)">
-                <i data-feather="clock" style="width: 14px;"></i>
               </button>
             </div>
           </div>
@@ -102,11 +108,11 @@
         <table class="table table-hover mb-0">
           <thead class="bg-light">
             <tr>
-              <th class="py-2 ps-4 text-primary fw-bolder">{{ 'TECHNOLOGIES.TECHNOLOGY' | translate }}</th>
-              <th class="py-2 text-primary fw-bolder">{{ 'TECHNOLOGIES.CATEGORY' | translate }}</th>
-              <th class="py-2 text-primary fw-bolder">{{ 'TECHNOLOGIES.VERSION' | translate }}</th>
-              <th class="py-2 text-primary fw-bolder">{{ 'TECHNOLOGIES.API_URL' | translate }}</th>
-              <th class="py-2 text-secondary fw-bolder">{{ 'TECHNOLOGIES.DESCRIPTION' | translate }}</th>
+              <th class="py-2 text-primary fw-bolder">{{ 'SERVICES.SERVICE' | translate }}</th>
+              <th class="py-2 text-primary fw-bolder">{{ 'SERVICES.CATEGORY' | translate }}</th>
+              <th class="py-2 text-primary fw-bolder" *ngIf="hasPermission('tech:view_api')">{{ 'SERVICES.API_URL' |
+                translate }}</th>
+              <th class="py-2 text-secondary fw-bolder">{{ 'SERVICES.DESCRIPTION' | translate }}</th>
               <th class="py-2 text-center text-primary fw-bolder">{{ 'COMMON.ACTIONS' | translate }}</th>
             </tr>
           </thead>
@@ -122,27 +128,23 @@
                   {{ tech.categorie }}
                 </span>
               </td>
-              <td><span class="fw-bold text-primary">{{ tech.version }}</span></td>
-              <td><span class="text-muted small text-truncate d-block" style="max-width: 150px;">{{ tech.apiUrl || '—'
+              <td *ngIf="hasPermission('tech:view_api')"><span class="text-muted small text-truncate d-block"
+                  style="max-width: 150px;">{{ tech.apiUrl || '—'
                   }}</span></td>
               <td><span class="text-muted small">{{ tech.description }}</span></td>
               <td class="text-center pb-0 pt-0">
-                <div class="d-flex gap-1 justify-content-center align-items-center">
+                <div class="d-flex align-items-center justify-content-center gap-1">
                   <button class="btn btn-icon btn-flat-primary rounded-circle" *ngIf="hasPermission('technology:read')"
                     (click)="openDetailModal(tech)" [ngbTooltip]="'COMMON.DETAILS' | translate">
                     <i data-feather="eye" style="width: 16px;"></i>
                   </button>
-                  <button class="btn btn-icon btn-flat-secondary rounded-circle" *ngIf="hasPermission('history:read')"
-                    (click)="openHistoryModal(tech)" [ngbTooltip]="'COMMON.HISTORY' | translate">
-                    <i data-feather="clock" style="width: 16px;"></i>
+                  <button class="btn btn-sm btn-icon btn-flat-secondary rounded-circle"
+                    *ngIf="hasPermission('technology:edit')" (click)="openEditModal(tech)">
+                    <i data-feather="edit-2"></i>
                   </button>
-                  <button class="btn btn-sm btn-flat-primary rounded-pill" *ngIf="hasPermission('technology:edit')"
-                    (click)="openEditModal(tech)">
-                    <i data-feather="edit" class="me-25" style="width: 14px;"></i>
-                  </button>
-                  <button class="btn btn-sm btn-flat-danger rounded-pill" *ngIf="hasPermission('technology:delete')"
-                    (click)="deleteTechnology(tech.id!)">
-                    <i data-feather="trash" class="me-25" style="width: 14px;"></i>
+                  <button class="btn btn-sm btn-icon btn-flat-danger rounded-circle"
+                    *ngIf="hasPermission('technology:delete')" (click)="archiveTechnology(tech)">
+                    <i data-feather="trash-2"></i>
                   </button>
                 </div>
               </td>
@@ -152,11 +154,28 @@
       </div>
     </div>
 
+    <!-- Pagination Controls -->
+    <div class="d-flex justify-content-center mt-3" *ngIf="!loading && totalPages > 1">
+      <nav aria-label="Page navigation">
+        <ul class="pagination">
+          <li class="page-item prev-item" [class.disabled]="currentPage === 1">
+            <a class="page-link" (click)="setPage(currentPage - 1)"></a>
+          </li>
+          <li class="page-item" *ngFor="let page of pagesArray" [class.active]="currentPage === page">
+            <a class="page-link" (click)="setPage(page)">{{ page }}</a>
+          </li>
+          <li class="page-item next-item" [class.disabled]="currentPage === totalPages">
+            <a class="page-link" (click)="setPage(currentPage + 1)"></a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
     <!-- Empty State -->
-    <div class="row mt-5" *ngIf="filteredTechnologies.length === 0">
+    <div class="row mt-5" *ngIf="!loading && uniqueTechGroups.length === 0">
       <div class="col-12 text-center py-5">
         <i data-feather="monitor" class="text-muted mb-2" style="width: 64px; height: 64px;"></i>
-        <h3 class="text-muted">{{ 'TECHNOLOGIES.NO_TECH' | translate }}</h3>
+        <h3 class="text-muted">{{ 'SERVICES.NO_TECH' | translate }}</h3>
         <p class="text-muted">Essayez d'ajuster vos critères de recherche.</p>
       </div>
     </div>
@@ -164,67 +183,60 @@
   </div>
 </div>
 <!-- Premium Modal for Technology Details -->
-<div class="modal fade tech-detail-modal" [class.show]="isDetailModalOpen"
+<div class="modal fade modal-standard" [class.show]="isDetailModalOpen"
   [style.display]="isDetailModalOpen ? 'block' : 'none'" tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+  <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content animate-fade-in" *ngIf="selectedTechnology">
-      <!-- Header with Gradient and Logo -->
       <div class="modal-header-premium">
         <button type="button" class="close-btn" (click)="closeDetailModal()">
-          <i data-feather="x"></i>
+          X
         </button>
-
-        <div class="img">
-          <img [src]="selectedTechnology.photo" [alt]="selectedTechnology.nom"
-            onerror="this.src='assets/images/logo/logo.png'">
+        <div class="package-icon-container mb-1 shadow">
+          <img [src]="selectedTechnology.photo || 'assets/images/logo/logo.png'" [alt]="selectedTechnology.nom"
+            onerror="this.src='assets/images/logo/logo.png'"
+            style="width: 100%; height: 100%; object-fit: contain; background: #fff; border-radius: 50%;">
         </div>
       </div>
 
-      <div class="modal-body mb-0">
+      <div class="modal-body">
         <div class="info-section">
-          <!-- Nom & Catégorie -->
-          <div class="info-item">
-            <span class="label"><i data-feather="tag"></i> {{ 'TECHNOLOGIES.OFFICIAL_NAME' | translate }}</span>
-            <div class="value">{{ selectedTechnology.nom }}</div>
+          <div class="info-card">
+            <div class="info-label"><i data-feather="terminal"></i> {{ 'SERVICES.OFFICIAL_NAME' | translate }}</div>
+            <div class="info-value">{{ selectedTechnology.nom }}</div>
           </div>
 
-          <div class="info-item">
-            <span class="label"><i data-feather="grid"></i> {{ 'TECHNOLOGIES.CATEGORY' | translate }}</span>
-            <div class="value">{{ selectedTechnology.categorie }}</div>
+          <div class="info-card">
+            <div class="info-label"><i data-feather="database"></i> {{ 'SERVICES.CATEGORY' | translate }}</div>
+            <div class="info-value">{{ selectedTechnology.categorie || '—' }}</div>
           </div>
 
-          <!-- Version & Statut -->
-          <div class="info-item">
-            <span class="label"><i data-feather="hash"></i> {{ 'TECHNOLOGIES.CURRENT_VERSION' | translate }}</span>
-            <div class="value">{{ selectedTechnology.version }}</div>
-          </div>
-
-          <div class="info-item">
-            <span class="label"><i data-feather="check-circle"></i> {{ 'TECHNOLOGIES.AVAILABILITY' | translate }}</span>
-            <div class="value">
-              <span [class.text-success]="selectedTechnology.disponible"
-                [class.text-danger]="!selectedTechnology.disponible">
-                {{ selectedTechnology.disponible ? ('TECHNOLOGIES.AVAILABLE_TEXT' | translate) :
-                ('TECHNOLOGIES.NOT_AVAILABLE' | translate) }}
+          <div class="info-card">
+            <div class="info-label"><i data-feather="activity"></i> {{ 'SERVICES.AVAILABILITY' | translate }}</div>
+            <div class="info-value">
+              <span class="badge rounded-pill" [class.bg-light-success]="selectedTechnology.disponible"
+                [class.bg-light-danger]="!selectedTechnology.disponible">
+                {{ selectedTechnology.disponible ? ('SERVICES.AVAILABLE_TEXT' | translate) :
+                ('SERVICES.NOT_AVAILABLE' | translate) }}
               </span>
             </div>
           </div>
 
-          <!-- API URL -->
-          <div class="info-item full-width">
-            <span class="label"><i data-feather="link"></i> {{ 'TECHNOLOGIES.API_ENDPOINT' | translate }}</span>
-            <div class="value">
-              <code
-                class="text-primary">{{ selectedTechnology.apiUrl || ('TECHNOLOGIES.NOT_CONFIGURED' | translate) }}</code>
-            </div>
+          <div class="info-card" *ngIf="hasPermission('tech:view_api')">
+            <div class="info-label"><i data-feather="link"></i> {{ 'SERVICES.API_ENDPOINT' | translate }}</div>
+            <div class="info-value text-primary text-truncate" style="max-width: 200px;">{{ selectedTechnology.apiUrl ||
+              ('SERVICES.NOT_CONFIGURED' |
+              translate) }}</div>
           </div>
 
-          <!-- Description -->
-          <div class="info-item full-width">
-            <span class="label"><i data-feather="info"></i> {{ 'TECHNOLOGIES.DETAILED_DESC' | translate }}</span>
-            <div class="value description">{{ selectedTechnology.description || ('TECHNOLOGIES.NO_DESC' | translate) }}
-            </div>
+          <div class="info-card full-width">
+            <div class="info-label"><i data-feather="info"></i> {{ 'SERVICES.DETAILED_DESC' | translate }}</div>
+            <div class="info-value">{{ selectedTechnology.description || ('SERVICES.NO_DESC' | translate) }}</div>
           </div>
+        </div>
+
+        <div class="d-flex justify-content-center mt-3">
+          <button class="btn btn-standard-cancel" (click)="closeDetailModal()">{{ 'ABONNEMENTS.UNDERSTOOD' | translate
+            }}</button>
         </div>
       </div>
     </div>
@@ -233,165 +245,99 @@
 <div class="modal-backdrop fade" [class.show]="isDetailModalOpen" *ngIf="isDetailModalOpen"></div>
 
 <!-- Modal for Add/Edit Technology -->
-<div class="modal fade" [class.show]="isModalOpen" [style.display]="isModalOpen ? 'block' : 'none'" tabindex="-1"
-  role="dialog">
+<div class="modal fade modal-standard" [class.show]="isModalOpen" [style.display]="isModalOpen ? 'block' : 'none'"
+  tabindex="-1" role="dialog">
   <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
     <div class="modal-content">
-      <div class="modal-header bg-primary">
-        <h5 class="modal-title text-white">{{ isEditMode ? ('TECHNOLOGIES.EDIT_TITLE' | translate) :
-          ('TECHNOLOGIES.ADD_TITLE' | translate) }}</h5>
-        <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+      <div class="modal-header-standard">
+        <h5 class="modal-title">
+          <i data-feather="monitor"></i>
+          {{ isEditMode ? ('SERVICES.EDIT_TITLE' | translate) : ('SERVICES.ADD_TITLE' | translate) }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="techForm">
           <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">{{ 'TECHNOLOGIES.NAME_LABEL' | translate }}</label>
-              <input type="text" class="form-control" formControlName="nom" placeholder="Ex: Angular">
+            <div class="col-md-6 mb-1">
+              <label class="form-label">{{ 'SERVICES.NAME_LABEL' | translate }}</label>
+              <input type="text" class="form-control rounded-3" formControlName="nom" placeholder="Ex: Angular">
             </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label">{{ 'TECHNOLOGIES.CATEGORY_LABEL' | translate }}</label>
-              <input type="text" class="form-control" formControlName="categorie" placeholder="Ex: Frontend">
+            <div class="col-md-6 mb-1">
+              <label class="form-label">{{ 'SERVICES.CATEGORY_LABEL' | translate }}</label>
+              <input type="text" class="form-control rounded-3" formControlName="categorie" placeholder="Ex: Frontend">
             </div>
           </div>
 
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <label class="form-label">{{ 'TECHNOLOGIES.VERSION_LABEL' | translate }}</label>
-              <input type="text" class="form-control" formControlName="version" placeholder="Ex: 17.0">
+          <div class="row align-items-end">
+            <div class="col-md-6 mb-1" *ngIf="hasPermission('tech:view_api')">
+              <label class="form-label">{{ 'SERVICES.API_URL_LABEL' | translate }}</label>
+              <input type="text" class="form-control rounded-3" formControlName="apiUrl"
+                placeholder="https://api.tech.com">
             </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">{{ 'TECHNOLOGIES.PHOTO_LABEL' | translate }}</label>
-              <div class="d-flex align-items-start gap-2">
-                <div
-                  class="tech-preview-container bg-light rounded d-flex align-items-center justify-content-center overflow-hidden"
-                  style="width: 80px; height: 80px; border: 1px dashed #ced4da;">
-                  <img *ngIf="techForm.get('photo')?.value" [src]="techForm.get('photo')?.value"
-                    style="max-width: 100%; max-height: 100%; object-fit: contain;">
-                  <i *ngIf="!techForm.get('photo')?.value" data-feather="image" class="text-muted"></i>
-                </div>
-                <div class="flex-grow-1">
-                  <label class="btn btn-outline-primary btn-sm w-100 mb-1" for="tech-photo-input">
-                    <i data-feather="upload" class="me-25" style="width: 14px;"></i>
-                  </label>
-                  <input type="file" id="tech-photo-input" hidden accept="image/*" (change)="onFileSelected($event)">
-                </div>
+            <div class="col-md-6 mb-1">
+              <label class="form-label">{{ 'SERVICES.STATUS' | translate }}</label>
+              <ng-select [items]="statusOptions" bindLabel="label" bindValue="value" formControlName="disponible"
+                [clearable]="false" class="ng-select-premium rounded-3">
+                <ng-template ng-option-tmp let-item="item">
+                  {{ item.label | translate }}
+                </ng-template>
+                <ng-template ng-label-tmp let-item="item">
+                  {{ item.label | translate }}
+                </ng-template>
+              </ng-select>
+            </div>
+          </div>
+
+          <!-- Photo Selection -->
+          <div class="mb-1 mt-1">
+            <label class="form-label d-block text-muted">{{ 'CLIENTS.PHOTO_TYPE' | translate }}</label>
+            <div class="photo-type-toggle mb-1">
+              <div class="toggle-option">
+                <input type="radio" name="photoType" id="techUrlType" value="url" [(ngModel)]="photoUploadType"
+                  [ngModelOptions]="{standalone: true}">
+                <label for="techUrlType">{{ 'CLIENTS.URL' | translate }}</label>
+              </div>
+              <div class="toggle-option">
+                <input type="radio" name="photoType" id="techFileType" value="file" [(ngModel)]="photoUploadType"
+                  [ngModelOptions]="{standalone: true}">
+                <label for="techFileType">{{ 'CLIENTS.IMPORT' | translate }}</label>
               </div>
             </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">{{ 'TECHNOLOGIES.API_URL_LABEL' | translate }}</label>
-              <input type="text" class="form-control" formControlName="apiUrl" placeholder="https://api.tech.com">
+
+            <div class="animate__animated animate__fadeIn" *ngIf="photoUploadType === 'url'">
+              <label class="form-label">{{ 'CLIENTS.PHOTO_URL' | translate }}</label>
+              <input type="text" class="form-control rounded-3" formControlName="photo" placeholder="https://...">
+            </div>
+
+            <div class="animate__animated animate__fadeIn" *ngIf="photoUploadType === 'file'">
+              <label class="form-label">{{ 'CLIENTS.IMPORT' | translate }}</label>
+              <div class="custom-file mb-1">
+                <input type="file" class="form-control" id="techCustomFile" (change)="onFileSelected($event)"
+                  accept="image/*">
+              </div>
+              <div class="mt-1 text-center" *ngIf="techForm.get('photo')?.value">
+                <img [src]="techForm.get('photo')?.value" class="rounded shadow-sm border"
+                  style="max-height: 80px; width: auto; object-fit: contain;">
+              </div>
             </div>
           </div>
 
-          <div class="mb-3">
-            <label class="form-label">{{ 'TECHNOLOGIES.DESC_LABEL' | translate }}</label>
-            <textarea class="form-control" formControlName="description" rows="3"
-              [placeholder]="'TECHNOLOGIES.DESC_PLACEHOLDER' | translate"></textarea>
-          </div>
-
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" formControlName="disponible" id="disponibleSwitch">
-            <label class="form-check-label" for="disponibleSwitch">{{ 'TECHNOLOGIES.AVAILABLE' | translate }}</label>
+          <div class="mb-1">
+            <label class="form-label">{{ 'SERVICES.DESC_LABEL' | translate }}</label>
+            <textarea class="form-control rounded-3" formControlName="description" rows="2"
+              [placeholder]="'SERVICES.DESC_PLACEHOLDER' | translate"></textarea>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary rounded-pill" (click)="closeModal()">{{ 'COMMON.CANCEL' |
+        <button type="button" class="btn btn-standard-cancel" (click)="closeModal()">{{ 'COMMON.CANCEL' |
           translate }}</button>
-        <button type="button" class="btn btn-primary rounded-pill" (click)="saveTechnology()"
-          [disabled]="techForm.invalid">
-          {{ isEditMode ? ('COMMON.EDIT' | translate) : ('COMMON.ADD' | translate) }}
+        <button type="button" class="btn btn-standard-save" (click)="saveTechnology()" [disabled]="techForm.invalid">
+          {{ isEditMode ? ('COMMON.SAVE' | translate) : ('COMMON.ADD' | translate) }}
         </button>
       </div>
     </div>
   </div>
 </div>
 <div class="modal-backdrop fade" [class.show]="isModalOpen" *ngIf="isModalOpen"></div>
-
-<!-- History Modal -->
-<div class="modal fade" [class.show]="isHistoryModalOpen" [style.display]="isHistoryModalOpen ? 'block' : 'none'"
-  tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-dialog-centered modal-xl">
-    <div class="modal-content">
-      <div class="modal-header bg-white border-bottom">
-        <h5 class="modal-title d-flex align-items-center">
-          <i data-feather="layers" class="me-2 text-primary"></i>
-          {{ 'TECHNOLOGIES.HISTORY_TITLE' | translate }}
-        </h5>
-        <button type="button" class="btn-close" (click)="closeHistoryModal()"></button>
-      </div>
-      <div class="modal-body bg-light p-3">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="d-flex align-items-center gap-2">
-            <h6 class="text-muted mb-0">{{ 'TECHNOLOGIES.ALL_VERSIONS' | translate }}</h6>
-            <span class="badge bg-light-primary text-primary">{{ selectedGroupVersions.length }} {{
-              'TECHNOLOGIES.VERSION_COUNT' | translate }}</span>
-          </div>
-          <button class="btn btn-primary rounded-pill btn-sm" *ngIf="hasPermission('technology:create')"
-            (click)="prepareNewVersion()">
-            <i data-feather="git-branch" class="me-1"></i> {{ 'TECHNOLOGIES.CREATE_NEXT' | translate }}
-          </button>
-        </div>
-
-        <div class="table-responsive">
-          <table class="table table-hover align-middle">
-            <thead class="table-light">
-              <tr>
-                <th>{{ 'TECHNOLOGIES.VERSION' | translate }}</th>
-                <th>{{ 'TECHNOLOGIES.TECHNOLOGY' | translate }}</th>
-                <th>{{ 'TECHNOLOGIES.CATEGORY' | translate }}</th>
-                <th>{{ 'TECHNOLOGIES.API_URL' | translate }}</th>
-                <th>{{ 'TECHNOLOGIES.DESCRIPTION' | translate }}</th>
-                <th>{{ 'TECHNOLOGIES.CREATION_DATE' | translate }}</th>
-                <th>{{ 'COMMON.STATUS' | translate }}</th>
-                <th class="text-center">{{ 'COMMON.ACTIONS' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let ver of selectedGroupVersions" [class.table-active]="ver.disponible">
-                <td>
-                  <span class="badge rounded-pill"
-                    [ngClass]="ver.disponible ? 'bg-light-success text-success' : 'bg-light-secondary text-secondary'">
-                    v{{ ver.version }}
-                  </span>
-                </td>
-                <td>
-                  <div class="fw-bold">{{ ver.nom }}</div>
-                </td>
-                <td>
-                  <span class="badge bg-light-info text-info">{{ ver.categorie }}</span>
-                </td>
-                <td>
-                  <small class="text-muted">{{ ver.apiUrl || '—' }}</small>
-                </td>
-                <td>
-                  <small class="text-muted">{{ ver.description }}</small>
-                </td>
-                <td>{{ (ver.createdAt || '') | date:'dd/MM/yyyy HH:mm' }}</td>
-                <td>
-                  <span *ngIf="ver.disponible" class="badge bg-success">{{ 'TECHNOLOGIES.ACTIVE' | translate }}</span>
-                  <span *ngIf="!ver.disponible" class="badge bg-light text-muted">{{ 'TECHNOLOGIES.ARCHIVED' | translate
-                    }}</span>
-                </td>
-                <td class="text-center">
-                  <button *ngIf="hasPermission('technology:delete')"
-                    class="btn btn-sm btn-icon btn-flat-danger rounded-pill" (click)="deleteTechnology(ver.id!)"
-                    [title]="ver.disponible ? ('COMMON.DELETE' | translate) : ('TECHNOLOGIES.DELETE_ARCHIVED_VERSION' | translate)">
-                    <i data-feather="trash-2"></i>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary rounded-pill" (click)="closeHistoryModal()">{{ 'COMMON.CLOSE' |
-          translate }}</button>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="modal-backdrop fade" [class.show]="isHistoryModalOpen" *ngIf="isHistoryModalOpen"></div>

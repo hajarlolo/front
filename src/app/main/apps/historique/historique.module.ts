@@ -4,6 +4,9 @@ import { RouterModule, Routes } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HistoriqueComponent } from './historique.component';
 import { CoreCommonModule } from '@core/common.module';
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+
+import { NgSelectModule } from '@ng-select/ng-select';
 
 const routes: Routes = [
     {
@@ -23,7 +26,9 @@ const routes: Routes = [
         RouterModule.forChild(routes),
         FormsModule,
         ReactiveFormsModule,
-        CoreCommonModule
+        CoreCommonModule,
+        NgSelectModule,
+        NgbModule
     ]
 })
 export class HistoriqueModule { }

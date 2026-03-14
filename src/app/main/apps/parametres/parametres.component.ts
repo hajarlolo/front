@@ -50,6 +50,11 @@ export class ParametresComponent implements OnInit {
   availablePermissions: PermissionGroup[] = [];
   allPermissionsFlat: { id: string; name: string; module: string; displayName: string }[] = [];
 
+  accountStatusOptions = [
+    { value: true, label: 'PARAMETRES.ACTIVE' },
+    { value: false, label: 'PARAMETRES.INACTIVE' }
+  ];
+
   // Modals
   showModal = false;
   showRoleModal = false;
@@ -62,6 +67,16 @@ export class ParametresComponent implements OnInit {
   submitted = false;
   currentUser: UserProfile | null = null;
   currentRole: RoleUI | null = null;
+
+  // Delete Logic Integration
+  showDeleteUserModal = false;
+  showDeleteRoleModal = false;
+  userToDelete: UserProfile | null = null;
+  roleToDelete: RoleUI | null = null;
+  isDeleting = false;
+
+  // Password Logic
+  showPassword = false;
 
   constructor(
     private userService: UserListService,
@@ -78,7 +93,7 @@ export class ParametresComponent implements OnInit {
       lastName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.minLength(6)]],
-      role: ['', Validators.required], // This will select from dynamic roles eventually
+      role: ['', Validators.required],
       phone: [''],
       enabled: [true]
     });
@@ -127,6 +142,7 @@ export class ParametresComponent implements OnInit {
   openUserModal(user?: UserProfile) {
     this.submitted = false;
     this.userForm.reset({ enabled: true, role: '' });
+    this.showPassword = false;
 
     if (user) {
       this.isEditMode = true;
@@ -160,8 +176,7 @@ export class ParametresComponent implements OnInit {
     const formData = this.userForm.value;
 
     if (this.isEditMode && this.currentUser) {
-      // Update User
-      const updateData = {
+      const updateData: any = {
         id: this.currentUser.id,
         email: formData.email,
         firstName: formData.firstName,
@@ -169,86 +184,71 @@ export class ParametresComponent implements OnInit {
         phone: formData.phone,
         role: formData.role,
         enabled: formData.enabled,
-        photo: this.currentUser.photo // Preserve existing photo if not changed
+        photo: this.currentUser.photo
       };
 
-      this.userService.update(this.currentUser.id!, updateData as any).subscribe({
+      if (formData.password && formData.password.length >= 6) {
+        updateData.password = formData.password;
+      }
+
+      this.userService.update(this.currentUser.id!, updateData).subscribe({
         next: () => {
           this.loadUsers();
           this.closeModal();
-          Swal.fire(
-            this.translateService.instant('COMMON.SUCCESS'),
-            this.translateService.instant('PARAMETRES.SAVE_SUCCESS'),
-            'success'
-          );
+          Swal.fire(this.translateService.instant('COMMON.SUCCESS'), this.translateService.instant('PARAMETRES.SAVE_SUCCESS'), 'success');
         },
         error: (err) => {
-          console.error('Update error', err);
-          Swal.fire(
-            this.translateService.instant('COMMON.ERROR'),
-            this.translateService.instant('PARAMETRES.LOAD_ERROR'),
-            'error'
-          );
+          console.error(err);
+          Swal.fire(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('PARAMETRES.LOAD_ERROR'), 'error');
         }
       });
     } else {
-      // Create User using new API
       const registerRequest = {
         email: formData.email,
         password: formData.password,
         firstName: formData.firstName,
         lastName: formData.lastName,
         phone: formData.phone || '',
-        roleId: this.roles.find(r => r.name === formData.role)?.id
+        roleId: this.backendRoles.find(r => r.name === formData.role)?.id
       };
 
       this.http.post(`${environment.apiUrl}/users`, registerRequest).subscribe({
         next: () => {
           this.loadUsers();
           this.closeModal();
-          Swal.fire(
-            this.translateService.instant('COMMON.SUCCESS'),
-            this.translateService.instant('PARAMETRES.SAVE_SUCCESS'),
-            'success'
-          );
+          Swal.fire(this.translateService.instant('COMMON.SUCCESS'), this.translateService.instant('PARAMETRES.SAVE_SUCCESS'), 'success');
         },
         error: (err) => {
           console.error(err);
-          Swal.fire(
-            this.translateService.instant('COMMON.ERROR'),
-            err.error?.message || this.translateService.instant('PARAMETRES.LOAD_ERROR'),
-            'error'
-          );
+          Swal.fire(this.translateService.instant('COMMON.ERROR'), err.error?.message || this.translateService.instant('PARAMETRES.LOAD_ERROR'), 'error');
         }
       });
     }
   }
 
-  deleteUser(user: UserProfile) {
-    Swal.fire({
-      title: this.translateService.instant('TECHNOLOGIES.DELETE_TITLE'),
-      text: this.translateService.instant('PARAMETRES.DELETE_USER_CONFIRM'),
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: this.translateService.instant('TECHNOLOGIES.DELETE_CONFIRM_BTN'),
-      cancelButtonText: this.translateService.instant('COMMON.CANCEL')
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.userService.delete(user.id!).subscribe({
-          next: () => {
-            this.loadUsers();
-            Swal.fire(
-              this.translateService.instant('COMMON.SUCCESS'),
-              this.translateService.instant('PARAMETRES.DELETE_SUCCESS'),
-              'success'
-            );
-          },
-          error: () => Swal.fire(
-            this.translateService.instant('COMMON.ERROR'),
-            this.translateService.instant('ABONNEMENTS.DELETE_ERROR'),
-            'error'
-          )
-        });
+  confirmDeleteUser(user: UserProfile) {
+    this.userToDelete = user;
+    this.showDeleteUserModal = true;
+  }
+
+  cancelDeleteUser() {
+    this.showDeleteUserModal = false;
+    this.userToDelete = null;
+  }
+
+  deleteUserExec() {
+    if (!this.userToDelete) return;
+    this.isDeleting = true;
+    this.userService.delete(this.userToDelete.id!).subscribe({
+      next: () => {
+        this.loadUsers();
+        this.cancelDeleteUser();
+        this.isDeleting = false;
+        Swal.fire(this.translateService.instant('COMMON.SUCCESS'), this.translateService.instant('PARAMETRES.DELETE_SUCCESS'), 'success');
+      },
+      error: () => {
+        this.isDeleting = false;
+        Swal.fire(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('ABONNEMENTS.DELETE_ERROR'), 'error');
       }
     });
   }
@@ -259,7 +259,6 @@ export class ParametresComponent implements OnInit {
     this.roleService.getAllRoles().subscribe({
       next: (data) => {
         this.backendRoles = data;
-        // Convert to UI format
         this.roles = data.map(r => ({
           id: r.id,
           name: r.name,
@@ -276,13 +275,10 @@ export class ParametresComponent implements OnInit {
     if (parts.length === 2) {
       const moduleKey = parts[0];
       const action = parts[1];
-
-      // Map module keys to translated display names
       let moduleName = this.translateService.instant('MENU.' + moduleKey.toUpperCase());
       if (moduleKey === 'sub') moduleName = this.translateService.instant('MENU.ABONNEMENTS');
       if (moduleKey === 'offre') moduleName = this.translateService.instant('MENU.OFFRES');
 
-      // Map action keys
       const actionNames: { [key: string]: string } = {
         'read': this.translateService.instant('COMMON.DETAILS'),
         'create': this.translateService.instant('COMMON.ADD'),
@@ -290,7 +286,6 @@ export class ParametresComponent implements OnInit {
         'delete': this.translateService.instant('COMMON.DELETE'),
         'validate': this.translateService.instant('COMMON.CONFIRM')
       };
-
       const actionName = actionNames[action] || action;
       return `${moduleName} - ${actionName}`;
     }
@@ -298,7 +293,7 @@ export class ParametresComponent implements OnInit {
   }
 
   translateRole(role: string | undefined): string {
-    if (!role) return 'N/A';
+    if (!role || role === '') return this.translateService.instant('PARAMETRES.SELECT_ROLE');
     const key = 'ROLES.' + role.toUpperCase();
     const translated = this.translateService.instant(key);
     return translated === key ? role : translated;
@@ -307,20 +302,13 @@ export class ParametresComponent implements OnInit {
   loadPermissions() {
     this.roleService.getAllPermissions().subscribe({
       next: (permissions) => {
-        // Group permissions by module (extracted from permission name prefix)
         const groupMap = new Map<string, { id: string; name: string; selected: boolean }[]>();
-
         permissions.forEach(p => {
-          // Extract module from permission name (e.g., "offer:read" -> "offer")
           const parts = p.name.split(':');
           if (parts.length === 2) {
             const moduleKey = parts[0];
             const action = parts[1];
-
-            // Map module keys to translated display names
             const moduleName = this.translateService.instant('MENU.' + moduleKey.toUpperCase());
-
-            // Map action keys to translated actions
             const actionNames: { [key: string]: string } = {
               'read': this.translateService.instant('COMMON.DETAILS'),
               'create': this.translateService.instant('COMMON.ADD'),
@@ -328,63 +316,35 @@ export class ParametresComponent implements OnInit {
               'delete': this.translateService.instant('COMMON.DELETE'),
               'validate': this.translateService.instant('COMMON.CONFIRM')
             };
-
             const actionName = actionNames[action] || action;
-
-            // Special cases for module mapping if MENU doesn't match
             let finalModuleName = moduleName;
             if (moduleKey === 'sub') finalModuleName = this.translateService.instant('MENU.ABONNEMENTS');
             if (moduleKey === 'offre') finalModuleName = this.translateService.instant('MENU.OFFRES');
-
-            if (!groupMap.has(finalModuleName)) {
-              groupMap.set(finalModuleName, []);
-            }
-
-            groupMap.get(finalModuleName)!.push({
-              id: p.name,
-              name: actionName,
-              selected: false
-            });
+            if (!groupMap.has(finalModuleName)) groupMap.set(finalModuleName, []);
+            groupMap.get(finalModuleName)!.push({ id: p.name, name: actionName, selected: false });
           }
         });
-
-        // Convert map to array
-        this.availablePermissions = Array.from(groupMap.entries()).map(([module, perms]) => ({
-          module,
-          permissions: perms
-        }));
-
-        // Create flat list for NgSelect with grouping
+        this.availablePermissions = Array.from(groupMap.entries()).map(([module, perms]) => ({ module, permissions: perms }));
         this.allPermissionsFlat = [];
         this.availablePermissions.forEach(group => {
           group.permissions.forEach(p => {
-            this.allPermissionsFlat.push({
-              id: p.id,
-              name: p.name, // e.g. "Voir"
-              module: group.module, // e.g. "Offres"
-              displayName: `${group.module} - ${p.name}` // for search if needed
-            });
+            this.allPermissionsFlat.push({ id: p.id, name: p.name, module: group.module, displayName: `${group.module} - ${p.name}` });
           });
         });
-
-        console.log('Permissions loaded from backend:', this.availablePermissions);
       },
       error: (err) => console.error('Failed to load permissions', err)
     });
   }
 
-  openRoleModal(role?: RoleUI) {
+  openRoleModal(roleUI?: RoleUI) {
     this.submitted = false;
-    this.resetPermissionsUI();
-
-    if (role) {
+    if (roleUI) {
       this.isEditMode = true;
-      this.currentRole = role;
+      this.currentRole = roleUI;
+      const backendRole = this.backendRoles.find(r => r.id === roleUI.id);
       this.roleForm.patchValue({
-        name: role.name,
-        permissions: role.permissionNames // This assumes permissionNames contains IDs or names that match bindValue
-        // WARNING: role.permissionNames currently stores names (e.g. "offer:read"). 
-        // If bindValue is 'id' (which is the permission name like "offer:read"), this works.
+        name: roleUI.name,
+        permissions: backendRole ? backendRole.permissions.map(p => p.name) : []
       });
     } else {
       this.isEditMode = false;
@@ -398,96 +358,68 @@ export class ParametresComponent implements OnInit {
     this.showRoleModal = false;
   }
 
-  // togglePermission and resetPermissionsUI are no longer needed for NgSelect but kept to rely on existing patterns if needed
-  togglePermission(permId: string) { }
-
-  resetPermissionsUI() { }
-
   saveRole() {
     this.submitted = true;
     if (this.roleForm.invalid) return;
-
-    // Collect selected permissions from form
     const selectedPerms: string[] = this.roleForm.value.permissions || [];
-
-    const roleData = {
-      name: this.roleForm.value.name,
-      permissions: selectedPerms
-    };
+    const roleData = { name: this.roleForm.value.name, permissions: selectedPerms };
 
     if (this.isEditMode && this.currentRole && this.currentRole.id) {
-      // Update existing role
       this.roleService.updateRole(this.currentRole.id, roleData).subscribe({
         next: () => {
           this.loadRoles();
           this.closeRoleModal();
-          Swal.fire(
-            this.translateService.instant('COMMON.SUCCESS'),
-            this.translateService.instant('PARAMETRES.SAVE_SUCCESS'),
-            'success'
-          );
+          Swal.fire(this.translateService.instant('COMMON.SUCCESS'), this.translateService.instant('PARAMETRES.SAVE_SUCCESS'), 'success');
         },
         error: (err) => {
           console.error(err);
-          Swal.fire(
-            this.translateService.instant('COMMON.ERROR'),
-            this.translateService.instant('PARAMETRES.LOAD_ERROR'),
-            'error'
-          );
+          Swal.fire(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('PARAMETRES.LOAD_ERROR'), 'error');
         }
       });
     } else {
-      // Create new role
       this.roleService.createRole(roleData).subscribe({
         next: () => {
           this.loadRoles();
           this.closeRoleModal();
-          Swal.fire(
-            this.translateService.instant('COMMON.SUCCESS'),
-            this.translateService.instant('PARAMETRES.SAVE_SUCCESS'),
-            'success'
-          );
+          Swal.fire(this.translateService.instant('COMMON.SUCCESS'), this.translateService.instant('PARAMETRES.SAVE_SUCCESS'), 'success');
         },
         error: (err) => {
           console.error(err);
-          Swal.fire(
-            this.translateService.instant('COMMON.ERROR'),
-            this.translateService.instant('PARAMETRES.LOAD_ERROR'),
-            'error'
-          );
+          Swal.fire(this.translateService.instant('COMMON.ERROR'), this.translateService.instant('PARAMETRES.LOAD_ERROR'), 'error');
         }
       });
     }
   }
 
-  deleteRole(role: RoleUI) {
-    if (!role.id) return;
+  confirmDeleteRole(role: RoleUI) {
+    this.roleToDelete = role;
+    this.showDeleteRoleModal = true;
+  }
 
-    Swal.fire({
-      title: this.translateService.instant('TECHNOLOGIES.DELETE_TITLE'),
-      text: this.translateService.instant('PARAMETRES.DELETE_ROLE_CONFIRM'),
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: this.translateService.instant('TECHNOLOGIES.DELETE_CONFIRM_BTN'),
-      cancelButtonText: this.translateService.instant('COMMON.CANCEL')
-    }).then((result) => {
-      if (result.isConfirmed && role.id) {
-        this.roleService.deleteRole(role.id).subscribe({
-          next: () => {
-            this.loadRoles();
-            Swal.fire(
-              this.translateService.instant('COMMON.SUCCESS'),
-              this.translateService.instant('PARAMETRES.SAVE_SUCCESS'), // Reuse success
-              'success'
-            );
-          },
-          error: (err) => {
-            console.error(err);
-            const errorMsg = err.error?.message || this.translateService.instant('PARAMETRES.LOAD_ERROR');
-            Swal.fire(this.translateService.instant('COMMON.ERROR'), errorMsg, 'error');
-          }
-        });
+  cancelDeleteRole() {
+    this.showDeleteRoleModal = false;
+    this.roleToDelete = null;
+  }
+
+  deleteRoleExec() {
+    if (!this.roleToDelete || !this.roleToDelete.id) return;
+    this.isDeleting = true;
+    this.roleService.deleteRole(this.roleToDelete.id).subscribe({
+      next: () => {
+        this.loadRoles();
+        this.cancelDeleteRole();
+        this.isDeleting = false;
+        Swal.fire(this.translateService.instant('COMMON.SUCCESS'), this.translateService.instant('PARAMETRES.SAVE_SUCCESS'), 'success');
+      },
+      error: (err) => {
+        this.isDeleting = false;
+        const errorMsg = err.error?.message || this.translateService.instant('PARAMETRES.LOAD_ERROR');
+        Swal.fire(this.translateService.instant('COMMON.ERROR'), errorMsg, 'error');
       }
     });
+  }
+
+  togglePasswordVisibility() {
+    this.showPassword = !this.showPassword;
   }
 }

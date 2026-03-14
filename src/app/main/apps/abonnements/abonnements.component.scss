@@ -142,25 +142,6 @@
     }
 }
 
-/* Simple custom modal (delegates to global styles in styles.scss) */
-/* .custom-modal and .custom-modal-dialog are handled globally */
-
-.custom-modal-content {
-    display: flex;
-    flex-direction: column;
-}
-
-.modal-body {
-    padding: 1.5rem;
-}
-
-.modal-footer {
-    padding: 1rem 1.4rem;
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-}
-
 /* Rounded Classy Form Select & Inputs */
 .form-select,
 .form-control {
@@ -212,26 +193,4 @@
         font-weight: 400;
         color: #5e5873;
     }
-}
-
-.custom-modal-content {
-    border: none;
-    border-radius: 15px;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-}
-
-.modal-header {
-    padding: 1rem 1.2rem;
-    border-bottom: 1px solid #ebe9f1;
-
-    .modal-title {
-        font-weight: 500;
-        letter-spacing: normal;
-    }
-}
-
-.modal-footer {
-    padding: 1rem 1.2rem;
-    border-top: 1px solid #ebe9f1;
-    background-color: #fff;
 }
